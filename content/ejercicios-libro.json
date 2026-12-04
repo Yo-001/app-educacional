@@ -1551,6 +1551,114 @@
    ]
   },
   {
+   "q": "Snakes have got / haven't got scales. Circle the right answer!",
+   "a": "have got",
+   "tema": "do libro 📖",
+   "dif": 1,
+   "opts": [
+    "have got",
+    "haven't got",
+    "has got",
+    "hasn't got"
+   ]
+  },
+  {
+   "q": "Crocodiles have got / haven't got teeth. Circle the right answer!",
+   "a": "have got",
+   "tema": "do libro 📖",
+   "dif": 1,
+   "opts": [
+    "have got",
+    "haven't got",
+    "has got",
+    "hasn't got"
+   ]
+  },
+  {
+   "q": "Peacocks have got / haven't got feathers. Circle the right answer!",
+   "a": "have got",
+   "tema": "do libro 📖",
+   "dif": 1,
+   "opts": [
+    "have got",
+    "haven't got",
+    "has got",
+    "hasn't got"
+   ]
+  },
+  {
+   "q": "The raccoon has got / hasn't got a tail. Circle the right answer!",
+   "a": "has got",
+   "tema": "do libro 📖",
+   "dif": 1,
+   "opts": [
+    "has got",
+    "hasn't got",
+    "have got",
+    "haven't got"
+   ]
+  },
+  {
+   "q": "Leopards have got / haven't got scales. Circle the right answer!",
+   "a": "haven't got",
+   "tema": "do libro 📖",
+   "dif": 1,
+   "opts": [
+    "have got",
+    "haven't got",
+    "has got",
+    "hasn't got"
+   ]
+  },
+  {
+   "q": "A monkey has got / hasn't got fur. Circle the right answer!",
+   "a": "has got",
+   "tema": "do libro 📖",
+   "dif": 1,
+   "opts": [
+    "has got",
+    "hasn't got",
+    "have got",
+    "haven't got"
+   ]
+  },
+  {
+   "q": "A fish has got / hasn't got teeth. Circle the right answer!",
+   "a": "haven't got",
+   "tema": "do libro 📖",
+   "dif": 1,
+   "opts": [
+    "has got",
+    "hasn't got",
+    "have got",
+    "haven't got"
+   ]
+  },
+  {
+   "q": "A cat has got / hasn't got a tail. Circle the right answer!",
+   "a": "has got",
+   "tema": "do libro 📖",
+   "dif": 1,
+   "opts": [
+    "has got",
+    "hasn't got",
+    "have got",
+    "haven't got"
+   ]
+  },
+  {
+   "q": "Birds have got / haven't got tails. Circle the right answer!",
+   "a": "have got",
+   "tema": "do libro 📖",
+   "dif": 1,
+   "opts": [
+    "have got",
+    "haven't got",
+    "has got",
+    "hasn't got"
+   ]
+  },
+  {
    "q": "Choose the right option: «A bird ___ got wings.»",
    "a": "has",
    "tema": "do libro 📖",
