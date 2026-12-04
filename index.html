@@ -277,6 +277,19 @@ h2,h1{font-family:var(--font-display);letter-spacing:-.01em}
 .s-nat{--tint:#d6f0d6;--tint-ink:#15561d}
 .s-soc{--tint:#c6f2f4;--tint-ink:#00585f}
 .s-foto{--tint:#f6dffb;--tint-ink:#61316c}
+/* --- repaso próximos exámenes --- */
+.exam-rev{margin:0 0 12px}
+.exam-rev-head{font-weight:800;font-size:13.5px;color:var(--ink);margin:0 0 8px;display:flex;align-items:center;gap:6px}
+.exam-rev-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.exam-rev-btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--rim);text-align:left;color:var(--ink)}
+.exam-rev-btn:active{transform:scale(.97)}
+.exam-rev-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.exam-rev-em{font-size:20px;line-height:1}
+.exam-rev-date{font-size:11px;font-weight:800;padding:2px 7px;border-radius:var(--pill);background:var(--accent-soft);color:var(--accent)}
+.exam-rev-mat{font-weight:800;font-size:14px;line-height:1.2}
+.exam-rev-cnt{font-size:12px;font-weight:700;color:var(--muted)}
+.papel-box{padding:12px 14px;border-radius:var(--r2);background:var(--paper-2);border:2px dashed var(--line);color:var(--ink);font-size:15px;font-weight:700;line-height:1.45}
+.papel-sol{white-space:pre-line;padding:14px;border-radius:var(--r2);background:var(--surface);border:2px solid var(--line);color:var(--ink);font-size:16px;font-weight:700;line-height:1.5}
 /* --- atajos (práctica / relámpago / colorear) --- */
 .utils{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .util{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;background:var(--surface);
@@ -791,6 +804,7 @@ body.vid-open #mia{display:none!important}
       <aside class="note"><span class="tape"></span><b>¡Hola!</b> Soy Mía, la princesa. Elige una asignatura, responde bien y gana monedas para tus premios 👑</aside>
       <h2 class="h2">¿Qué toca <mark>hoy</mark>?</h2>
       <div id="vidBanner" class="vid-banner" style="display:none" role="region" aria-label="Vídeo de repaso de Mía"></div>
+      <div id="examReviews" class="exam-rev" style="display:none" aria-label="Repaso próximos exames"></div>
       <div class="grid-subj" id="subjects"></div>
       <div class="utils">
         <button class="util" id="btnPractice"><svg><use href="#i-repeat"/></svg><span>Práctica<b>tus fotos · 24</b></span></button>
@@ -1975,6 +1989,46 @@ function renderSubjects(){
     b.onclick=()=>{ if(id==="foto"&&!state.custom.length){ toast("Primero toma una foto en la sección Cámara 📷"); return; } startExercise(id); }; g.appendChild(b);
   });
 }
+function renderExamReviews(list){
+  const box=$("examReviews");
+  if(!box) return;
+  if(!Array.isArray(list)||!list.length){ box.style.display="none"; box.innerHTML=""; return; }
+  box.innerHTML="";
+  const head=document.createElement("div");
+  head.className="exam-rev-head";
+  head.textContent="📝 Repaso próximos exames";
+  const grid=document.createElement("div");
+  grid.className="exam-rev-grid";
+  list.forEach(item=>{
+    if(!item||!Array.isArray(item.exercicios)||!item.exercicios.length) return;
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="exam-rev-btn";
+    btn.dataset.id=item.id||"";
+    const top=document.createElement("div");
+    top.className="exam-rev-top";
+    const em=document.createElement("span");
+    em.className="exam-rev-em";
+    em.textContent=item.em||"📘";
+    const dt=document.createElement("span");
+    dt.className="exam-rev-date";
+    dt.textContent=item.data||"";
+    top.append(em,dt);
+    const mat=document.createElement("div");
+    mat.className="exam-rev-mat";
+    mat.textContent=item.materia||"";
+    const cnt=document.createElement("div");
+    cnt.className="exam-rev-cnt";
+    cnt.textContent=`${item.exercicios.length} preguntas`;
+    btn.append(top,mat,cnt);
+    btn.onclick=()=>startDeck(item.exercicios,"Repaso · "+item.materia,30);
+    grid.appendChild(btn);
+  });
+  if(!grid.children.length){ box.style.display="none"; return; }
+  box.append(head,grid);
+  box.style.display="";
+}
+fetch("content/revisoes-provas.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(renderExamReviews).catch(()=>{});
 let curSubj=null, curEx=null, exId=0, exAnswered=false, exToken=0; /* exToken: incrementa a cada exercício pintado; avanços adiados só disparam se ainda for o exercício atual */
 function startExercise(id){
   curSubj=id; exId++; exAnswered=false;
@@ -2025,6 +2079,7 @@ function paintExercise(ex,after,timer){
   if(ex.tipo==="parejas") return paintParejas(ex,box,after);
   if(ex.tipo==="dis"){ paintDis(ex,box,after); if(timer) startExTimer(timer,box,after); return; }
   if(ex.tipo==="escri"){ paintEscri(ex,box,after); if(timer) startExTimer(timer,box,after); return; }
+  if(ex.tipo==="papel"){ paintPapel(ex,box,after); return; }
   /* embaralha as opções (exceto Verdadero/Falso): o modelo tende a pôr a certa em 1º */
   const opts=ex.opts.slice();
   if(ex.tipo!=="vf"){ for(let i=opts.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=opts[i]; opts[i]=opts[j]; opts[j]=t; } }
@@ -2307,6 +2362,30 @@ function paintEscri(ex,box,after){
   box.appendChild(form); box.appendChild(reveal);
   try{ input.focus({preventScroll:true}); }catch(e){ try{ input.focus(); }catch(_){} }
 }
+/* ejercicio en papel/caderno: la niña lo hace fuera de la pantalla y luego comprueba */
+function paintPapel(ex,box,after){
+  box.className="opts";
+  const fb=$("exFb");
+  fb.textContent="Hazlo en tu papel y luego comprueba 📝"; fb.className="feedback";
+  if(ex.q && ex.q.length<200) speak(ex.q);
+  const note=document.createElement("div"); note.className="papel-box";
+  note.textContent=ex.instrucao||"📝 Escribe, haz las cuentas o dibuja la respuesta en tu papel como el día del examen.";
+  const reveal=document.createElement("button"); reveal.className="opt"; reveal.style.justifyContent="center";
+  reveal.textContent="👀 Ya lo hice en el papel · Ver solución";
+  reveal.onclick=()=>{
+    if(exAnswered) return;
+    reveal.style.display="none";
+    const sol=document.createElement("div"); sol.className="papel-sol"; sol.textContent=ex.a||"";
+    const okBtn=document.createElement("button"); okBtn.className="opt ok"; okBtn.style.justifyContent="center";
+    okBtn.textContent="✅ Me salió bien (+10 🪙)";
+    const fixBtn=document.createElement("button"); fixBtn.className="opt"; fixBtn.style.justifyContent="center";
+    fixBtn.textContent="✏️ Tengo que corregirlo";
+    okBtn.onclick=()=>discFinish(box,ex,after,true,"¡Genial en el papel! ",false,"papel:ok");
+    fixBtn.onclick=()=>discFinish(box,ex,after,false,"Corrígelo en el papel. ",false,"papel:erro");
+    box.appendChild(sol); box.appendChild(okBtn); box.appendChild(fixBtn);
+  };
+  box.appendChild(note); box.appendChild(reveal);
+}
 function showEx(){
   /* a nena revisa a resposta correcta; toca «Siguiente» cando estea lista */
   $("exSubj").textContent=SUBJECTS[curSubj].em+" "+SUBJECTS[curSubj].nm;
@@ -2321,7 +2400,7 @@ function interleaveDis(list){
     n++;
     if(n%3!==0) return ex;
     if(!ex||!ex.q||typeof ex.a!=="string") return ex;
-    if(ex.tipo==="ordenar"||ex.tipo==="parejas"||ex.tipo==="dis"||ex.tipo==="escri") return ex;
+    if(ex.tipo==="ordenar"||ex.tipo==="parejas"||ex.tipo==="dis"||ex.tipo==="escri"||ex.tipo==="papel") return ex;
     d++;
     return {q:ex.q,a:ex.a,tipo:d%2===1?"dis":"escri",tema:ex.tema};
   });

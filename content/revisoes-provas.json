@@ -1,0 +1,613 @@
+[
+  {
+    "id": "mat",
+    "materia": "Matemáticas",
+    "data": "Mércores 9 dic",
+    "em": "➕",
+    "exercicios": [
+      {
+        "q": "Ordena estes números de menor a maior: 3.450, 3.045, 3.540, 3.405.",
+        "a": "3.045 < 3.405 < 3.450 < 3.540",
+        "opts": [
+          "3.045 < 3.405 < 3.450 < 3.540",
+          "3.045 < 3.450 < 3.405 < 3.540",
+          "3.405 < 3.045 < 3.450 < 3.540",
+          "3.540 < 3.450 < 3.405 < 3.045"
+        ],
+        "tema": "mat",
+        "dif": 1
+      },
+      {
+        "q": "O número 4.680 aproximado á unidade de millar máis próxima é 5.000.",
+        "tipo": "vf",
+        "a": "Verdadeiro",
+        "opts": ["Verdadeiro", "Falso"],
+        "tema": "mat",
+        "dif": 1
+      },
+      {
+        "q": "Aproxima o número 2.340 á centena máis próxima (escribe só o número sen punto):",
+        "tipo": "escri",
+        "a": "2300",
+        "tema": "mat",
+        "dif": 2
+      },
+      {
+        "q": "Calcula esta suma con levadas: 1.478 + 2.365 = ?",
+        "a": "3.843",
+        "opts": ["3.843", "3.743", "3.833", "3.943"],
+        "tema": "mat",
+        "dif": 1
+      },
+      {
+        "q": "Na proba da resta, se sumamos o subtraendo máis a diferenza obtemos o minuendo.",
+        "tipo": "vf",
+        "a": "Verdadeiro",
+        "opts": ["Verdadeiro", "Falso"],
+        "tema": "mat",
+        "dif": 1
+      },
+      {
+        "q": "Calcula esta resta con levadas: 4.325 - 1.678 = ? (escribe só o resultado sen punto):",
+        "tipo": "escri",
+        "a": "2647",
+        "tema": "mat",
+        "dif": 2
+      },
+      {
+        "q": "Une cada termo ou regra da resta co seu significado:",
+        "tipo": "parejas",
+        "pares": [
+          ["Minuendo", "Número maior ao que se lle quita"],
+          ["Subtraendo", "Número que se quita ou resta"],
+          ["Diferenza", "Resultado da resta"],
+          ["Proba da resta", "Subtraendo + diferenza = minuendo"]
+        ],
+        "a": "Minuendo-Subtraendo-Diferenza-Proba da resta",
+        "tema": "mat",
+        "dif": 2
+      },
+      {
+        "q": "Na biblioteca había 1.250 libros e chegaron 385 novos. Despois prestáronse 140 libros. Que datos, operacións e resposta son correctos?",
+        "a": "Datos: 1.250, 385 e 140. Operacións: 1.250 + 385 = 1.635; 1.635 - 140 = 1.495. Resposta: Quedan 1.495 libros.",
+        "opts": [
+          "Datos: 1.250, 385 e 140. Operacións: 1.250 + 385 = 1.635; 1.635 - 140 = 1.495. Resposta: Quedan 1.495 libros.",
+          "Datos: 1.250 e 385. Operación: 1.250 - 385 = 865. Resposta: Quedan 865 libros.",
+          "Datos: 1.250, 385 e 140. Operacións: 1.250 + 385 = 1.635; 1.635 + 140 = 1.775. Resposta: Hai 1.775 libros.",
+          "Datos: 385 e 140. Operación: 385 - 140 = 245. Resposta: Quedan 245 libros."
+        ],
+        "tema": "mat",
+        "dif": 2
+      },
+      {
+        "q": "Problema: Un autobús leva 420 pasaxeiros ao longo do día. Se pola mañá subiron 275, cantos subiron pola tarde? (escribe só o número):",
+        "tipo": "escri",
+        "a": "145",
+        "tema": "mat",
+        "dif": 2
+      },
+      {
+        "q": "Coloca en vertical e resolve no papel esta resta con levadas: 634 - 278. Despois fai a proba da resta para comprobar.",
+        "tipo": "papel",
+        "instrucao": "Escribe a conta armada no teu caderno ou folla, resta con coidado as levadas e comproba coa proba (subtraendo + diferenza = minuendo).",
+        "a": "Resultado: 634 - 278 = 356\nProba da resta: 278 + 356 = 634 (como dá o minuendo, está ben!).",
+        "tema": "mat",
+        "dif": 2
+      },
+      {
+        "q": "Resolve este problema no papel escribindo Datos, Operación e Resposta: «Unha biblioteca tiña 485 libros de aventuras e mercaron 267 libros novos. Cantos libros ten agora en total?»",
+        "tipo": "papel",
+        "instrucao": "Nunha folla, copia o esquema da proba en tres partes: Datos, Operación (colocada en vertical con levadas) e Resposta completa.",
+        "a": "Datos: Tiña 485 libros e mercaron 267 novos.\nOperación: 485 + 267 = 752\nResposta: Agora ten 752 libros de aventuras en total.",
+        "tema": "mat",
+        "dif": 2
+      },
+      {
+        "q": "No papel, ordena estes números de menor a maior: 4.620, 4.260, 4.602 e 4.206. Despois aproxima o número 4.620 á centena e á unidade de millar máis próximas.",
+        "tipo": "papel",
+        "instrucao": "Escribe os catro números ordenados co signo < no teu papel e anota ao lado as dúas aproximacións do 4.620.",
+        "a": "Orde de menor a maior: 4.206 < 4.260 < 4.602 < 4.620\n4.620 aproximado á centena: 4.600\n4.620 aproximado á unidade de millar: 5.000",
+        "tema": "mat",
+        "dif": 2
+      }
+    ]
+  },
+  {
+    "id": "gal",
+    "materia": "Lingua Galega",
+    "data": "Xoves 10 dic",
+    "em": "🟨",
+    "exercicios": [
+      {
+        "q": "Le este mini-conto: «Sabela atopou un caderno azul no parque. Como tiña o nome de Breixo na portada, levouno á conserxería do colexio e Breixo recuperouno moi contento». Por que levou Sabela o caderno á conserxería?",
+        "a": "Porque levaba o nome de Breixo e quería que o recuperase.",
+        "opts": [
+          "Porque levaba o nome de Breixo e quería que o recuperase.",
+          "Porque o caderno era novo e quería quedar con el.",
+          "Porque o atopou dentro da súa mochila.",
+          "Porque non sabía ler o título do caderno."
+        ],
+        "tema": "gal",
+        "dif": 1
+      },
+      {
+        "q": "No desenlace dun conto explícase como se resolve o problema da historia e como remata.",
+        "tipo": "vf",
+        "a": "Verdadeiro",
+        "opts": ["Verdadeiro", "Falso"],
+        "tema": "gal",
+        "dif": 1
+      },
+      {
+        "q": "No mini-conto: «Un raposo tiña fame. De súpeto caeu nun pozo e non podía saír, ata que saltou polos ombros dun amigo e escapou». Cal é o nó do conto?",
+        "a": "Cando o raposo caeu no pozo e non podía saír.",
+        "opts": [
+          "Cando o raposo caeu no pozo e non podía saír.",
+          "Cando se presenta que un raposo tiña fame.",
+          "Cando o raposo escapa feliz ao final.",
+          "O título do conto do raposo."
+        ],
+        "tema": "gal",
+        "dif": 2
+      },
+      {
+        "q": "Une cada elemento da lingua co seu exemplo:",
+        "tipo": "parejas",
+        "pares": [
+          ["Letra", "m"],
+          ["Sílaba", "sol"],
+          ["Palabra", "mesa"],
+          ["Oración", "A mesa é grande."]
+        ],
+        "a": "Letra-Sílaba-Palabra-Oración",
+        "tema": "gal",
+        "dif": 2
+      },
+      {
+        "q": "Unha oración sempre comeza con letra maiúscula e ten sentido completo.",
+        "tipo": "vf",
+        "a": "Verdadeiro",
+        "opts": ["Verdadeiro", "Falso"],
+        "tema": "gal",
+        "dif": 1
+      },
+      {
+        "q": "Cal destas palabras é sinónima de «rápido»?",
+        "a": "veloz",
+        "opts": ["veloz", "lento", "pequeno", "triste"],
+        "tema": "gal",
+        "dif": 1
+      },
+      {
+        "q": "Cantas sílabas ten a palabra «camariña» (ca-ma-ri-ña)? Escribe só o número:",
+        "tipo": "escri",
+        "a": "4",
+        "tema": "gal",
+        "dif": 2
+      },
+      {
+        "q": "Cal destas oracións usa ben os dous puntos (:) e as comas nunha enumeración?",
+        "a": "Na mochila levo: libros, cadernos, lapis e goma.",
+        "opts": [
+          "Na mochila levo: libros, cadernos, lapis e goma.",
+          "Na mochila levo libros: cadernos lapis e goma.",
+          "Na mochila, levo libros, cadernos, lapis, e, goma.",
+          "Na mochila levo: libros cadernos lapis e: goma."
+        ],
+        "tema": "gal",
+        "dif": 2
+      },
+      {
+        "q": "Para que serven os puntos suspensivos (...) nesta oración: «Mercamos mazás, peras, laranxas...»?",
+        "a": "Para indicar que a enumeración continúa e hai máis froitas.",
+        "opts": [
+          "Para indicar que a enumeración continúa e hai máis froitas.",
+          "Para indicar que a oración remata cunha pregunta.",
+          "Para separar dúas palabras iguais.",
+          "Para anunciar que vén unha lista xusto despois."
+        ],
+        "tema": "gal",
+        "dif": 2
+      },
+      {
+        "q": "Ditado no papel: «Para a excursión levaremos na mochila: auga, froita, bocadillos, gorra...»",
+        "tipo": "papel",
+        "instrucao": "Toca na pregunta para escoitar o ditado (ou pide a un adulto que cho dite) e escríbeo na folla coidando a maiúscula, os dous puntos (:), as comas na enumeración e os puntos suspensivos (...).",
+        "a": "Para a excursión levaremos na mochila: auga, froita, bocadillos, gorra...",
+        "tema": "gal",
+        "dif": 2
+      },
+      {
+        "q": "Escribe no papel un conto breve (4-6 liñas) inventado por ti sobre un animal que perde algo e o atopa. Debe ter título, inicio, nó e desenlace.",
+        "tipo": "papel",
+        "instrucao": "Colle unha folla e escribe o teu conto coidando a letra, as maiúsculas e os puntos. Cando remates, comproba coa lista de corrección.",
+        "a": "Checklist de corrección:\n- Ten un título claro.\n- Inicio: presenta os personaxes e o lugar.\n- Nó: conta o problema (que perdeu o animal).\n- Desenlace: explica como se resolve e remata.\n- Comeza as oracións con maiúscula e remata con punto.",
+        "tema": "gal",
+        "dif": 2
+      },
+      {
+        "q": "No papel, separa en sílabas estas tres palabras e escribe un sinónimo de cada unha: rápido, fermoso e contento.",
+        "tipo": "papel",
+        "instrucao": "Escribe cada palabra separada por guións en sílabas e, ao lado, outra palabra que signifique o mesmo (sinónimo).",
+        "a": "rápido → rá-pi-do (sinónimo: veloz)\nfermoso → fer-mo-so (sinónimo: bonito / belo)\ncontento → con-ten-to (sinónimo: alegre / feliz)",
+        "tema": "gal",
+        "dif": 2
+      }
+    ]
+  },
+  {
+    "id": "cast",
+    "materia": "Lingua Castelá",
+    "data": "Venres 11 dic",
+    "em": "🟥",
+    "exercicios": [
+      {
+        "q": "Lee el mini-cuento: «Mateo miró por la ventana y vio charcos en la calle. Se puso sus botas amarillas y cogió el paraguas antes de salir al colegio». ¿Qué podemos deducir de la historia?",
+        "a": "Que ha llovido y Mateo se prepara para no mojarse.",
+        "opts": [
+          "Que ha llovido y Mateo se prepara para no mojarse.",
+          "Que hace mucho calor y Mateo va a la playa.",
+          "Que es de noche y Mateo se va a dormir.",
+          "Que Mateo perdió sus botas en el colegio."
+        ],
+        "tema": "cast",
+        "dif": 1
+      },
+      {
+        "q": "En un cuento, el inicio presenta a los personajes y el lugar donde empieza la historia.",
+        "tipo": "vf",
+        "a": "Verdadeiro",
+        "opts": ["Verdadeiro", "Falso"],
+        "tema": "cast",
+        "dif": 1
+      },
+      {
+        "q": "Lee: «1) Lucas encontró una llave en el jardín. 2) Probó la llave en un cofre viejo y se abrió. 3) Antes había salido a jugar al jardín». ¿Cuál es el orden correcto de los hechos?",
+        "a": "3 (inicio) → 1 (nudo) → 2 (desenlace)",
+        "opts": [
+          "3 (inicio) → 1 (nudo) → 2 (desenlace)",
+          "1 (inicio) → 2 (nudo) → 3 (desenlace)",
+          "2 (inicio) → 3 (nudo) → 1 (desenlace)",
+          "3 (inicio) → 2 (nudo) → 1 (desenlace)"
+        ],
+        "tema": "cast",
+        "dif": 2
+      },
+      {
+        "q": "Une cada palabra derivada con su prefijo o sufijo:",
+        "tipo": "parejas",
+        "pares": [
+          ["deshacer", "Prefijo des-"],
+          ["increíble", "Prefijo in-"],
+          ["releer", "Prefijo re-"],
+          ["panadero", "Sufijo -ero"]
+        ],
+        "a": "deshacer-increíble-releer-panadero",
+        "tema": "cast",
+        "dif": 2
+      },
+      {
+        "q": "La palabra «perrito» es una palabra derivada formada con el sufijo -ito y «amable» lleva el sufijo -ble.",
+        "tipo": "vf",
+        "a": "Verdadeiro",
+        "opts": ["Verdadeiro", "Falso"],
+        "tema": "cast",
+        "dif": 1
+      },
+      {
+        "q": "Añade el prefijo des- a la palabra «ordenar» para formar su contraria (escribe una sola palabra):",
+        "tipo": "escri",
+        "a": "desordenar",
+        "tema": "cast",
+        "dif": 2
+      },
+      {
+        "q": "¿Cuál de estas palabras está formada con el sufijo -ero para indicar un oficio?",
+        "a": "zapatero",
+        "opts": ["zapatero", "zapatito", "descalzo", "zapato"],
+        "tema": "cast",
+        "dif": 1
+      },
+      {
+        "q": "¿Qué oración está escrita correctamente con mayúscula inicial, comas en la enumeración y punto final?",
+        "a": "En mi estuche tengo lápices, gomas, tijeras y pegamento.",
+        "opts": [
+          "En mi estuche tengo lápices, gomas, tijeras y pegamento.",
+          "en mi estuche tengo lápices, gomas, tijeras y pegamento.",
+          "En mi estuche tengo lápices gomas tijeras, y pegamento",
+          "En mi estuche tengo lápices, gomas, tijeras, y, pegamento"
+        ],
+        "tema": "cast",
+        "dif": 2
+      },
+      {
+        "q": "¿Qué significa la palabra «reconstruir» gracias al prefijo re-?",
+        "a": "Volver a construir algo de nuevo.",
+        "opts": [
+          "Volver a construir algo de nuevo.",
+          "No poder construir nada.",
+          "Destruir una casa pequeña.",
+          "Construir algo por primera vez."
+        ],
+        "tema": "cast",
+        "dif": 2
+      },
+      {
+        "q": "Dictado en el papel: «En la mesa de clase hay cuadernos, lápices, gomas, reglas y un estuche azul.»",
+        "tipo": "papel",
+        "instrucao": "Toca en la pregunta para escuchar el dictado (o pide a un adulto que te lo dicte) y escríbelo en tu hoja cuidando la mayúscula inicial, las comas de la enumeración y el punto final.",
+        "a": "En la mesa de clase hay cuadernos, lápices, gomas, reglas y un estuche azul.",
+        "tema": "cast",
+        "dif": 2
+      },
+      {
+        "q": "Escribe en el papel un cuento breve (4-6 líneas) sobre una aventura en el colegio o en el bosque, con título, inicio, nudo y desenlace.",
+        "tipo": "papel",
+        "instrucao": "Redacta tu cuento en una hoja cuidando las mayúsculas y los puntos. Al terminar, comprueba cada punto de la lista.",
+        "a": "Checklist de corrección:\n- Título relacionado con la historia.\n- Inicio: presenta a los personajes y el lugar.\n- Nudo: explica el problema o suceso principal.\n- Desenlace: cuenta cómo se soluciona al final.\n- Uso correcto de mayúsculas al inicio y punto al final.",
+        "tema": "cast",
+        "dif": 2
+      },
+      {
+        "q": "Forma en el papel 4 palabras derivadas usando prefijos (des-, in-, re-) y sufijos (-ero, -ito, -ble). Por ejemplo, a partir de: hacer, justo, libro y perro (o lavar).",
+        "tipo": "papel",
+        "instrucao": "Escribe en tu hoja al menos 2 palabras con prefijo (delante) y 2 con sufijo (detrás), rodeando el prefijo o sufijo que añadiste.",
+        "a": "Ejemplos válidos:\n- Con prefijo des-: deshacer, desordenar\n- Con prefijo in-: injusto, increíble\n- Con prefijo re-: rehacer, releer\n- Con sufijo -ero: librero, zapatero\n- Con sufijo -ito: perrito, gatito\n- Con sufijo -ble: lavable, amable",
+        "tema": "cast",
+        "dif": 2
+      }
+    ]
+  },
+  {
+    "id": "nat",
+    "materia": "Ciencias da Natureza",
+    "data": "Luns 14 dic",
+    "em": "🌿",
+    "exercicios": [
+      {
+        "q": "Une cada animal invertebrado co seu grupo:",
+        "tipo": "parejas",
+        "pares": [
+          ["Esponxa de mar", "Esponxas"],
+          ["Medusa", "Cnidarios"],
+          ["Miñoca", "Anélidos"],
+          ["Estrela de mar", "Equinodermos"]
+        ],
+        "a": "Esponxa de mar-Medusa-Miñoca-Estrela de mar",
+        "tema": "nat",
+        "dif": 2
+      },
+      {
+        "q": "Os animais invertebrados non teñen esqueleto interno con columna vertebral.",
+        "tipo": "vf",
+        "a": "Verdadeiro",
+        "opts": ["Verdadeiro", "Falso"],
+        "tema": "nat",
+        "dif": 1
+      },
+      {
+        "q": "O caracol é un gasterópodo e o mexillón ten dúas cunchas (bivalvo). A que grupo de moluscos pertence o polbo?",
+        "a": "Cefalópodos",
+        "opts": ["Cefalópodos", "Bivalvos", "Gasterópodos", "Equinodermos"],
+        "tema": "nat",
+        "dif": 2
+      },
+      {
+        "q": "Pista: este artrópodo ten 8 patas e non ten antenas nin ás. De que grupo se trata?",
+        "a": "Arácnidos (como a araña)",
+        "opts": [
+          "Arácnidos (como a araña)",
+          "Insectos (6 patas e 2 antenas)",
+          "Crustáceos (10 patas e 4 antenas)",
+          "Miriápodos (moitas patas e 2 antenas)"
+        ],
+        "tema": "nat",
+        "dif": 2
+      },
+      {
+        "q": "Os insectos teñen 6 patas e 2 antenas, mentres que os miriápodos como o cempés teñen o corpo alargado con moitas patas.",
+        "tipo": "vf",
+        "a": "Verdadeiro",
+        "opts": ["Verdadeiro", "Falso"],
+        "tema": "nat",
+        "dif": 1
+      },
+      {
+        "q": "Cal é a orde correcta das catro fases da metamorfose da bolboreta?",
+        "a": "Ovo → Eiruga → Crisálide → Bolboreta",
+        "opts": [
+          "Ovo → Eiruga → Crisálide → Bolboreta",
+          "Eiruga → Ovo → Bolboreta → Crisálide",
+          "Ovo → Crisálide → Eiruga → Bolboreta",
+          "Crisálide → Ovo → Eiruga → Bolboreta"
+        ],
+        "tema": "nat",
+        "dif": 1
+      },
+      {
+        "q": "Como se chama a fase da metamorfose na que a eiruga se envolve nun casulo antes de saír convertida en bolboreta?",
+        "tipo": "escri",
+        "a": "crisálide",
+        "tema": "nat",
+        "dif": 2
+      },
+      {
+        "q": "Une cada tipo de alimentación ou función co seu exemplo:",
+        "tipo": "parejas",
+        "pares": [
+          ["Herbívoro", "Vaca (come só plantas)"],
+          ["Carnívoro", "León (come só carne)"],
+          ["Omnívoro", "Oso (come plantas e animais)"],
+          ["Función de relación", "Capta información e responde"]
+        ],
+        "a": "Herbívoro-Carnívoro-Omnívoro-Función de relación",
+        "tema": "nat",
+        "dif": 2
+      },
+      {
+        "q": "Grazas a que función vital os animais perciben o que ocorre ao seu arredor cos sentidos e responden movéndose?",
+        "a": "Función de relación",
+        "opts": [
+          "Función de relación",
+          "Función de nutrición",
+          "Función de reprodución",
+          "Metamorfose"
+        ],
+        "tema": "nat",
+        "dif": 1
+      },
+      {
+        "q": "Escribe no papel os 6 grupos de animais invertebrados cun exemplo de cada un.",
+        "tipo": "papel",
+        "instrucao": "Fai unha lista na túa folla cos 6 grupos sen mirar as respostas anteriores e anota un animal ao lado de cada grupo.",
+        "a": "1. Esponxas: esponxa de mar\n2. Cnidarios: medusa ou anémona\n3. Anélidos: miñoca\n4. Equinodermos: estrela de mar ou ourizo de mar\n5. Moluscos: caracol, mexillón ou polbo\n6. Artrópodos: formiga, araña, cangrexo ou cempés",
+        "tema": "nat",
+        "dif": 2
+      },
+      {
+        "q": "Debuxa e nomea no papel en orde as 4 fases da metamorfose da bolboreta.",
+        "tipo": "papel",
+        "instrucao": "Fai catro debuxos sinxelos unidos por frechas nunha folla e escribe o nome de cada fase debaixo.",
+        "a": "Orde das 4 fases:\n1. Ovo → 2. Eiruga → 3. Crisálide (casulo) → 4. Bolboreta",
+        "tema": "nat",
+        "dif": 2
+      },
+      {
+        "q": "Escribe no papel 1 exemplo de animal herbívoro, 1 de carnívoro e 1 de omnívoro. Despois explica cunha frase que é a función de relación.",
+        "tipo": "papel",
+        "instrucao": "Anota os tres exemplos indicando que come cada un e redacta coas túas palabras en que consiste a función de relación.",
+        "a": "Herbívoro: vaca ou coello (come só plantas).\nCarnívoro: león ou lobo (come só outros animais).\nOmnívoro: oso ou porco (come plantas e animais).\nFunción de relación: é a función pola que os animais captan o que pasa ao seu arredor cos sentidos e responden (por exemplo, movéndose ou fuxindo).",
+        "tema": "nat",
+        "dif": 2
+      }
+    ]
+  },
+  {
+    "id": "soc",
+    "materia": "Ciencias Sociais",
+    "data": "Martes 15 dic",
+    "em": "🗺️",
+    "exercicios": [
+      {
+        "q": "Que representación ten forma de esfera coma a Terra, e canto da superficie terrestre está cuberta de auga?",
+        "a": "O globo terráqueo; arredor do 70 % é auga e o 30 % é terra firme.",
+        "opts": [
+          "O globo terráqueo; arredor do 70 % é auga e o 30 % é terra firme.",
+          "O planisferio; o 30 % é auga e o 70 % é terra firme.",
+          "O plano da cidade; todo é auga doce.",
+          "O globo terráqueo; a metade é auga e a metade é terra."
+        ],
+        "tema": "soc",
+        "dif": 1
+      },
+      {
+        "q": "O movemento de rotación da Terra sobre si mesma dura 24 horas (un día) e dá lugar ao día e á noite.",
+        "tipo": "vf",
+        "a": "Verdadeiro",
+        "opts": ["Verdadeiro", "Falso"],
+        "tema": "soc",
+        "dif": 1
+      },
+      {
+        "q": "Cantos días tarda aproximadamente a Terra en dar unha volta completa arredor do Sol (movemento de traslación)? Escribe só o número:",
+        "tipo": "escri",
+        "a": "365",
+        "tema": "soc",
+        "dif": 2
+      },
+      {
+        "q": "Que orixina o movemento de traslación da Terra arredor do Sol?",
+        "a": "As catro estacións do ano (primavera, verán, outono e inverno).",
+        "opts": [
+          "As catro estacións do ano (primavera, verán, outono e inverno).",
+          "O día e a noite cada 24 horas.",
+          "Que a Lúa dea voltas en 7 días.",
+          "A división entre mapas físicos e políticos."
+        ],
+        "tema": "soc",
+        "dif": 1
+      },
+      {
+        "q": "Os seis continentes son Europa, Asia, África, América, Oceanía e a Antártida, e o océano máis grande é o Pacífico.",
+        "tipo": "vf",
+        "a": "Verdadeiro",
+        "opts": ["Verdadeiro", "Falso"],
+        "tema": "soc",
+        "dif": 1
+      },
+      {
+        "q": "Cal destes é un océano da Terra (xunto co Pacífico, o Índico, o Ártico e o Antártico)?",
+        "a": "Océano Atlántico",
+        "opts": [
+          "Océano Atlántico",
+          "Océano Europeo",
+          "Océano Mediterráneo",
+          "Océano Himalaia"
+        ],
+        "tema": "soc",
+        "dif": 1
+      },
+      {
+        "q": "Une cada elemento dos mapas e planos coa súa función:",
+        "tipo": "parejas",
+        "pares": [
+          ["Mapa físico", "Mostra ríos, montañas e relevo"],
+          ["Mapa político", "Mostra países, fronteiras e cidades"],
+          ["Rosa dos ventos", "Indica os puntos cardinais (N, S, L, O)"],
+          ["Lenda", "Explica o significado dos símbolos"]
+        ],
+        "a": "Mapa físico-Mapa político-Rosa dos ventos-Lenda",
+        "tema": "soc",
+        "dif": 2
+      },
+      {
+        "q": "Se pola mañá miras cara a onde sae o Sol (Leste) cos brazos abertos, que punto cardinal tes á túa esquerda e ás túas costas?",
+        "a": "O Norte á esquerda e o Oeste ás costas.",
+        "opts": [
+          "O Norte á esquerda e o Oeste ás costas.",
+          "O Sur á esquerda e o Leste ás costas.",
+          "O Oeste á esquerda e o Norte ás costas.",
+          "O Leste á esquerda e o Sur ás costas."
+        ],
+        "tema": "soc",
+        "dif": 2
+      },
+      {
+        "q": "Observa este plano mental: na parte superior está o Norte (N). A lenda di que 🌳 é o parque e 🏫 é o colexio. Se o colexio está no centro e o parque está xusto arriba do colexio, cara a onde debes camiñar desde o colexio para ir ao parque?",
+        "a": "Cara ao Norte.",
+        "opts": [
+          "Cara ao Norte.",
+          "Cara ao Sur.",
+          "Cara ao Leste.",
+          "Cara ao Oeste."
+        ],
+        "tema": "soc",
+        "dif": 2
+      },
+      {
+        "q": "Debuxa no papel a rosa dos ventos cos 4 puntos cardinais e fai un plano sinxelo do teu cuarto cunha pequena lenda.",
+        "tipo": "papel",
+        "instrucao": "Nunha folla, debuxa primeiro a cruz da rosa dos ventos (N, S, L, O) e despois o plano do teu cuarto visto desde arriba cos seus símbolos na lenda.",
+        "a": "Comproba no teu debuxo:\n- Rosa dos ventos: Norte (N) arriba, Sur (S) abaixo, Leste (L) á dereita e Oeste (O) á esquerda.\n- Plano do cuarto: debuxado desde arriba (cama, mesa, armario, porta, fiestra).\n- Lenda: recadro á parte que explica o significado de cada símbolo ou cor.",
+        "tema": "soc",
+        "dif": 2
+      },
+      {
+        "q": "Escribe no papel os nomes dos 6 continentes e dos 5 océanos da Terra.",
+        "tipo": "papel",
+        "instrucao": "Fai dúas columnas na folla (Continentes e Océanos) e escríbeos todos sen esquecer ningún.",
+        "a": "6 continentes: Europa, Asia, África, América, Oceanía e Antártida.\n5 océanos: Pacífico, Atlántico, Índico, Ártico e Antártico.",
+        "tema": "soc",
+        "dif": 2
+      },
+      {
+        "q": "Escribe no papel canto dura o movemento de rotación e canto dura o de traslación da Terra, e que produce cada un.",
+        "tipo": "papel",
+        "instrucao": "Explica nunha folla os dous movementos da Terra indicando o tempo que tarda cada un e a súa consecuencia.",
+        "a": "Rotación: a Terra xira sobre si mesma. Dura 24 horas (1 día) e produce o día e a noite.\nTraslación: a Terra xira arredor do Sol. Dura 365 días (1 ano) e produce as catro estacións (primavera, verán, outono e inverno).",
+        "tema": "soc",
+        "dif": 2
+      }
+    ]
+  }
+]
