@@ -3363,13 +3363,7 @@ async function speakChat(reply){
 async function askChat(text, signal){
   const opts={method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({text:text, name:state.name||"", messages:chatHist.slice(-12)}), signal:signal};
-  let r;
-  try{
-    r=await fetch(LOCAL_BACKEND_URL+"/chat",opts);
-  }catch(e){
-    if((e&&e.name==="AbortError") || BACKEND_URL===LOCAL_BACKEND_URL) throw e;
-    r=await fetch(CLOUD_BACKEND_URL+"/chat",opts);
-  }
+  const r=await fetch(BACKEND_URL+"/chat",opts);
   if(!r.ok) throw 0;
   const d=await r.json();
   return ((d&&d.text)||"").trim()||"No te he entendido… ¿me lo repites tú?";
