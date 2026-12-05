@@ -388,6 +388,7 @@ h2,h1{font-family:var(--font-display);letter-spacing:-.01em}
   background:var(--surface);border:3px solid var(--surface);border-radius:var(--r3);box-shadow:var(--rim);text-align:center;margin:0}
 #items .item.rare{background:#fffdf6}
 .item .em{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:var(--paper-2);font-size:39px;line-height:1}
+.item .em .shop-svg{width:54px;height:54px;overflow:visible;filter:drop-shadow(0 2px 3px rgba(28,35,51,.18))}
 .item .nm{font-weight:800;font-size:14px;line-height:1.2;letter-spacing:-.01em;display:block}
 .item .pr{display:flex;align-items:center;gap:4px;font-weight:800;font-size:13px;color:var(--gold-ink)}
 .item .pr svg{width:14px;height:14px}
@@ -1536,11 +1537,11 @@ const SHOP=[
  {id:"roupa1", cat:"Ropa", em:"🧢", nm:"Gorra azul", pr:30, hat:true, hatSvg:"cap"},
  {id:"roupa2", cat:"Ropa", em:"🎩", nm:"Chistera", pr:60, hat:true, hatSvg:"tophat"},
  {id:"roupa3", cat:"Ropa", em:"👒", nm:"Sombrero dorado RARO", pr:150, rare:true, hat:true, hatSvg:"goldhat"},
- {id:"dress_azul", cat:"Ropa", em:"👗", nm:"Vestido azul cielo (Mía)", pr:40, wear:"dress", filter:"hue-rotate(195deg) saturate(1.25) brightness(1.02)"},
- {id:"dress_lila", cat:"Ropa", em:"👗", nm:"Vestido lila mágico (Mía)", pr:45, wear:"dress", filter:"hue-rotate(255deg) saturate(1.18) brightness(1)"},
- {id:"dress_verde", cat:"Ropa", em:"👗", nm:"Vestido verde esmeralda (Mía)", pr:50, wear:"dress", filter:"hue-rotate(120deg) saturate(1.15) brightness(.98)"},
- {id:"dress_rojo", cat:"Ropa", em:"❤️", nm:"Vestido rojo rubí (Mía)", pr:55, wear:"dress", filter:"hue-rotate(-22deg) saturate(1.45) brightness(.94)"},
- {id:"dress_dorado", cat:"Ropa", em:"✨", nm:"Vestido dorado real RARO (Mía)", pr:120, rare:true, wear:"dress", filter:"hue-rotate(35deg) saturate(1.45) brightness(1.08)"},
+ {id:"dress_azul", cat:"Ropa", em:"👗", nm:"Vestido azul cielo (Mía)", pr:40, wear:"dress", color:"#60a5fa", trim:"#dbeafe", filter:"hue-rotate(215deg) saturate(1.35) brightness(1.02)"},
+ {id:"dress_lila", cat:"Ropa", em:"👗", nm:"Vestido lila mágico (Mía)", pr:45, wear:"dress", color:"#c084fc", trim:"#f3e8ff", filter:"hue-rotate(285deg) saturate(1.25) brightness(1)"},
+ {id:"dress_verde", cat:"Ropa", em:"👗", nm:"Vestido verde esmeralda (Mía)", pr:50, wear:"dress", color:"#34d399", trim:"#d1fae5", filter:"hue-rotate(150deg) saturate(1.25) brightness(.98)"},
+ {id:"dress_rojo", cat:"Ropa", em:"❤️", nm:"Vestido rojo rubí (Mía)", pr:55, wear:"dress", color:"#f43f5e", trim:"#ffe4e6", filter:"hue-rotate(12deg) saturate(1.8) brightness(.92)"},
+ {id:"dress_dorado", cat:"Ropa", em:"✨", nm:"Vestido dorado real RARO (Mía)", pr:120, rare:true, wear:"dress", color:"#fbbf24", trim:"#fef3c7", filter:"hue-rotate(60deg) saturate(1.7) brightness(1.08)"},
  {id:"shoe_princesa_rosa", cat:"Ropa", em:"🥿", nm:"Zapatos de princesa rosa (Mía)", pr:35, wear:"shoes", shoe:"princess", color:"#f472b6", trim:"#fce7f3", gem:"#fbbf24"},
  {id:"shoe_cristal", cat:"Ropa", em:"👠", nm:"Zapatos de princesa cristal (Mía)", pr:45, wear:"shoes", shoe:"princess", color:"#7dd3fc", trim:"#e0f2fe", gem:"#38bdf8"},
  {id:"shoe_princesa_oro", cat:"Ropa", em:"✨", nm:"Zapatos de princesa dorados RARO (Mía)", pr:95, rare:true, wear:"shoes", shoe:"princess", color:"#f59e0b", trim:"#fef3c7", gem:"#ec4899"},
@@ -2665,6 +2666,36 @@ function streakTouch(){ const today=new Date().toISOString().slice(0,10);
     state.lastDay=today; if(state.streak>state.bestStreak) state.bestStreak=state.streak; } }
 function minusDays(d,n){const t=new Date(d+"T12:00:00");t.setDate(t.getDate()-n);return t.toISOString().slice(0,10);}
 
+function shopIconHtml(item){
+  if(item.hatSvg) return '<svg class="shop-svg" viewBox="0 0 120 75" aria-hidden="true">'+hatSvgMarkup(item.hatSvg)+'</svg>';
+  if(item.wear==="dress"){
+    const c=item.color||"#f472b6", t=item.trim||"#fce7f3";
+    return '<svg class="shop-svg" viewBox="0 0 80 84" aria-hidden="true">'
+      +'<g stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round">'
+      +'<circle cx="22" cy="18" r="8" fill="'+t+'"/><circle cx="58" cy="18" r="8" fill="'+t+'"/>'
+      +'<path d="M27 12 L53 12 L49 36 L31 36 Z" fill="'+c+'"/>'
+      +'<path d="M31 36 Q20 56,10 76 Q40 82,70 76 Q60 56,49 36 Z" fill="'+c+'"/>'
+      +'<path d="M35 36 Q30 57,26 78 Q40 81,54 78 Q50 57,45 36 Z" fill="'+t+'"/>'
+      +'<path d="M30 36 Q40 41,50 36" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>'
+      +'<circle cx="40" cy="21" r="3" fill="#fbbf24" stroke="#92400e" stroke-width="1"/>'
+      +'</g></svg>';
+  }
+  if(item.wear==="shoes") return '<svg class="shop-svg" viewBox="10 0 100 44" aria-hidden="true">'+miaShoesSvgMarkup(item)+'</svg>';
+  if(item.wear==="pet_shoes") return '<svg class="shop-svg" viewBox="72 178 100 50" aria-hidden="true">'+gatoShoesSvgMarkup(item)+'</svg>';
+  if(item.wear==="pet_outfit"){
+    const tpl=document.querySelector("#catSvg .gato-outfit-"+item.outfit);
+    if(tpl){
+      const cl=tpl.cloneNode(true);
+      cl.removeAttribute("style");
+      cl.querySelectorAll(".go-main").forEach(n=>n.setAttribute("fill",item.color));
+      cl.querySelectorAll(".go-trim").forEach(n=>n.setAttribute("fill",item.trim));
+      cl.querySelectorAll(".go-btn").forEach(n=>n.setAttribute("fill",item.btn||item.trim));
+      const vb=item.outfit==="bowtie"?"90 126 64 38":item.outfit==="cape"?"58 126 128 92":item.outfit==="tutu"?"58 130 128 80":"64 124 116 88";
+      return '<svg class="shop-svg" viewBox="'+vb+'" aria-hidden="true">'+cl.outerHTML+'</svg>';
+    }
+  }
+  return item.em;
+}
 function renderShop(){
   const cc=$("cats"); cc.innerHTML="";
   CATS.forEach(c=>{const b=document.createElement("button");b.textContent=c;b.setAttribute("aria-pressed",c===curCat);
@@ -2679,7 +2710,7 @@ function renderShop(){
     const owned=state.owned.includes(item.id);
     const d=document.createElement("div"); d.className="item"+(owned?" owned":"")+(item.rare?" rare":"");
     const can=!owned&&state.coins>=item.pr;
-    d.innerHTML=(item.rare?"<div class='tag'>raro</div>":"")+"<div class='em'>"+item.em+"</div><div class='nm'>"+item.nm+"</div><div class='pr'>"+(owned?"✓ Desbloqueado":fmt(item.pr)+" 🪙")+"</div>";
+    d.innerHTML=(item.rare?"<div class='tag'>raro</div>":"")+"<div class='em'>"+shopIconHtml(item)+"</div><div class='nm'>"+item.nm+"</div><div class='pr'>"+(owned?"✓ Desbloqueado":fmt(item.pr)+" 🪙")+"</div>";
     const w=wearOf(item);
     const isWorn=w&&state.worn&&state.worn[w]===item.id;
     const b=document.createElement("button"); b.className="buy"; b.textContent=owned?(w?(isWorn?"Quitar":"Poner"):"Usar"):("Comprar · "+fmt(item.pr)+" 🪙");
