@@ -49,8 +49,8 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 @keyframes drop{to{transform:translateY(290px)}}
 .basket{position:absolute;bottom:4px;left:10px;font-size:26px}
 .simon{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.simon button{aspect-ratio:1.5;border-radius:14px;font-size:30px;opacity:.85;transition:opacity .15s,transform .1s}
-.simon button.on{opacity:1;transform:scale(.96)}
+.simon button{aspect-ratio:1.5;border-radius:14px;font-size:34px;border:none;cursor:pointer;opacity:.86;transition:opacity .12s,transform .12s,box-shadow .12s,filter .12s}
+.simon button.on{opacity:1;transform:scale(1.04);filter:brightness(1.12);box-shadow:0 0 0 4px rgba(255,255,255,.8),0 6px 16px rgba(0,0,0,.18)}
 /* ===== abas de navegação ===== */
 #nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:2px;background:#fff;border-top:2px solid #e6e9f5;padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:60;box-shadow:0 -4px 14px rgba(30,40,90,.06)}
 #nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:12px;font-size:11px;font-weight:800;color:#5a6080;border:none;background:transparent;cursor:pointer}
@@ -935,7 +935,7 @@ body.vid-open #mia{display:none!important}
   <!-- MINIJUEGO: SIMON -->
   <div class="card" id="card-simon" style="display:none" data-tab="ex">
     <h2>🎵 Simón Gatuno</h2>
-    <div class="mut" id="simonStat">Mira la secuencia y repítela.</div>
+    <div class="mut" id="simonStat">Mira y escucha la secuencia y repítela.</div>
     <div class="simon" id="simon"></div>
     <div class="row"><button class="big" id="btnSimon" style="flex:1">Jugar</button></div>
   </div>
@@ -1618,8 +1618,20 @@ let _aud=null, _spSeq=0, _spResolve=null, _spStop=null, _audioOK=false, _pending
 /* desbloqueia a reprodução de áudio no tablet: o play() chamado após o
    fetch do MP3 costuma cair na política de autoplay (NotAllowedError) e o
    gato fica mudo; no 1º toque libera o canal e toca a saudação Amostra 2 */
+let _sfxCtx=null;
+function getSfxCtx(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return null;
+    if(!_sfxCtx) _sfxCtx=new AC();
+    if(_sfxCtx.state==="suspended") _sfxCtx.resume().catch(()=>{});
+    return _sfxCtx;
+  }catch(e){ return null; }
+}
 function unlockAudio(){
+  if(_sfxCtx&&_sfxCtx.state==="suspended") _sfxCtx.resume().catch(()=>{});
   if(_audioOK) return;
+  getSfxCtx();
   if(_pendingGreet){
     const g=_pendingGreet; _pendingGreet=null;
     _audioOK=true;
@@ -2012,7 +2024,7 @@ function setTab(id){
   [...document.querySelectorAll("#nav button")].forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
   [...document.querySelectorAll(".card")].forEach(c=>{
     if(GAME_CARDS.includes(c.id)){
-      if(id!=="ex") c.style.display="none"; /* sair de Ejercícios fecha os minijogos */
+      if(id!=="ex"){ c.style.display="none"; if(typeof stopSimon==="function") stopSimon(); } /* sair de Ejercícios fecha os minijogos */
       return; /* em Ejercícios, mostrar/esconder é trabalho das funções de cada jogo */
     }
     c.style.display=(c.dataset.tab===id)?"":"none";
@@ -2968,40 +2980,214 @@ $("btnLluvia").onclick=()=>{
   },1000);
 };
 
-/* minijuego: Simón Gatuno (secuencia) */
-let simonOn=false, simonSeq=[], simonPos=0, simonOk=0, simonTimer=0;
+/* minijuego: Simón Gatuno (secuencia con sonidos de animales) */
+const SIMON_PADS=[["#ffb75c","🐱","Gato"],["#7c5cff","🐸","Rana"],["#22b573","🦋","Mariposa"],["#ff70a6","🐝","Abeja"]];
+let simonOn=false, simonLock=false, simonSeq=[], simonPos=0, simonOk=0, simonTimer=0, simonWaitTimer=0;
+function synthSimonSound(ctx,kind){
+  const t=ctx.currentTime;
+  const master=ctx.createGain();
+  master.connect(ctx.destination);
+  if(kind===0){
+    /* Gato: miau vocal com formantes /i/ -> /a/ -> /u/ */
+    const o=ctx.createOscillator(), vib=ctx.createOscillator(), vg=ctx.createGain();
+    o.type="sawtooth";
+    o.frequency.setValueAtTime(540,t);
+    o.frequency.linearRampToValueAtTime(760,t+0.09);
+    o.frequency.linearRampToValueAtTime(680,t+0.24);
+    o.frequency.exponentialRampToValueAtTime(410,t+0.42);
+    vib.type="sine"; vib.frequency.setValueAtTime(7,t); vg.gain.setValueAtTime(10,t);
+    vib.connect(vg); vg.connect(o.frequency);
+    const f1=ctx.createBiquadFilter(), f2=ctx.createBiquadFilter();
+    const g1=ctx.createGain(), g2=ctx.createGain();
+    f1.type="bandpass"; f1.Q.setValueAtTime(4.5,t);
+    f1.frequency.setValueAtTime(380,t);
+    f1.frequency.linearRampToValueAtTime(950,t+0.13);
+    f1.frequency.exponentialRampToValueAtTime(360,t+0.38);
+    f2.type="bandpass"; f2.Q.setValueAtTime(5.5,t);
+    f2.frequency.setValueAtTime(2200,t);
+    f2.frequency.linearRampToValueAtTime(1450,t+0.14);
+    f2.frequency.exponentialRampToValueAtTime(780,t+0.38);
+    g1.gain.setValueAtTime(1.0,t); g2.gain.setValueAtTime(0.65,t);
+    master.gain.setValueAtTime(0.0001,t);
+    master.gain.linearRampToValueAtTime(0.34,t+0.045);
+    master.gain.setValueAtTime(0.32,t+0.28);
+    master.gain.exponentialRampToValueAtTime(0.0001,t+0.42);
+    o.connect(f1); f1.connect(g1); g1.connect(master);
+    o.connect(f2); f2.connect(g2); g2.connect(master);
+    o.start(t); vib.start(t);
+    o.stop(t+0.44); vib.stop(t+0.44);
+    return;
+  }
+  if(kind===1){
+    /* Rana: dois pulsos guturais "croac-croac" */
+    master.gain.setValueAtTime(1,t);
+    [[0.00,0.13,130,210,340,980],[0.17,0.18,145,260,420,1250]].forEach(([off,dur,f0,f1,q0,q1])=>{
+      const st=t+off, o=ctx.createOscillator(), lfo=ctx.createOscillator(), lg=ctx.createGain();
+      const flt=ctx.createBiquadFilter(), g=ctx.createGain();
+      o.type="sawtooth";
+      o.frequency.setValueAtTime(f0,st);
+      o.frequency.exponentialRampToValueAtTime(f1,st+dur*0.75);
+      lfo.type="sine"; lfo.frequency.setValueAtTime(36,st); lg.gain.setValueAtTime(22,st);
+      lfo.connect(lg); lg.connect(o.frequency);
+      flt.type="bandpass"; flt.Q.setValueAtTime(6.5,st);
+      flt.frequency.setValueAtTime(q0,st);
+      flt.frequency.exponentialRampToValueAtTime(q1,st+dur*0.8);
+      g.gain.setValueAtTime(0.0001,st);
+      g.gain.linearRampToValueAtTime(0.36,st+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,st+dur);
+      o.connect(flt); flt.connect(g); g.connect(master);
+      o.start(st); lfo.start(st);
+      o.stop(st+dur+0.02); lfo.stop(st+dur+0.02);
+    });
+    return;
+  }
+  if(kind===2){
+    /* Mariposa: bater de asas suave + sininhos mágicos */
+    master.gain.setValueAtTime(1,t);
+    const len=Math.max(1,Math.floor(ctx.sampleRate*0.34));
+    const buf=ctx.createBuffer(1,len,ctx.sampleRate), ch=buf.getChannelData(0);
+    for(let n=0;n<len;n++) ch[n]=Math.random()*2-1;
+    const ns=ctx.createBufferSource(); ns.buffer=buf;
+    const flt=ctx.createBiquadFilter(), lfo=ctx.createOscillator(), lg=ctx.createGain(), ng=ctx.createGain();
+    flt.type="bandpass"; flt.frequency.setValueAtTime(1400,t); flt.Q.setValueAtTime(1.8,t);
+    ng.gain.setValueAtTime(0.07,t); ng.gain.exponentialRampToValueAtTime(0.0001,t+0.34);
+    lfo.type="sine"; lfo.frequency.setValueAtTime(15,t); lg.gain.setValueAtTime(0.05,t);
+    lfo.connect(lg); lg.connect(ng.gain);
+    ns.connect(flt); flt.connect(ng); ng.connect(master);
+    ns.start(t); lfo.start(t); ns.stop(t+0.35); lfo.stop(t+0.35);
+    [[1046.5,0.00],[1318.5,0.055],[1568,0.11],[2093,0.17]].forEach(([freq,off],idx)=>{
+      const st=t+off, o=ctx.createOscillator(), g=ctx.createGain();
+      o.type=idx%2?"triangle":"sine"; o.frequency.setValueAtTime(freq,st);
+      g.gain.setValueAtTime(0.0001,st);
+      g.gain.linearRampToValueAtTime(0.18,st+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,st+0.18);
+      o.connect(g); g.connect(master);
+      o.start(st); o.stop(st+0.20);
+    });
+    return;
+  }
+  if(kind===3){
+    /* Abeja: zumbido com tremolo e voo "bzzzz" */
+    const o=ctx.createOscillator(), lfo=ctx.createOscillator(), lgF=ctx.createGain(), lgA=ctx.createGain();
+    const flt=ctx.createBiquadFilter(), env=ctx.createGain();
+    o.type="sawtooth";
+    o.frequency.setValueAtTime(185,t);
+    o.frequency.linearRampToValueAtTime(215,t+0.16);
+    o.frequency.linearRampToValueAtTime(172,t+0.40);
+    lfo.type="sine"; lfo.frequency.setValueAtTime(30,t);
+    lgF.gain.setValueAtTime(14,t); lgA.gain.setValueAtTime(0.10,t);
+    lfo.connect(lgF); lgF.connect(o.frequency);
+    lfo.connect(lgA); lgA.connect(env.gain);
+    flt.type="bandpass"; flt.frequency.setValueAtTime(880,t); flt.Q.setValueAtTime(2.2,t);
+    env.gain.setValueAtTime(0.0001,t);
+    env.gain.linearRampToValueAtTime(0.26,t+0.03);
+    env.gain.setValueAtTime(0.24,t+0.32);
+    env.gain.exponentialRampToValueAtTime(0.0001,t+0.40);
+    master.gain.setValueAtTime(1,t);
+    o.connect(flt); flt.connect(env); env.connect(master);
+    o.start(t); lfo.start(t);
+    o.stop(t+0.42); lfo.stop(t+0.42);
+    return;
+  }
+  const notes=kind==="ok"?[[587.3,0.00,0.12],[880,0.09,0.17]]:[[310,0.00,0.14],[210,0.11,0.17]];
+  master.gain.setValueAtTime(1,t);
+  notes.forEach(([freq,off,dur])=>{
+    const st=t+off, o=ctx.createOscillator(), g=ctx.createGain();
+    o.type="triangle"; o.frequency.setValueAtTime(freq,st);
+    g.gain.setValueAtTime(0.0001,st);
+    g.gain.linearRampToValueAtTime(kind==="ok"?0.18:0.22,st+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001,st+dur);
+    o.connect(g); g.connect(master);
+    o.start(st); o.stop(st+dur+0.02);
+  });
+}
+function playSimonSound(kind){
+  try{
+    const ctx=getSfxCtx();
+    if(!ctx) return;
+    if(ctx.state==="running") synthSimonSound(ctx,kind);
+    else ctx.resume().then(()=>synthSimonSound(ctx,kind)).catch(()=>{});
+  }catch(e){}
+}
+function stopSimon(){
+  clearInterval(simonTimer); simonTimer=0;
+  clearTimeout(simonWaitTimer); simonWaitTimer=0;
+  simonOn=false; simonLock=false;
+  const btn=$("btnSimon"); if(btn) btn.disabled=false;
+  const box=$("simon");
+  if(box) [...box.children].forEach(b=>{ clearTimeout(b._t); b.classList.remove("on"); });
+}
+function flashSimonPad(b,i,ms){
+  clearTimeout(b._t);
+  b.classList.add("on");
+  playSimonSound(i);
+  b._t=setTimeout(()=>b.classList.remove("on"),ms);
+}
 function buildSimon(){
-  const pads=[["#ffb75c","🐱"],["#7c5cff","🐸"],["#22b573","🦋"],["#ff70a6","🐝"]];
   const box=$("simon"); box.innerHTML="";
-  pads.forEach(([c,e],i)=>{ const b=document.createElement("button"); b.style.background=c; b.textContent=e; b.dataset.i=i; box.appendChild(b); });
+  SIMON_PADS.forEach(([c,e,nm],i)=>{
+    const b=document.createElement("button");
+    b.style.background=c; b.textContent=e; b.dataset.i=i; b.setAttribute("aria-label",nm);
+    b.onclick=()=>{
+      getSfxCtx();
+      if(!simonOn){ flashSimonPad(b,i,340); return; }
+      if(simonLock||simonPos>=simonSeq.length) return;
+      flashSimonPad(b,i,280);
+      if(+b.dataset.i===simonSeq[simonPos]){
+        simonPos++;
+        if(simonPos===simonSeq.length){
+          simonLock=true; simonOk++; vibrate(40);
+          $("simonStat").textContent="¡Bien! Ronda "+(simonOk+1)+"…";
+          simonSeq.push(Math.floor(Math.random()*4));
+          simonWaitTimer=setTimeout(()=>{
+            if(!simonOn) return;
+            playSimonSound("ok");
+            simonWaitTimer=setTimeout(playSimonSeq,480);
+          },360);
+        }
+      } else {
+        stopSimon(); playSimonSound("err");
+        const premio=Math.min(simonOk*3,21);
+        if(premio>0){ earn(premio,"Simón"); confetti(); speak("¡"+simonOk+" rondas!"); }
+        $("simonStat").textContent= simonOk>0 ? ("¡"+simonOk+" rondas! +"+premio+" 🪙 — Jugar otra vez") : "Casi — toca Jugar otra vez.";
+      }
+    };
+    box.appendChild(b);
+  });
+}
+function playSimonSeq(){
+  if(!simonOn) return;
+  const pads=[...$("simon").children];
+  simonLock=true;
+  $("simonStat").textContent="Mira y escucha la secuencia…";
+  let k=0;
+  clearInterval(simonTimer); clearTimeout(simonWaitTimer);
+  const step=()=>{
+    if(!simonOn) return;
+    if(k>=simonSeq.length){
+      clearInterval(simonTimer); simonTimer=0;
+      simonWaitTimer=setTimeout(()=>{
+        if(!simonOn) return;
+        simonPos=0; simonLock=false;
+        $("simonStat").textContent="¡Tu turno! Repite "+simonSeq.length;
+      },420);
+      return;
+    }
+    const idx=simonSeq[k], b=pads[idx];
+    if(b) flashSimonPad(b,idx,380);
+    k++;
+  };
+  step();
+  simonTimer=setInterval(step,740);
 }
 function startSimon(){
-  simonOn=true; $("btnSimon").disabled=true; buildSimon();
-  const pads=[...$("simon").children];
+  getSfxCtx(); stopSimon();
+  simonOn=true; simonLock=true; $("btnSimon").disabled=true; buildSimon();
   simonSeq=[Math.floor(Math.random()*4)]; simonPos=0; simonOk=0;
-  $("simonStat").textContent="Mira…";
-  function play(){
-    $("simonStat").textContent="Mira la secuencia…"; let k=0;
-    clearInterval(simonTimer);
-    simonTimer=setInterval(()=>{
-      if(k>=simonSeq.length){ clearInterval(simonTimer); setTimeout(()=>{ $("simonStat").textContent="¡Tu turno! Repite "+simonSeq.length; simonPos=0; },420); return; }
-      const b=pads[simonSeq[k]]; b.classList.add("on"); setTimeout(()=>b.classList.remove("on"),330); k++;
-    },640);
-  }
-  pads.forEach(b=>{ b.onclick=()=>{
-    if(!simonOn||simonPos>=simonSeq.length) return;
-    b.classList.add("on"); setTimeout(()=>b.classList.remove("on"),250);
-    if(+b.dataset.i===simonSeq[simonPos]){ simonPos++;
-      if(simonPos===simonSeq.length){ simonOk++; vibrate(40); $("simonStat").textContent="¡Bien! Ronda "+(simonOk+1)+"…";
-        simonSeq.push(Math.floor(Math.random()*4)); setTimeout(play,700); } }
-    else { simonOn=false; $("btnSimon").disabled=false;
-      const premio=Math.min(simonOk*3,21);
-      if(premio>0){ earn(premio,"Simón"); confetti(); speak("¡"+simonOk+" rondas!"); }
-      $("simonStat").textContent= simonOk>0 ? ("¡"+simonOk+" rondas! +"+premio+" 🪙 — Jugar otra vez") : "Casi — toca Jugar otra vez."; }
-  };});
-  setTimeout(play,600);
+  $("simonStat").textContent="Mira y escucha…";
+  simonWaitTimer=setTimeout(playSimonSeq,350);
 }
-function showSimon(){ setTab("ex"); $("card-simon").style.display=""; $("card-simon").scrollIntoView({behavior:"smooth"}); }
+function showSimon(){ setTab("ex"); $("card-simon").style.display=""; if(!$("simon").children.length) buildSimon(); $("card-simon").scrollIntoView({behavior:"smooth"}); }
 $("btnSimon").onclick=()=>{ if(simonOn) return; startSimon(); };
 
 /* minijuego: suma veloz */
@@ -4402,21 +4588,19 @@ function startPendingVideoNow(){
 }
 
 let _vidRunId=0, _vidAudio=null, _vidTimer=null, _vidTimerIv=null, _vidLesson=null, _vidSceneIdx=0, _vidPaused=false, _vidInQuiz=false;
-let _vidMiaInit=false, _vidMiaCanAnim=false, _vidPetInit=false, _vidPetTimer=null, _vidBeatStep=-1, _vidBeatMeta=[], _vidSfxCtx=null;
+let _vidMiaInit=false, _vidMiaCanAnim=false, _vidPetInit=false, _vidPetTimer=null, _vidBeatStep=-1, _vidBeatMeta=[];
 function playVidSfx(type){
   try{
-    const AC=window.AudioContext||window.webkitAudioContext;
-    if(!AC) return;
-    if(!_vidSfxCtx) _vidSfxCtx=new AC();
-    if(_vidSfxCtx.state==="suspended") _vidSfxCtx.resume().catch(()=>{});
-    const t=_vidSfxCtx.currentTime;
+    const ctx=getSfxCtx();
+    if(!ctx) return;
+    const t=ctx.currentTime;
     const notes=type==="cheer"?[[523,.09,0],[659,.09,.08],[784,.16,.16]]:type==="sparkle"?[[660,.08,0],[990,.14,.07]]:[[440,.08,0],[660,.07,.03]];
     notes.forEach(([f,dur,off])=>{
-      const o=_vidSfxCtx.createOscillator(), g=_vidSfxCtx.createGain();
+      const o=ctx.createOscillator(), g=ctx.createGain();
       o.type="triangle"; o.frequency.setValueAtTime(f,t+off);
       g.gain.setValueAtTime(0.06,t+off);
       g.gain.exponentialRampToValueAtTime(0.001,t+off+dur);
-      o.connect(g); g.connect(_vidSfxCtx.destination);
+      o.connect(g); g.connect(ctx.destination);
       o.start(t+off); o.stop(t+off+dur+0.02);
     });
   }catch(e){}
