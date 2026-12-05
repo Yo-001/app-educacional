@@ -217,14 +217,19 @@ hr{border:0;border-top:1px solid #eef0f7;margin:12px 0}
 #mia.tutor{width:clamp(104px,27vw,126px);z-index:27}
 #mia.tutor .mia-tap{display:none}
 .mia-wear{position:absolute;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:4;line-height:1;filter:drop-shadow(0 2px 3px rgba(28,35,51,.28));user-select:none}
-.mia-wear-hat{top:2%;font-size:26px}
+.mia-wear-hat{top:8.5%;transform:translate(-50%,-72%);font-size:23px}
 .mia-wear-eyes{top:20.5%;font-size:26px}
 .mia-wear-mouth{top:28.5%;left:53%;font-size:16px}
 .mia-wear.tilt{transform:translate(-50%,-50%) rotate(-28deg)}
-#mia.tutor .mia-wear-hat,#mia.tutor .mia-wear-eyes{font-size:34px}
+.mia-wear-hat.tilt{transform:translate(-50%,-72%) rotate(-28deg)}
+#mia.tutor .mia-wear-hat{font-size:30px}
+#mia.tutor .mia-wear-eyes{font-size:34px}
 #mia.tutor .mia-wear-mouth{font-size:21px}
-.vid-mia-wrap .mia-wear-hat,.vid-mia-wrap .mia-wear-eyes{font-size:clamp(22px,5vw,34px)}
+.vid-mia-wrap .mia-wear-hat{font-size:clamp(20px,4.4vw,30px)}
+.vid-mia-wrap .mia-wear-eyes{font-size:clamp(22px,5vw,34px)}
 .vid-mia-wrap .mia-wear-mouth{font-size:clamp(14px,3.2vw,22px)}
+.mia-hat-svg{position:absolute;left:50%;top:11.2%;width:56%;height:auto;transform:translate(-50%,-84%);pointer-events:none;z-index:4;overflow:visible;filter:drop-shadow(0 3px 4px rgba(28,35,51,.3))}
+.mia-shoes-svg{position:absolute;left:50%;bottom:-2%;width:56%;height:auto;transform:translateX(-50%);pointer-events:none;z-index:3;overflow:visible;filter:drop-shadow(0 3px 3px rgba(28,35,51,.3))}
 .gato-wear{pointer-events:none;user-select:none;filter:drop-shadow(0 2px 2px rgba(34,18,6,.25))}
 body.mia-tutor .app{padding-bottom:290px}
 @keyframes miaBob{0%,100%{transform:translateY(0) rotate(-1.1deg)}50%{transform:translateY(-7px) rotate(1.1deg)}}
@@ -727,6 +732,31 @@ body.vid-open #mia{display:none!important}
               <path class="go-main" d="M122 145 L100 135 Q96 145 100 155 Z M122 145 L144 135 Q148 145 144 155 Z" fill="#ec4899" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
               <circle class="go-trim" cx="122" cy="145" r="5.5" fill="#fbcfe8" stroke="#1e293b" stroke-width="1.5"/>
             </g>
+            <g class="gato-outfit-tutu" style="display:none">
+              <path class="go-main" d="M84 139 Q122 150 160 139 L155 166 Q122 174 89 166 Z" fill="#f472b6" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+              <path class="go-trim" d="M84 166 Q62 184 72 198 Q84 191 96 201 Q109 192 122 203 Q135 192 148 201 Q160 191 172 198 Q182 184 160 166 Z" fill="#fbcfe8" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+              <path class="go-btn" d="M122 166 L109 160 Q106 166 109 172 Z M122 166 L135 160 Q138 166 135 172 Z" fill="#fde047" stroke="#1e293b" stroke-width="1.2"/>
+              <circle class="go-btn" cx="122" cy="166" r="4" fill="#fde047" stroke="#1e293b" stroke-width="1.2"/>
+            </g>
+            <g class="gato-outfit-sailor" style="display:none">
+              <path class="go-main" d="M74 150 C69 186,84 205,122 205 C160 205,175 186,170 150 C166 138,148 134,122 134 C96 134,78 138,74 150 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+              <path class="go-trim" d="M88 137 L122 160 L156 137 L148 131 L122 146 L96 131 Z" fill="#1d4ed8" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M96 136 L122 152 L148 136" fill="none" stroke="#ffffff" stroke-width="1.6"/>
+              <path class="go-btn" d="M122 153 L113 171 L122 178 L131 171 Z" fill="#ef4444" stroke="#1e293b" stroke-width="1.3"/>
+            </g>
+            <g class="gato-outfit-hoodie" style="display:none">
+              <path class="go-main" d="M74 152 C70 186,86 204,122 204 C158 204,174 186,170 152 C166 139,146 134,122 134 C98 134,78 139,74 152 Z" fill="#fb7185" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+              <path class="go-trim" d="M89 138 Q122 157 155 138 Q147 128 122 128 Q97 128 89 138 Z" fill="#38bdf8" stroke="#1e293b" stroke-width="1.5"/>
+              <path class="go-trim" d="M96 184 H148 L144 201 H100 Z" fill="#38bdf8" stroke="#1e293b" stroke-width="1.4" opacity=".9"/>
+              <path d="M114 148 V163 M130 148 V163" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
+            </g>
+            <g class="gato-outfit-prince" style="display:none">
+              <path class="go-main" d="M74 150 C69 186,84 205,122 205 C160 205,175 186,170 150 C166 138,148 134,122 134 C96 134,78 138,74 150 Z" fill="#1e3a8a" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+              <path class="go-trim" d="M92 136 L158 189 L146 196 L82 144 Z" fill="#fbbf24" stroke="#1e293b" stroke-width="1.4"/>
+              <ellipse class="go-trim" cx="84" cy="144" rx="11" ry="6" fill="#fbbf24" stroke="#1e293b" stroke-width="1.4"/>
+              <ellipse class="go-trim" cx="160" cy="144" rx="11" ry="6" fill="#fbbf24" stroke="#1e293b" stroke-width="1.4"/>
+              <circle class="go-btn" cx="136" cy="166" r="5.5" fill="#ef4444" stroke="#1e293b" stroke-width="1.3"/>
+            </g>
           </g>
           <!-- Patinhas dianteiras -->
           <g class="gato-paw-l">
@@ -739,6 +769,7 @@ body.vid-open #mia{display:none!important}
             <ellipse cx="145.5" cy="208" rx="14" ry="11" fill="url(#g3dPaw)" stroke="#b86b2b" stroke-width="1.8"/>
             <path d="M140 209 v5 M145.5 208 v6 M151 209 v5" stroke="#c88147" stroke-width="1.6" stroke-linecap="round"/>
           </g>
+          <g class="gato-shoes" pointer-events="none" style="display:none"></g>
         </g>
 
         <!-- Cabeça 3D expressiva -->
@@ -811,7 +842,8 @@ body.vid-open #mia{display:none!important}
             <path d="M62 112 L28 105 M60 120 L26 122 M64 128 L33 136"/>
             <path d="M182 112 L216 105 M184 120 L218 122 M180 128 L211 136"/>
           </g>
-          <text class="gato-wear gato-wear-hat" x="122" y="34" font-size="66" text-anchor="middle" dominant-baseline="central" pointer-events="none" style="display:none"></text>
+          <text class="gato-wear gato-wear-hat" x="122" y="38" font-size="54" text-anchor="middle" dominant-baseline="central" pointer-events="none" style="display:none"></text>
+          <g class="gato-hat-svg" transform="translate(72,-14) scale(0.84)" pointer-events="none" style="display:none"></g>
           <text class="gato-wear gato-wear-eyes" x="122" y="92" font-size="66" text-anchor="middle" dominant-baseline="central" pointer-events="none" style="display:none"></text>
           <text class="gato-wear gato-wear-mouth" x="126" y="128" font-size="44" text-anchor="middle" dominant-baseline="central" pointer-events="none" style="display:none"></text>
         </g>
@@ -1089,6 +1121,8 @@ body.vid-open #mia{display:none!important}
     <img id="miaImg" src="assets/mia/mia.webp" width="474" height="760" alt="" draggable="false">
     <video id="miaVid" muted loop playsinline preload="auto" src="assets/mia/mia-talk.webm"></video>
     <img class="mia-dress-tint" src="assets/mia/mia.webp" alt="" aria-hidden="true" draggable="false" style="display:none">
+    <svg class="mia-shoes-svg" viewBox="0 0 120 44" aria-hidden="true" style="display:none"></svg>
+    <svg class="mia-hat-svg" viewBox="0 0 120 75" aria-hidden="true" style="display:none"></svg>
     <span class="mia-wear mia-wear-hat" aria-hidden="true" style="display:none"></span>
     <span class="mia-wear mia-wear-eyes" aria-hidden="true" style="display:none"></span>
     <span class="mia-wear mia-wear-mouth" aria-hidden="true" style="display:none"></span>
@@ -1137,6 +1171,8 @@ body.vid-open #mia{display:none!important}
           <img id="vidMiaImg" src="assets/mia/mia.webp" alt="Mía" draggable="false">
           <video id="vidMiaVid" muted loop playsinline preload="auto" src="assets/mia/mia-talk.webm"></video>
           <img class="mia-dress-tint" src="assets/mia/mia.webp" alt="" aria-hidden="true" draggable="false" style="display:none">
+          <svg class="mia-shoes-svg" viewBox="0 0 120 44" aria-hidden="true" style="display:none"></svg>
+          <svg class="mia-hat-svg" viewBox="0 0 120 75" aria-hidden="true" style="display:none"></svg>
           <span class="mia-wear mia-wear-hat" aria-hidden="true" style="display:none"></span>
           <span class="mia-wear mia-wear-eyes" aria-hidden="true" style="display:none"></span>
           <span class="mia-wear mia-wear-mouth" aria-hidden="true" style="display:none"></span>
@@ -1476,24 +1512,39 @@ const SHOP=[
  {id:"stk12", cat:"Pegatinas", em:"🍩", nm:"Pegatina Donut", pr:15},
  {id:"stk13", cat:"Pegatinas", em:"🍦", nm:"Pegatina Helado", pr:20},
  {id:"stk14", cat:"Pegatinas", em:"🧁", nm:"Pegatina Cupcake", pr:20},
- {id:"roupa1", cat:"Ropa", em:"🧢", nm:"Gorra azul", pr:30, hat:true},
- {id:"roupa2", cat:"Ropa", em:"🎩", nm:"Chistera", pr:60, hat:true},
- {id:"roupa3", cat:"Ropa", em:"🔑", nm:"Sombrero dorado RARO", pr:150, rare:true, hat:true},
+ {id:"roupa1", cat:"Ropa", em:"🧢", nm:"Gorra azul", pr:30, hat:true, hatSvg:"cap"},
+ {id:"roupa2", cat:"Ropa", em:"🎩", nm:"Chistera", pr:60, hat:true, hatSvg:"tophat"},
+ {id:"roupa3", cat:"Ropa", em:"👒", nm:"Sombrero dorado RARO", pr:150, rare:true, hat:true, hatSvg:"goldhat"},
  {id:"dress_azul", cat:"Ropa", em:"👗", nm:"Vestido azul cielo (Mía)", pr:40, wear:"dress", filter:"hue-rotate(195deg) saturate(1.25) brightness(1.02)"},
  {id:"dress_lila", cat:"Ropa", em:"👗", nm:"Vestido lila mágico (Mía)", pr:45, wear:"dress", filter:"hue-rotate(255deg) saturate(1.18) brightness(1)"},
  {id:"dress_verde", cat:"Ropa", em:"👗", nm:"Vestido verde esmeralda (Mía)", pr:50, wear:"dress", filter:"hue-rotate(120deg) saturate(1.15) brightness(.98)"},
  {id:"dress_rojo", cat:"Ropa", em:"❤️", nm:"Vestido rojo rubí (Mía)", pr:55, wear:"dress", filter:"hue-rotate(-22deg) saturate(1.45) brightness(.94)"},
  {id:"dress_dorado", cat:"Ropa", em:"✨", nm:"Vestido dorado real RARO (Mía)", pr:120, rare:true, wear:"dress", filter:"hue-rotate(35deg) saturate(1.45) brightness(1.08)"},
+ {id:"shoe_princesa_rosa", cat:"Ropa", em:"🥿", nm:"Zapatos de princesa rosa (Mía)", pr:35, wear:"shoes", shoe:"princess", color:"#f472b6", trim:"#fce7f3", gem:"#fbbf24"},
+ {id:"shoe_cristal", cat:"Ropa", em:"👠", nm:"Zapatos de princesa cristal (Mía)", pr:45, wear:"shoes", shoe:"princess", color:"#7dd3fc", trim:"#e0f2fe", gem:"#38bdf8"},
+ {id:"shoe_princesa_oro", cat:"Ropa", em:"✨", nm:"Zapatos de princesa dorados RARO (Mía)", pr:95, rare:true, wear:"shoes", shoe:"princess", color:"#f59e0b", trim:"#fef3c7", gem:"#ec4899"},
+ {id:"shoe_bailarina", cat:"Ropa", em:"🩰", nm:"Zapatillas de bailarina rosa (Mía)", pr:40, wear:"shoes", shoe:"ballet", color:"#fda4af", trim:"#fb7185", gem:"#fff1f2"},
+ {id:"shoe_bailarina_lila", cat:"Ropa", em:"🩰", nm:"Zapatillas de bailarina lila (Mía)", pr:45, wear:"shoes", shoe:"ballet", color:"#c084fc", trim:"#a855f7", gem:"#f3e8ff"},
+ {id:"shoe_botitas", cat:"Ropa", em:"🥾", nm:"Botitas mágicas de estrellas (Mía)", pr:50, wear:"shoes", shoe:"boots", color:"#6366f1", trim:"#fde047", gem:"#ffffff"},
  {id:"pet_lazo", cat:"Ropa", em:"🎀", nm:"Pajarita elegante (Gatuno)", pr:25, wear:"pet_outfit", outfit:"bowtie", color:"#ec4899", trim:"#fbcfe8", btn:"#ffffff"},
  {id:"pet_casaco_azul", cat:"Ropa", em:"🧥", nm:"Chaquetita azul (Gatuno)", pr:35, wear:"pet_outfit", outfit:"jacket", color:"#3b82f6", trim:"#93c5fd", btn:"#fde047"},
  {id:"pet_casaco_rojo", cat:"Ropa", em:"🧥", nm:"Chaquetita roja (Gatuno)", pr:40, wear:"pet_outfit", outfit:"jacket", color:"#e11d48", trim:"#fda4af", btn:"#fef08a"},
  {id:"pet_sueter_verde", cat:"Ropa", em:"🧶", nm:"Suéter verde (Gatuno)", pr:45, wear:"pet_outfit", outfit:"sweater", color:"#10b981", trim:"#a7f3d0", btn:"#ffffff"},
  {id:"pet_capa_real", cat:"Ropa", em:"🦸", nm:"Capa real morada RARO (Gatuno)", pr:100, rare:true, wear:"pet_outfit", outfit:"cape", color:"#7c3aed", trim:"#fbbf24", btn:"#fde047"},
+ {id:"pet_vestido_rosa", cat:"Ropa", em:"👗", nm:"Vestidito con tutú rosa (Gatuno)", pr:50, wear:"pet_outfit", outfit:"tutu", color:"#f472b6", trim:"#fbcfe8", btn:"#fde047"},
+ {id:"pet_marinero", cat:"Ropa", em:"⚓", nm:"Traje de marinero (Gatuno)", pr:55, wear:"pet_outfit", outfit:"sailor", color:"#ffffff", trim:"#1d4ed8", btn:"#ef4444"},
+ {id:"pet_sudadera", cat:"Ropa", em:"🌈", nm:"Sudadera arcoíris (Gatuno)", pr:60, wear:"pet_outfit", outfit:"hoodie", color:"#fb7185", trim:"#38bdf8", btn:"#fde047"},
+ {id:"pet_chaleco", cat:"Ropa", em:"🤠", nm:"Chaleco de explorador (Gatuno)", pr:50, wear:"pet_outfit", outfit:"jacket", color:"#b45309", trim:"#fde68a", btn:"#f59e0b"},
+ {id:"pet_sueter_lila", cat:"Ropa", em:"🧶", nm:"Suéter lila mágico (Gatuno)", pr:45, wear:"pet_outfit", outfit:"sweater", color:"#a855f7", trim:"#e9d5ff", btn:"#fde047"},
+ {id:"pet_principe", cat:"Ropa", em:"👑", nm:"Traje de príncipe real RARO (Gatuno)", pr:110, rare:true, wear:"pet_outfit", outfit:"prince", color:"#1e3a8a", trim:"#fbbf24", btn:"#ef4444"},
+ {id:"pet_shoe_tenis", cat:"Ropa", em:"👟", nm:"Zapatillas deportivas rojas (Gatuno)", pr:35, wear:"pet_shoes", shoe:"sneakers", color:"#ef4444", trim:"#ffffff", gem:"#fbbf24"},
+ {id:"pet_shoe_bailarina", cat:"Ropa", em:"🩰", nm:"Zapatillas de bailarina (Gatuno)", pr:40, wear:"pet_shoes", shoe:"ballet", color:"#f472b6", trim:"#fbcfe8", gem:"#ffffff"},
+ {id:"pet_shoe_botas", cat:"Ropa", em:"👢", nm:"Botitas de gato con botas (Gatuno)", pr:45, wear:"pet_shoes", shoe:"boots", color:"#92400e", trim:"#f59e0b", gem:"#fde047"},
  {id:"acc1", cat:"Accesorios", em:"👓", nm:"Gafas de ver", pr:30, wear:"eyes"},
  {id:"acc2", cat:"Accesorios", em:"🕶️", nm:"Gafas de sol", pr:35, wear:"eyes"},
  {id:"acc3", cat:"Accesorios", em:"🥽", nm:"Gafas de bucear", pr:45, wear:"eyes"},
- {id:"acc4", cat:"Accesorios", em:"🦄", nm:"Chifre de unicornio RARO", pr:90, rare:true, wear:"hat", cl:"tilt"},
- {id:"acc5", cat:"Accesorios", em:"👑", nm:"Corona real RARO", pr:110, rare:true, wear:"hat"},
+ {id:"acc4", cat:"Accesorios", em:"🦄", nm:"Chifre de unicornio RARO", pr:90, rare:true, wear:"hat", cl:"tilt", hatSvg:"unicorn"},
+ {id:"acc5", cat:"Accesorios", em:"👑", nm:"Corona real RARO", pr:110, rare:true, wear:"hat", hatSvg:"crown"},
  {id:"acc6", cat:"Accesorios", em:"🍕", nm:"Pizza en la cabeza", pr:55, wear:"hat"},
  {id:"acc7", cat:"Accesorios", em:"🐙", nm:"Pulpo loco", pr:50, wear:"hat"},
  {id:"acc8", cat:"Accesorios", em:"🌈", nm:"Arcoíris en la cabeza", pr:70, wear:"hat"},
@@ -2628,21 +2679,116 @@ function renderShop(){
     d.appendChild(b); box.appendChild(d);
   });
 }
+function hatSvgMarkup(kind){
+  if(kind==="cap"){
+    return '<path d="M22 54 C22 25,40 14,60 14 C80 14,98 25,98 54 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/>'
+      +'<path d="M44 16 C52 24,52 44,49 54 M76 16 C68 24,68 44,71 54" fill="none" stroke="#1d4ed8" stroke-width="1.8" opacity=".65"/>'
+      +'<path d="M18 54 Q60 44 106 58 Q96 68 60 66 Q24 66 18 54 Z" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2.4" stroke-linejoin="round"/>'
+      +'<ellipse cx="48" cy="28" rx="14" ry="6" fill="#60a5fa" opacity=".45"/>'
+      +'<circle cx="60" cy="14" r="4" fill="#60a5fa" stroke="#1e3a8a" stroke-width="1.6"/>'
+      +'<circle cx="60" cy="36" r="7.5" fill="#fef08a" stroke="#1e3a8a" stroke-width="1.5"/>';
+  }
+  if(kind==="tophat"){
+    return '<path d="M32 54 L36 10 Q60 5 84 10 L88 54 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>'
+      +'<path d="M33 43 Q60 49 87 43 L88 53 Q60 59 32 53 Z" fill="#e11d48" stroke="#0f172a" stroke-width="1.6"/>'
+      +'<ellipse cx="60" cy="56" rx="48" ry="10" fill="#334155" stroke="#0f172a" stroke-width="2.4"/>'
+      +'<path d="M42 16 L44 40" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" opacity=".35"/>';
+  }
+  if(kind==="goldhat"){
+    return '<ellipse cx="60" cy="56" rx="52" ry="12" fill="#f59e0b" stroke="#92400e" stroke-width="2.4"/>'
+      +'<path d="M30 52 C32 24,42 14,60 14 C78 14,88 24,90 52 Z" fill="#fbbf24" stroke="#92400e" stroke-width="2.4"/>'
+      +'<path d="M30 44 Q60 52 90 44 L91 52 Q60 60 29 52 Z" fill="#ec4899" stroke="#92400e" stroke-width="1.6"/>'
+      +'<circle cx="60" cy="48" r="5" fill="#fef08a" stroke="#92400e" stroke-width="1.3"/>'
+      +'<ellipse cx="48" cy="27" rx="11" ry="5" fill="#fef3c7" opacity=".65"/>';
+  }
+  if(kind==="crown"){
+    return '<path d="M22 58 L16 20 L40 38 L60 14 L80 38 L104 20 L98 58 Z" fill="#fbbf24" stroke="#92400e" stroke-width="2.4" stroke-linejoin="round"/>'
+      +'<rect x="20" y="54" width="80" height="10" rx="5" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>'
+      +'<circle cx="60" cy="37" r="5.5" fill="#ec4899" stroke="#92400e" stroke-width="1.4"/>'
+      +'<circle cx="36" cy="44" r="4" fill="#38bdf8" stroke="#92400e" stroke-width="1.3"/>'
+      +'<circle cx="84" cy="44" r="4" fill="#38bdf8" stroke="#92400e" stroke-width="1.3"/>'
+      +'<circle cx="60" cy="14" r="4" fill="#fef08a" stroke="#92400e" stroke-width="1.3"/>';
+  }
+  if(kind==="unicorn"){
+    return '<ellipse cx="60" cy="58" rx="34" ry="8" fill="#f472b6" stroke="#9d174d" stroke-width="2"/>'
+      +'<path d="M47 56 L60 6 L73 56 Z" fill="#fde047" stroke="#b45309" stroke-width="2.2" stroke-linejoin="round"/>'
+      +'<path d="M51 44 L70 38 M53 33 L68 28 M56 22 L64 19" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>'
+      +'<path d="M26 56 C24 38,34 32,42 46 Z" fill="#fbcfe8" stroke="#9d174d" stroke-width="1.8"/>'
+      +'<path d="M94 56 C96 38,86 32,78 46 Z" fill="#fbcfe8" stroke="#9d174d" stroke-width="1.8"/>'
+      +'<circle cx="46" cy="57" r="4.5" fill="#a855f7"/><circle cx="74" cy="57" r="4.5" fill="#38bdf8"/>';
+  }
+  return "";
+}
+function miaShoesSvgMarkup(it){
+  const c=it.color, t=it.trim, g=it.gem;
+  if(it.shoe==="ballet"){
+    return '<g stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round">'
+      +'<path d="M34 10 L39 22 M43 10 L38 22" stroke="'+t+'" stroke-width="2.5" stroke-linecap="round"/>'
+      +'<path d="M77 10 L82 22 M86 10 L81 22" stroke="'+t+'" stroke-width="2.5" stroke-linecap="round"/>'
+      +'<path d="M26 23 C22 23,18 30,24 36 C33 39,47 39,50 32 C51 26,47 22,42 22 C37 25,31 25,26 23 Z" fill="'+c+'"/>'
+      +'<path d="M70 22 C73 22,77 26,70 32 C73 39,87 39,96 36 C102 30,98 23,94 23 C89 25,83 25,78 22 Z" fill="'+c+'"/>'
+      +'<circle cx="38" cy="24" r="3" fill="'+g+'"/><circle cx="82" cy="24" r="3" fill="'+g+'"/>'
+      +'</g>';
+  }
+  if(it.shoe==="boots"){
+    return '<g stroke="#1e293b" stroke-width="1.7" stroke-linejoin="round">'
+      +'<path d="M30 8 H48 L50 28 C51 35,34 39,23 36 C18 33,21 25,29 24 Z" fill="'+c+'"/>'
+      +'<path d="M72 8 H90 L91 24 C99 25,102 33,97 36 C86 39,69 35,70 28 Z" fill="'+c+'"/>'
+      +'<rect x="29" y="7" width="20" height="5" rx="2.5" fill="'+t+'"/>'
+      +'<rect x="71" y="7" width="20" height="5" rx="2.5" fill="'+t+'"/>'
+      +'<circle cx="39" cy="19" r="3" fill="'+g+'"/><circle cx="81" cy="19" r="3" fill="'+g+'"/>'
+      +'</g>';
+  }
+  return '<g stroke="#1e293b" stroke-width="1.7" stroke-linejoin="round">'
+    +'<path d="M25 22 C20 24,18 32,25 36 C36 39,49 38,51 31 L48 21 C41 25,32 25,25 22 Z" fill="'+c+'"/>'
+    +'<path d="M72 21 L69 31 C71 38,84 39,95 36 C102 32,100 24,95 22 C88 25,79 25,72 21 Z" fill="'+c+'"/>'
+    +'<path d="M23 35 C34 38,47 37,50 33 M70 33 C73 37,86 38,97 35" stroke="'+t+'" stroke-width="2.5" stroke-linecap="round"/>'
+    +'<circle cx="35" cy="27" r="3.6" fill="'+g+'"/><circle cx="85" cy="27" r="3.6" fill="'+g+'"/>'
+    +'</g>';
+}
+function gatoShoesSvgMarkup(it){
+  const c=it.color, t=it.trim, g=it.gem;
+  if(it.shoe==="boots"){
+    return '<g stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round">'
+      +'<path d="M84 188 H113 L114 214 C114 221,95 223,81 218 C75 215,78 206,84 205 Z" fill="'+c+'"/>'
+      +'<path d="M131 188 H160 L160 205 C166 206,169 215,163 218 C149 223,130 221,130 214 Z" fill="'+c+'"/>'
+      +'<rect x="83" y="185" width="31" height="7" rx="3.5" fill="'+t+'"/>'
+      +'<rect x="130" y="185" width="31" height="7" rx="3.5" fill="'+t+'"/>'
+      +'<circle cx="98.5" cy="200" r="3" fill="'+g+'"/><circle cx="145.5" cy="200" r="3" fill="'+g+'"/>'
+      +'</g>';
+  }
+  if(it.shoe==="ballet"){
+    return '<g stroke="#1e293b" stroke-width="1.7" stroke-linejoin="round">'
+      +'<path d="M89 190 L108 200 M108 190 L89 200" stroke="'+t+'" stroke-width="2.8" stroke-linecap="round"/>'
+      +'<path d="M136 190 L155 200 M155 190 L136 200" stroke="'+t+'" stroke-width="2.8" stroke-linecap="round"/>'
+      +'<ellipse cx="97" cy="211" rx="16" ry="10" fill="'+c+'"/>'
+      +'<ellipse cx="147" cy="211" rx="16" ry="10" fill="'+c+'"/>'
+      +'<circle cx="97" cy="204" r="3.5" fill="'+g+'"/><circle cx="147" cy="204" r="3.5" fill="'+g+'"/>'
+      +'</g>';
+  }
+  return '<g stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round">'
+    +'<path d="M82 203 C82 197,112 197,113 206 L113 216 C100 222,82 221,79 213 C77 207,80 204,82 203 Z" fill="'+c+'"/>'
+    +'<path d="M131 206 C132 197,162 197,162 203 C164 204,167 207,165 213 C162 221,144 222,131 216 Z" fill="'+c+'"/>'
+    +'<path d="M80 214 Q96 220 113 215 M131 215 Q148 220 164 214" stroke="'+t+'" stroke-width="3.2" stroke-linecap="round"/>'
+    +'<circle cx="96" cy="204" r="3" fill="'+g+'"/><circle cx="148" cy="204" r="3" fill="'+g+'"/>'
+    +'</g>';
+}
 function renderAvatar(){
   [["hat","hatEmoji","hat"],["eyes","eyeEmoji","ove"],["mouth","mouthEmoji","ovm"]].forEach(([w,el,cls])=>{
     const h=$(el); const id=state.worn&&state.worn[w]; const it=id&&SHOP.find(x=>x.id===id);
+    const useHatSvg=w==="hat"&&it&&it.hatSvg;
     if(h){
       if(it){ h.textContent=it.em; h.className=cls+(it.cl?" "+it.cl:""); h.style.display=""; }
       else h.style.display="none";
     }
     document.querySelectorAll(".mia-wear-"+w).forEach(m=>{
-      if(it){ m.textContent=it.em; m.classList.toggle("tilt",it.cl==="tilt"); m.style.display=""; }
+      if(it&&!useHatSvg){ m.textContent=it.em; m.classList.toggle("tilt",it.cl==="tilt"); m.style.display=""; }
       else { m.textContent=""; m.classList.remove("tilt"); m.style.display="none"; }
     });
     document.querySelectorAll(".gato-wear-"+w).forEach(g=>{
-      if(it){
+      if(it&&!useHatSvg){
         g.textContent=it.em;
-        if(w==="hat"&&it.cl==="tilt") g.setAttribute("transform","rotate(-28 122 34)");
+        if(w==="hat"&&it.cl==="tilt") g.setAttribute("transform","rotate(-28 122 38)");
         else g.removeAttribute("transform");
         g.style.display="";
       }else{
@@ -2651,6 +2797,17 @@ function renderAvatar(){
         g.style.display="none";
       }
     });
+    if(w==="hat"){
+      const svgMarkup=useHatSvg?hatSvgMarkup(it.hatSvg):"";
+      document.querySelectorAll(".mia-hat-svg").forEach(s=>{
+        if(svgMarkup){ s.innerHTML=svgMarkup; s.style.display=""; }
+        else { s.innerHTML=""; s.style.display="none"; }
+      });
+      document.querySelectorAll(".gato-hat-svg").forEach(g=>{
+        if(svgMarkup){ g.innerHTML=svgMarkup; g.style.display=""; }
+        else { g.innerHTML=""; g.style.display="none"; }
+      });
+    }
   });
   const dressId=state.worn&&state.worn.dress;
   const dressIt=dressId&&SHOP.find(x=>x.id===dressId);
@@ -2663,7 +2820,7 @@ function renderAvatar(){
   document.querySelectorAll(".gato-outfit").forEach(grp=>{
     if(petIt&&petIt.outfit){
       grp.style.display="";
-      ["jacket","sweater","cape","bowtie"].forEach(k=>{
+      ["jacket","sweater","cape","bowtie","tutu","sailor","hoodie","prince"].forEach(k=>{
         const sub=grp.querySelector(".gato-outfit-"+k);
         if(!sub) return;
         if(k===petIt.outfit){
@@ -2674,6 +2831,18 @@ function renderAvatar(){
         }else sub.style.display="none";
       });
     }else grp.style.display="none";
+  });
+  const shoeId=state.worn&&state.worn.shoes;
+  const shoeIt=shoeId&&SHOP.find(x=>x.id===shoeId);
+  document.querySelectorAll(".mia-shoes-svg").forEach(el=>{
+    if(shoeIt&&shoeIt.shoe){ el.innerHTML=miaShoesSvgMarkup(shoeIt); el.style.display=""; }
+    else { el.innerHTML=""; el.style.display="none"; }
+  });
+  const petShoeId=state.worn&&state.worn.pet_shoes;
+  const petShoeIt=petShoeId&&SHOP.find(x=>x.id===petShoeId);
+  document.querySelectorAll(".gato-shoes").forEach(el=>{
+    if(petShoeIt&&petShoeIt.shoe){ el.innerHTML=gatoShoesSvgMarkup(petShoeIt); el.style.display=""; }
+    else { el.innerHTML=""; el.style.display="none"; }
   });
 }
 
