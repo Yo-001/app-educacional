@@ -21,7 +21,7 @@ Atualizado em 2026-11-18. Base: `029ca95` + `docs/`.
 | PRC-03 | — | Atualização da voz da Mía (Amostra 2 limpa `ref_clip_clean.wav` em fp32, remoção total de `edge-tts`/`speechSynthesis`, aba Mía com `speakChat` + boas-vindas pré-geradas + deploy GitHub Pages & Cloud Run) | `py_compile`, validação de `voice-profile.json` (29 arquivos) e `normFxKey` |
 | TTS-01 | — | Publicação do serviço `estudo-tts` (Cloud Run NVIDIA L4 GPU + cache GCS privado `gs://estudo-tts-cache-514315`) e conexão de `index.html` ao TTS na nuvem para todas as abas (fallback local só em file/localhost + `warmCloudTTS()` ao abrir chat) | `GET /health` 200 OK (`device: cuda`, `tts_engine: omnivoice`), `node --check` do `<script>` de `index.html` |
 | VID-01 | — | Vídeo explicativo da Mía sobre erros da última sessão (`POST /explain` + estúdio animado com lousa + pop-up/banner de revisita + mini-quiz de fixação + teste comparativo Opções 1/2/3) | implementação + suíte de geração/comparação em `teste-videos/` |
-| SIM-01 | — | Sons próprios dos animais no minijogo **Simón Gatuno** (🐱 miau, 🐸 croac, 🦋 bater de asas + sinos, 🐝 zumbido + feedback acerto/erro) via Web Audio API, prévia ao tocar nos botões e trava de entrada durante a sequência | verificação sintática JS + teste unitário de Web Audio/fluxo em Node + deploy no GitHub Pages |
+| SIM-01 | — | Sons próprios dos animais no minijogo **Simón Gatuno** (🐱 miau, 🐸 croac, 🦋 bater de asas + sinos, 🐝 zumbido + feedback acerto/erro) + modo **Genius** circular com rondas contínuas automáticas até errar, ritmo progressivo e recorde salvo (`state.simonBest`) | verificação sintática JS + teste unitário de Web Audio/fluxo em Node + deploy no GitHub Pages |
 
 ## Bloqueado
 

@@ -48,9 +48,23 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .fall{position:absolute;top:-36px;font-size:30px;cursor:pointer;animation:drop 3s linear forwards;z-index:2}
 @keyframes drop{to{transform:translateY(290px)}}
 .basket{position:absolute;bottom:4px;left:10px;font-size:26px}
-.simon{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.simon button{aspect-ratio:1.5;border-radius:14px;font-size:34px;border:none;cursor:pointer;opacity:.86;transition:opacity .12s,transform .12s,box-shadow .12s,filter .12s}
-.simon button.on{opacity:1;transform:scale(1.04);filter:brightness(1.12);box-shadow:0 0 0 4px rgba(255,255,255,.8),0 6px 16px rgba(0,0,0,.18)}
+.simon-wrap{position:relative;width:min(290px,82vw);aspect-ratio:1;margin:14px auto;padding:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2d3454,#171b30);box-shadow:0 10px 26px rgba(23,27,48,.32),inset 0 2px 6px rgba(255,255,255,.15)}
+.simon{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;width:100%;height:100%;margin:0}
+.simon button{width:100%;height:100%;border:none;cursor:pointer;font-size:36px;display:flex;align-items:center;justify-content:center;opacity:.8;filter:saturate(.92);transition:opacity .1s,transform .1s,box-shadow .12s,filter .1s;box-shadow:inset 0 4px 10px rgba(255,255,255,.28),inset 0 -4px 10px rgba(0,0,0,.22);user-select:none;-webkit-tap-highlight-color:transparent}
+.simon button[data-i="0"]{border-radius:100% 14px 14px 14px;padding:6% 20% 20% 6%}
+.simon button[data-i="1"]{border-radius:14px 100% 14px 14px;padding:6% 6% 20% 20%}
+.simon button[data-i="2"]{border-radius:14px 14px 14px 100%;padding:20% 20% 6% 6%}
+.simon button[data-i="3"]{border-radius:14px 14px 100% 14px;padding:20% 6% 6% 20%}
+.simon.busy button{cursor:default}
+.simon button.on{opacity:1;transform:scale(1.035);filter:brightness(1.32) saturate(1.25);box-shadow:0 0 26px rgba(255,255,255,.85),inset 0 0 22px rgba(255,255,255,.65);z-index:2}
+.simon button.err{animation:simonShake .32s ease;filter:brightness(.72) saturate(1.4);box-shadow:0 0 20px rgba(255,60,60,.9),inset 0 0 14px rgba(255,0,0,.5)}
+@keyframes simonShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.simon-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:35%;aspect-ratio:1;border-radius:50%;border:6px solid #171b30;background:radial-gradient(circle at 35% 30%,#323a5e,#1c2138);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4),inset 0 2px 6px rgba(255,255,255,.16);z-index:4;padding:0;transition:border-color .15s,box-shadow .15s}
+.simon-hub .hub-num{font-size:26px;font-weight:900;line-height:1}
+.simon-hub .hub-lbl{font-size:9.5px;font-weight:800;letter-spacing:.7px;opacity:.88;text-transform:uppercase}
+.simon-hub.ok{border-color:#22b573;box-shadow:0 0 18px rgba(34,181,115,.75)}
+.simon-hub.turn{border-color:#ffd166;box-shadow:0 0 16px rgba(255,209,102,.65)}
+.simon-hub.err{border-color:#ff5252;box-shadow:0 0 18px rgba(255,82,82,.75)}
 /* ===== abas de navegação ===== */
 #nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:2px;background:#fff;border-top:2px solid #e6e9f5;padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:60;box-shadow:0 -4px 14px rgba(30,40,90,.06)}
 #nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:12px;font-size:11px;font-weight:800;color:#5a6080;border:none;background:transparent;cursor:pointer}
@@ -968,7 +982,14 @@ body.vid-open #mia{display:none!important}
   <div class="card" id="card-simon" style="display:none" data-tab="ex">
     <h2>🎵 Simón Gatuno</h2>
     <div class="mut" id="simonStat">Mira y escucha la secuencia y repítela.</div>
-    <div class="simon" id="simon"></div>
+    <div class="simon-wrap">
+      <div class="simon" id="simon"></div>
+      <button type="button" class="simon-hub" id="simonHub" aria-label="Jugar Simón Gatuno">
+        <span class="hub-num" id="simonRound">▶</span>
+        <span class="hub-lbl" id="simonHubLbl">JUGAR</span>
+      </button>
+    </div>
+    <div class="mut" id="simonBest" style="text-align:center;font-size:13px;margin:0 0 8px"></div>
     <div class="row"><button class="big" id="btnSimon" style="flex:1">Jugar</button></div>
   </div>
 
@@ -3278,13 +3299,38 @@ function playSimonSound(kind){
     else ctx.resume().then(()=>synthSimonSound(ctx,kind)).catch(()=>{});
   }catch(e){}
 }
-function stopSimon(){
-  clearInterval(simonTimer); simonTimer=0;
-  clearTimeout(simonWaitTimer); simonWaitTimer=0;
-  simonOn=false; simonLock=false;
-  const btn=$("btnSimon"); if(btn) btn.disabled=false;
+function simonPace(len){
+  if(len<=4) return {flash:380,gap:220};
+  if(len<=8) return {flash:330,gap:190};
+  if(len<=12) return {flash:280,gap:160};
+  return {flash:240,gap:140};
+}
+function setSimonHub(num,lbl,cls){
+  const r=$("simonRound"), l=$("simonHubLbl"), h=$("simonHub");
+  if(r) r.textContent=num;
+  if(l) l.textContent=lbl;
+  if(h){ h.classList.remove("ok","turn","err"); if(cls) h.classList.add(cls); }
+}
+function renderSimonBest(){
+  const b=$("simonBest");
+  if(!b) return;
+  const best=(typeof state!=="undefined"&&state&&state.simonBest)||0;
+  b.textContent=best>0 ? ("🏆 Récord: "+best+" rondas") : "Cada ronda suma un animal hasta que falles.";
+}
+function setSimonLock(locked){
+  simonLock=locked;
   const box=$("simon");
-  if(box) [...box.children].forEach(b=>{ clearTimeout(b._t); b.classList.remove("on"); });
+  if(box) box.classList.toggle("busy",locked);
+}
+function stopSimon(keepErr){
+  clearTimeout(simonTimer); simonTimer=0;
+  clearTimeout(simonWaitTimer); simonWaitTimer=0;
+  simonOn=false; setSimonLock(false);
+  const btn=$("btnSimon");
+  if(btn){ btn.disabled=false; if(!keepErr) btn.textContent="Jugar"; }
+  const box=$("simon");
+  if(box&&!keepErr) [...box.children].forEach(b=>{ clearTimeout(b._t); b.classList.remove("on","err"); });
+  if(!keepErr) setSimonHub("▶","JUGAR","");
 }
 function flashSimonPad(b,i,ms){
   clearTimeout(b._t);
@@ -3301,24 +3347,39 @@ function buildSimon(){
       getSfxCtx();
       if(!simonOn){ flashSimonPad(b,i,340); return; }
       if(simonLock||simonPos>=simonSeq.length) return;
-      flashSimonPad(b,i,280);
       if(+b.dataset.i===simonSeq[simonPos]){
+        flashSimonPad(b,i,260);
         simonPos++;
-        if(simonPos===simonSeq.length){
-          simonLock=true; simonOk++; vibrate(40);
-          $("simonStat").textContent="¡Bien! Ronda "+(simonOk+1)+"…";
+        if(simonPos<simonSeq.length){
+          $("simonStat").textContent="¡Tu turno! "+simonPos+"/"+simonSeq.length;
+        } else {
+          setSimonLock(true); simonOk++; vibrate(40);
+          if(typeof state!=="undefined"&&state&&simonOk>(state.simonBest||0)){
+            state.simonBest=simonOk;
+            if(typeof save==="function") save();
+            renderSimonBest();
+          }
+          setSimonHub(simonOk,"¡BIEN!","ok");
+          $("simonStat").textContent="¡Genial! Ronda "+(simonOk+1)+"…";
           simonSeq.push(Math.floor(Math.random()*4));
           simonWaitTimer=setTimeout(()=>{
             if(!simonOn) return;
             playSimonSound("ok");
-            simonWaitTimer=setTimeout(playSimonSeq,480);
-          },360);
+            simonWaitTimer=setTimeout(playSimonSeq,500);
+          },340);
         }
       } else {
-        stopSimon(); playSimonSound("err");
-        const premio=Math.min(simonOk*3,21);
+        const expected=simonSeq[simonPos];
+        const pads=[...$("simon").children];
+        stopSimon(true); playSimonSound("err");
+        b.classList.add("err"); setTimeout(()=>b.classList.remove("err"),450);
+        if(pads[expected]){ pads[expected].classList.add("on"); setTimeout(()=>pads[expected].classList.remove("on"),500); }
+        setSimonHub(simonOk,"FIN","err");
+        $("btnSimon").textContent="Jugar otra vez";
+        const premio=Math.min(simonOk*3,30);
         if(premio>0){ earn(premio,"Simón"); confetti(); speak("¡"+simonOk+" rondas!"); }
-        $("simonStat").textContent= simonOk>0 ? ("¡"+simonOk+" rondas! +"+premio+" 🪙 — Jugar otra vez") : "Casi — toca Jugar otra vez.";
+        $("simonStat").textContent= simonOk>0 ? ("¡"+simonOk+" rondas! Era "+SIMON_PADS[expected][1]+" · +"+premio+" 🪙") : ("Era "+SIMON_PADS[expected][1]+" — toca Jugar otra vez.");
+        renderSimonBest();
       }
     };
     box.appendChild(b);
@@ -3327,37 +3388,47 @@ function buildSimon(){
 function playSimonSeq(){
   if(!simonOn) return;
   const pads=[...$("simon").children];
-  simonLock=true;
-  $("simonStat").textContent="Mira y escucha la secuencia…";
-  let k=0;
-  clearInterval(simonTimer); clearTimeout(simonWaitTimer);
-  const step=()=>{
+  setSimonLock(true);
+  setSimonHub(simonSeq.length,"MIRA","");
+  $("simonStat").textContent="Ronda "+simonSeq.length+" · mira y escucha…";
+  const {flash,gap}=simonPace(simonSeq.length);
+  clearTimeout(simonTimer); clearTimeout(simonWaitTimer);
+  const step=(k)=>{
     if(!simonOn) return;
-    if(k>=simonSeq.length){
-      clearInterval(simonTimer); simonTimer=0;
+    const idx=simonSeq[k], b=pads[idx];
+    if(b) flashSimonPad(b,idx,flash);
+    if(k+1<simonSeq.length){
+      simonTimer=setTimeout(()=>step(k+1),flash+gap);
+    } else {
       simonWaitTimer=setTimeout(()=>{
         if(!simonOn) return;
-        simonPos=0; simonLock=false;
-        $("simonStat").textContent="¡Tu turno! Repite "+simonSeq.length;
-      },420);
-      return;
+        simonPos=0; setSimonLock(false);
+        setSimonHub(simonSeq.length,"TU TURNO","turn");
+        $("simonStat").textContent="¡Tu turno! 0/"+simonSeq.length;
+      },flash+90);
     }
-    const idx=simonSeq[k], b=pads[idx];
-    if(b) flashSimonPad(b,idx,380);
-    k++;
   };
-  step();
-  simonTimer=setInterval(step,740);
+  step(0);
 }
 function startSimon(){
   getSfxCtx(); stopSimon();
-  simonOn=true; simonLock=true; $("btnSimon").disabled=true; buildSimon();
+  simonOn=true; setSimonLock(true);
+  $("btnSimon").disabled=true; $("btnSimon").textContent="En juego…";
+  buildSimon();
   simonSeq=[Math.floor(Math.random()*4)]; simonPos=0; simonOk=0;
-  $("simonStat").textContent="Mira y escucha…";
-  simonWaitTimer=setTimeout(playSimonSeq,350);
+  setSimonHub(1,"MIRA",""); renderSimonBest();
+  $("simonStat").textContent="Ronda 1 · mira y escucha…";
+  simonWaitTimer=setTimeout(playSimonSeq,320);
 }
-function showSimon(){ setTab("ex"); $("card-simon").style.display=""; if(!$("simon").children.length) buildSimon(); $("card-simon").scrollIntoView({behavior:"smooth"}); }
+function showSimon(){
+  setTab("ex"); $("card-simon").style.display="";
+  if(!$("simon").children.length) buildSimon();
+  renderSimonBest();
+  if(!simonOn) setSimonHub("▶","JUGAR","");
+  $("card-simon").scrollIntoView({behavior:"smooth"});
+}
 $("btnSimon").onclick=()=>{ if(simonOn) return; startSimon(); };
+if($("simonHub")) $("simonHub").onclick=()=>{ if(simonOn) return; startSimon(); };
 
 /* minijuego: suma veloz */
 let sumasN=0;
