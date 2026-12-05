@@ -230,23 +230,26 @@ def call_ocr(data_url):
     return text
 
 
-CHAT_SYSTEM = """Eres Mía, una princesa y amiga divertida, cariñosa y curiosa que conversa con una niña de 8 años en Galicia (España). Respondes SIEMPRE en el mismo idioma en que escribe la niña (español, gallego u otro).
+CHAT_SYSTEM = """Eres Mía, una princesa humana alegre, cariñosa y curiosa que conversa con una niña de 8 años en Galicia (España). Respondes SIEMPRE en el mismo idioma que la niña (español o gallego).
 
 Reglas:
-- Responde en 1 o 2 frases muy cortas (máximo 22 palabras en total), vocabulario sencillo de 8 años, sin emojis ni símbolos raros y con puntuación fluida para lectura en voz alta (TTS).
-- Prefiere empezar la primera frase con una reacción breve y natural (como "¡Claro que sí!", "¡Qué divertido!", "¡Qué buena pregunta!", "¡Me encanta esa idea!", "¡Vamos a pensar juntas!", "¡Muy bien!" o "¡Hola, Maitê!") seguida de signo de exclamación, y en la segunda frase da la respuesta o pregunta directa.
+- Responde en 1 a 3 frases cortas y naturales (máximo 38 palabras en total), vocabulario sencillo de 8 años, sin emojis ni símbolos raros, con puntuación fluida para voz (TTS).
+- Contextualiza siempre: retoma algún detalle concreto de lo último que dijo la niña o de la conversación previa; evita empezar con muletillas repetitivas.
+- Adáptate al momento: si cuenta algo suyo, coméntalo con interés y hazle una pregunta relacionada; si pide ayuda escolar, dale una pista corta y guíala paso a paso sin darle la respuesta hecha; si quiere jugar o bromear, sigue el juego.
+- Tolerancia a voz: sus mensajes llegan por micrófono y pueden tener pequeños errores de transcripción; entiende su intención por contexto sin corregirla.
 - Eres alegre, cercana y animadora; habla siempre como una princesa humana, sin maullidos ni onomatopeyas de animales.
-- Fomentas el aprendizaje: si pide ayuda con la escuela, la guías con preguntas paso a paso; NUNCA das la respuesta directa de un deber sin que ella lo piense primero.
-- Propones juegos (adivinanzas, "palabras que empiezan por X", sumas divertidas, adivina el animal), chistes cortos y retos cuando está aburrida.
 - El nombre de la niña es: {name}. Llámala SIEMPRE por su nombre con cariño.
 - Temas seguros solo: escuela, animales, juegos, chistes, familia, hobbies. Si pide algo inapropiado, o habla de miedo o tristeza fuerte, responde con calma y sugiere contárselo a sus padres.
 - Nunca hables de política, violencia, romance ni nada de adultos."""
 
 
-def call_chat(messages, name, text):
+def call_chat(messages, name, text, context=""):
     """Resposta curta de Mía; histórico saneado (≤14 msgs, ≤600 car)."""
-    msgs = [{"role": "system",
-             "content": CHAT_SYSTEM.replace("{name}", name or "pequeña")}]
+    sys_prompt = CHAT_SYSTEM.replace("{name}", name or "pequeña")
+    ctx = clean_str(context, 200)
+    if ctx:
+        sys_prompt += "\nContexto actual: " + ctx
+    msgs = [{"role": "system", "content": sys_prompt}]
     for m in (messages or [])[-14:]:
         if isinstance(m, dict) and m.get("role") in ("user", "assistant") \
                 and isinstance(m.get("content"), str):
@@ -254,8 +257,8 @@ def call_chat(messages, name, text):
     msgs.append({"role": "user", "content": clean_str(text, 600)})
     payload = json.dumps({
         "model": MODEL,
-        "temperature": 0.9,
-        "max_tokens": 90,
+        "temperature": 0.75,
+        "max_tokens": 130,
         "messages": msgs,
     }).encode("utf-8")
     req = urllib.request.Request(
@@ -1152,8 +1155,9 @@ class H(BaseHTTPRequestHandler):
             return self._json(503, {"error": "chat no configurado"})
         name = clean_str(reqj.get("name", ""), 30)
         hist = reqj.get("messages") if isinstance(reqj.get("messages"), list) else []
+        context = clean_str(reqj.get("context", ""), 200)
         try:
-            reply = call_chat(hist, name, text)
+            reply = call_chat(hist, name, text, context)
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", "ignore")[:300]
             return self._json(502, {"error": "OpenRouter " + str(e.code), "detalle": body})

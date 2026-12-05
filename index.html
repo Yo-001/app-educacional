@@ -3361,8 +3361,9 @@ async function speakChat(reply){
 /* pide a resposta ao gato. Separado de sendChat porque o micrófono pode lanzala por adiantado,
    mentres a nena aínda está a rematar a frase (ver o bloque do micrófono). */
 async function askChat(text, signal){
+  const ctx=(curSubj && SUBJECTS[curSubj])?("Practicando "+SUBJECTS[curSubj].nm):(deckLabel?("Repasando "+deckLabel):"");
   const opts={method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({text:text, name:state.name||"", messages:chatHist.slice(-12)}), signal:signal};
+    body:JSON.stringify({text:text, name:state.name||"", context:ctx, messages:chatHist.slice(-12)}), signal:signal};
   const r=await fetch(BACKEND_URL+"/chat",opts);
   if(!r.ok) throw 0;
   const d=await r.json();
@@ -3449,7 +3450,13 @@ $("btnEditName").onclick=()=>{ const r=$("nameRow"); const show=r.style.display=
     setUI(false,HINT);
     if(t) sendChat(t, pre); /* no pierde lo dicho al apagar el micro */
   };
-  const calmNow=()=>!chatBusy && speechPlaying===0;
+  const stopMiaSpeech=()=>{
+    _spSeq++;
+    if(_spStop){ const s=_spStop; _spStop=null; try{ s(); }catch(e){} }
+    stopAudio(); catQuietUntil=0;
+  };
+  const normEcho=s=>(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g,"").replace(/\s+/g," ").trim();
+  const calmNow=()=>!chatBusy;
   const whenCalm=cb=>{
     clearInterval(calmPoll);
     calmPoll=setInterval(()=>{ if(!micOn){ clearInterval(calmPoll); return; } if(calmNow()){ clearInterval(calmPoll); cb(); } },120);
@@ -3460,13 +3467,22 @@ $("btnEditName").onclick=()=>{ const r=$("nameRow"); const show=r.style.display=
     rec.lang="es-ES"; rec.interimResults=true; rec.maxAlternatives=1; rec.continuous=true;
     rec.onstart=()=>setUI(true,"Te escucho… tómate tu tiempo 🐱 (toca 👂 para apagar)");
     rec.onresult=e=>{
-      if(chatBusy||speechPlaying>0||quiet()) return; /* ignora la voz del gato (y el propio eco) */
+      if(chatBusy) return;
       let fin="", inter="";
       for(let i=e.resultIndex;i<e.results.length;i++){
         const r=e.results[i];
         if(r.isFinal) fin+=(r[0].transcript||"")+" "; else inter+=(r[0].transcript||"")+" ";
       }
       fin=fin.trim(); inter=inter.trim();
+      if(speechPlaying>0){
+        const spoken=normEcho(fin+" "+inter);
+        let lastMia="";
+        for(let i=chatHist.length-1;i>=0;i--){ if(chatHist[i].role==="assistant"){ lastMia=normEcho(chatHist[i].content); break; } }
+        if(spoken.length<3 || (lastMia && lastMia.includes(spoken))) return;
+        stopMiaSpeech();
+      }else if(quiet()){
+        return; /* ignora cola de eco tras la voz del gato */
+      }
       if(fin) pending=(pending+" "+fin).trim();
       lastInterim=inter;
       const shown=turnText();
@@ -3494,14 +3510,14 @@ $("btnEditName").onclick=()=>{ const r=$("nameRow"); const show=r.style.display=
       clearTimeout(silenceT);
       if(!micOn){ pending=""; lastInterim=""; dropSpec(); setUI(false,HINT); return; }
       flush(); /* respeta la cola de eco: si aún se oye al gato, espera y reintenta */
-      whenCalm(()=>{ if(micOn) listen(); });
+      if(!chatBusy) listen(); else whenCalm(()=>{ if(micOn) listen(); });
     };
     try{ rec.start(); }catch(e){ whenCalm(()=>{ if(micOn) listen(); }); }
   }
   btn.onclick=()=>{
     if(micOn){ stopMic(); return; }
     micOn=true; setUI(true,"Te escucho… tómate tu tiempo 🐱");
-    whenCalm(()=>{ if(micOn) listen(); }); /* si el gato está hablando, espera a que termine */
+    stopMiaSpeech(); listen();
   };
 })();
 
