@@ -2585,6 +2585,11 @@ function renderShop(){
   const cc=$("cats"); cc.innerHTML="";
   CATS.forEach(c=>{const b=document.createElement("button");b.textContent=c;b.setAttribute("aria-pressed",c===curCat);
     b.onclick=()=>{curCat=c;renderShop();};cc.appendChild(b);});
+  if(state.worn&&Object.values(state.worn).some(Boolean)){
+    const clr=document.createElement("button"); clr.textContent="Quitar todo";
+    clr.onclick=()=>{ state.worn={}; save(); renderAvatar(); renderShop(); toast("¡Ropa y accesorios quitados!"); };
+    cc.appendChild(clr);
+  }
   const box=$("items"); box.innerHTML="";
   SHOP.filter(i=>curCat==="Todos"||i.cat===curCat).forEach(item=>{
     const owned=state.owned.includes(item.id);
