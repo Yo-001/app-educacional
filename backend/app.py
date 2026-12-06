@@ -36,23 +36,234 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_DIR = os.path.dirname(BASE_DIR)
 
-def _load_api_key():
-    k = os.environ.get("OPENROUTER_API_KEY", "").strip()
+def _load_secret(name):
+    k = os.environ.get(name, "").strip()
     if k:
         return k
     sec = os.path.join(BASE_DIR, "secrets.json")
     if os.path.isfile(sec):
         try:
             with open(sec, "r", encoding="utf-8") as f:
-                return (json.load(f).get("OPENROUTER_API_KEY") or "").strip()
+                return (json.load(f).get(name) or "").strip()
         except Exception:
             pass
     return ""
 
-MODEL = "openai/gpt-4o-mini"           # geração de exercícios, OCR principal e chat (barato: ~$0.15/1M in, $0.6/1M out)
-OCR_MODEL = "google/gemini-2.5-flash"  # OCR de reserva: não recusa fotos com pessoas (o gpt-4o-mini recusa, mas traduz galego→português)
-EXPLAIN_MODEL = "google/gemini-2.5-flash"  # guion de vídeo animado (Mía e Gatuno) com fallback a MODEL
-API_KEY = _load_api_key()
+GEMINI_API_KEY = _load_secret("GEMINI_API_KEY")
+OPENROUTER_API_KEY = _load_secret("OPENROUTER_API_KEY")
+VERTEX_PROJECT = os.environ.get("VERTEX_PROJECT", "").strip()
+VERTEX_LOCATION = os.environ.get("VERTEX_LOCATION", "global").strip() or "global"
+VERTEX_BUDGET_EUR = float(os.environ.get("VERTEX_BUDGET_EUR", "3.0"))
+VERTEX_BUDGET_BUCKET = os.environ.get("VERTEX_BUDGET_BUCKET", "").strip()
+USE_GEMINI = bool(GEMINI_API_KEY)
+API_KEY = GEMINI_API_KEY or OPENROUTER_API_KEY or ("vertex" if VERTEX_PROJECT else "")
+PRIMARY_URL = (
+    "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+    if USE_GEMINI
+    else "https://openrouter.ai/api/v1/chat/completions"
+)
+MODEL = os.environ.get("MODEL") or ("gemini-3.5-flash-lite" if USE_GEMINI else "openai/gpt-4o-mini")
+OCR_MODEL = os.environ.get("OCR_MODEL") or ("gemini-3.1-flash-lite" if USE_GEMINI else "google/gemini-2.5-flash")
+EXPLAIN_MODEL = os.environ.get("EXPLAIN_MODEL") or ("gemini-3.1-flash-lite" if USE_GEMINI else "google/gemini-2.5-flash")
+VERTEX_MODEL = os.environ.get("VERTEX_MODEL", "google/gemini-3.5-flash-lite")
+VERTEX_FLASH_MODEL = os.environ.get("VERTEX_FLASH_MODEL", "google/gemini-3.1-flash-lite")
+
+
+class VertexBudgetError(Exception):
+    pass
+
+
+_gcp_token_cache = {"token": "", "exp": 0.0}
+_gcp_token_lock = threading.Lock()
+_VERTEX_RATES_EUR = {
+    "google/gemini-3.5-flash-lite": (0.30, 1.80),
+    "google/gemini-3.1-flash-lite": (0.30, 1.80),
+    "google/gemini-2.5-flash-lite": (0.15, 0.60),
+    "google/gemini-2.5-flash": (0.36, 2.80),
+}
+_budget_lock = threading.Lock()
+_vertex_spend = {"month": "", "eur": 0.0, "calls": 0, "synced_at": 0.0}
+_primary_cooldown_until = 0.0
+
+
+def _gcp_access_token():
+    now = time.time()
+    with _gcp_token_lock:
+        if _gcp_token_cache["token"] and now < _gcp_token_cache["exp"]:
+            return _gcp_token_cache["token"]
+    req = urllib.request.Request(
+        "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
+        headers={"Metadata-Flavor": "Google"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=3) as r:
+            data = json.loads(r.read().decode("utf-8", "ignore"))
+        token = (data.get("access_token") or "").strip()
+        expires_in = float(data.get("expires_in") or 0)
+        if not token:
+            return ""
+        with _gcp_token_lock:
+            _gcp_token_cache["token"] = token
+            _gcp_token_cache["exp"] = now + max(60, expires_in - 60)
+        return token
+    except Exception:
+        return ""
+
+
+def _current_month():
+    return time.strftime("%Y-%m", time.gmtime())
+
+
+def _gcs_budget_obj(month):
+    return f"_budget/vertex-spend-{month}.json"
+
+
+def _gcs_budget_load(month, token):
+    if not VERTEX_BUDGET_BUCKET or not token:
+        return None
+    obj = urllib.parse.quote(_gcs_budget_obj(month), safe="")
+    url = f"https://storage.googleapis.com/storage/v1/b/{VERTEX_BUDGET_BUCKET}/o/{obj}?alt=media"
+    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + token})
+    try:
+        with urllib.request.urlopen(req, timeout=4) as r:
+            data = json.loads(r.read().decode("utf-8", "ignore"))
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+def _gcs_budget_save(month, eur, calls, token):
+    if not VERTEX_BUDGET_BUCKET or not token:
+        return
+    obj = urllib.parse.quote(_gcs_budget_obj(month), safe="")
+    url = f"https://storage.googleapis.com/upload/storage/v1/b/{VERTEX_BUDGET_BUCKET}/o?uploadType=media&name={obj}"
+    body = json.dumps({
+        "month": month,
+        "eur": round(eur, 6),
+        "calls": calls,
+        "updated_at": int(time.time()),
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token,
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=4):
+            pass
+    except Exception:
+        pass
+
+
+def _vertex_can_spend(token):
+    cur_month = _current_month()
+    with _budget_lock:
+        if _vertex_spend["month"] != cur_month:
+            _vertex_spend.update({"month": cur_month, "eur": 0.0, "calls": 0, "synced_at": 0.0})
+        need_sync = bool(VERTEX_BUDGET_BUCKET and token and time.time() - _vertex_spend["synced_at"] > 60)
+    if need_sync:
+        remote = _gcs_budget_load(cur_month, token)
+        with _budget_lock:
+            if _vertex_spend["month"] == cur_month:
+                if isinstance(remote, dict) and remote.get("month") == cur_month:
+                    _vertex_spend["eur"] = max(_vertex_spend["eur"], float(remote.get("eur") or 0.0))
+                    _vertex_spend["calls"] = max(_vertex_spend["calls"], int(remote.get("calls") or 0))
+                _vertex_spend["synced_at"] = time.time()
+    with _budget_lock:
+        return VERTEX_BUDGET_EUR > 0 and _vertex_spend["eur"] < VERTEX_BUDGET_EUR
+
+
+def _vertex_record_spend(model, usage, req_bytes, resp_bytes, token):
+    in_tok = (usage or {}).get("prompt_tokens") or max(1, req_bytes // 4)
+    out_tok = (usage or {}).get("completion_tokens") or max(1, resp_bytes // 4)
+    r_in, r_out = _VERTEX_RATES_EUR.get(model, (0.40, 2.50))
+    cost = max(0.0001, (in_tok * r_in + out_tok * r_out) / 1_000_000.0)
+    cur_month = _current_month()
+    with _budget_lock:
+        if _vertex_spend["month"] != cur_month:
+            _vertex_spend.update({"month": cur_month, "eur": 0.0, "calls": 0, "synced_at": 0.0})
+        _vertex_spend["eur"] += cost
+        _vertex_spend["calls"] += 1
+        _vertex_spend["synced_at"] = time.time()
+        month, eur, calls = _vertex_spend["month"], _vertex_spend["eur"], _vertex_spend["calls"]
+    _gcs_budget_save(month, eur, calls, token)
+
+
+def _vertex_url():
+    if VERTEX_LOCATION == "global":
+        return f"https://aiplatform.googleapis.com/v1beta1/projects/{VERTEX_PROJECT}/locations/global/endpoints/openapi/chat/completions"
+    return f"https://{VERTEX_LOCATION}-aiplatform.googleapis.com/v1beta1/projects/{VERTEX_PROJECT}/locations/{VERTEX_LOCATION}/endpoints/openapi/chat/completions"
+
+
+def _post_primary(payload_obj, timeout):
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + API_KEY,
+    }
+    if not USE_GEMINI:
+        headers["HTTP-Referer"] = "https://yo-001.github.io/estudo-moedas/"
+        headers["X-Title"] = "estudo-exams"
+    req = urllib.request.Request(
+        PRIMARY_URL,
+        data=json.dumps(payload_obj).encode("utf-8"),
+        headers=headers,
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8", "ignore"))
+
+
+def _post_vertex(payload_obj, timeout, use_flash_backup):
+    token = _gcp_access_token()
+    if not token:
+        raise RuntimeError("vertex sin credenciales")
+    if not _vertex_can_spend(token):
+        raise VertexBudgetError("límite mensual de Vertex alcanzado")
+    vpayload = dict(payload_obj)
+    vpayload["model"] = VERTEX_FLASH_MODEL if use_flash_backup else VERTEX_MODEL
+    vpayload.pop("reasoning_effort", None)
+    body_bytes = json.dumps(vpayload).encode("utf-8")
+    req = urllib.request.Request(
+        _vertex_url(),
+        data=body_bytes,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token,
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        raw = r.read()
+    data = json.loads(raw.decode("utf-8", "ignore"))
+    _vertex_record_spend(vpayload["model"], data.get("usage"), len(body_bytes), len(raw), token)
+    return data
+
+
+def _llm_post(payload_obj, timeout=60, use_flash_backup=False):
+    global _primary_cooldown_until
+    has_primary = bool(API_KEY and API_KEY != "vertex")
+    has_backup = bool(VERTEX_PROJECT)
+    if not has_primary and has_backup:
+        return _post_vertex(payload_obj, timeout, use_flash_backup)
+    if has_backup and time.time() < _primary_cooldown_until:
+        try:
+            return _post_vertex(payload_obj, timeout, use_flash_backup)
+        except VertexBudgetError:
+            return _post_primary(payload_obj, timeout)
+    try:
+        return _post_primary(payload_obj, timeout)
+    except urllib.error.HTTPError as e:
+        if has_backup and e.code in (402, 429, 500, 502, 503, 504):
+            _primary_cooldown_until = time.time() + (180 if getattr(e, "code", 0) in (402, 429) else 30)
+            return _post_vertex(payload_obj, timeout, use_flash_backup)
+        raise
+    except (urllib.error.URLError, TimeoutError):
+        if has_backup:
+            _primary_cooldown_until = time.time() + 30
+            return _post_vertex(payload_obj, timeout, use_flash_backup)
+        raise
 MAX_BODY = 200_000
 MAX_BODY_OCR = 8_000_000  # fotos comprimidas chegan a ~1 MB cada
 RATE_LIMIT = 30   # /generate e /ocr, por hora por IP
@@ -193,7 +404,7 @@ Reglas:
 
 
 def _ocr_once(model, data_url):
-    payload = json.dumps({
+    payload = {
         "model": model,
         "temperature": 0,
         "max_tokens": 3000,
@@ -201,15 +412,8 @@ def _ocr_once(model, data_url):
             {"type": "text", "text": OCR_PROMPT},
             {"type": "image_url", "image_url": {"url": data_url}},
         ]}],
-    }).encode("utf-8")
-    req = urllib.request.Request(
-        "https://openrouter.ai/api/v1/chat/completions", data=payload,
-        headers={"Content-Type": "application/json",
-                 "Authorization": "Bearer " + API_KEY,
-                 "HTTP-Referer": "https://yo-001.github.io/estudo-moedas/",
-                 "X-Title": "estudo-exams"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        data = json.loads(r.read().decode("utf-8", "ignore"))
+    }
+    data = _llm_post(payload, timeout=120, use_flash_backup=(model == OCR_MODEL))
     content = data["choices"][0]["message"]["content"]
     return (content or "").strip()
 
@@ -255,20 +459,13 @@ def call_chat(messages, name, text, context=""):
                 and isinstance(m.get("content"), str):
             msgs.append({"role": m["role"], "content": clean_str(m["content"], 600)})
     msgs.append({"role": "user", "content": clean_str(text, 600)})
-    payload = json.dumps({
+    payload = {
         "model": MODEL,
         "temperature": 0.75,
         "max_tokens": 130,
         "messages": msgs,
-    }).encode("utf-8")
-    req = urllib.request.Request(
-        "https://openrouter.ai/api/v1/chat/completions", data=payload,
-        headers={"Content-Type": "application/json",
-                 "Authorization": "Bearer " + API_KEY,
-                 "HTTP-Referer": "https://yo-001.github.io/estudo-moedas/",
-                 "X-Title": "estudo-exams"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        data = json.loads(r.read().decode("utf-8", "ignore"))
+    }
+    data = _llm_post(payload, timeout=60)
     content = data["choices"][0]["message"]["content"]
     return (content or "").strip()[:800]
 
@@ -909,7 +1106,7 @@ def validate_lesson(data):
 
 
 def _call_explain_once(model, system_prompt, user_prompt):
-    payload = json.dumps({
+    payload = {
         "model": model,
         "response_format": {"type": "json_object"},
         "temperature": 0.65,
@@ -918,15 +1115,8 @@ def _call_explain_once(model, system_prompt, user_prompt):
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
         ],
-    }).encode("utf-8")
-    req = urllib.request.Request(
-        "https://openrouter.ai/api/v1/chat/completions", data=payload,
-        headers={"Content-Type": "application/json",
-                 "Authorization": "Bearer " + API_KEY,
-                 "HTTP-Referer": "https://yo-001.github.io/estudo-moedas/",
-                 "X-Title": "estudo-exams"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        data = json.loads(r.read().decode("utf-8", "ignore"))
+    }
+    data = _llm_post(payload, timeout=60, use_flash_backup=(model == EXPLAIN_MODEL))
     content = data["choices"][0]["message"]["content"]
     parsed = json.loads(content)
     return validate_lesson(parsed)
@@ -979,22 +1169,15 @@ def call_model(text, topics, subject=""):
     else:
         user = ("Materias/temas del examen:\n" + (topics or "sin especificar") +
                 "\n\nTexto del libro/cuaderno (OCR, puede tener errores):\n" + text[:6000])
-    payload = json.dumps({
+    payload = {
         "model": MODEL,
         "response_format": {"type": "json_object"},
         "temperature": 0.6,
         "max_tokens": 4000,
         "messages": [{"role": "system", "content": build_system(subject)},
                      {"role": "user", "content": user}],
-    }).encode("utf-8")
-    req = urllib.request.Request(
-        "https://openrouter.ai/api/v1/chat/completions", data=payload,
-        headers={"Content-Type": "application/json",
-                 "Authorization": "Bearer " + API_KEY,
-                 "HTTP-Referer": "https://yo-001.github.io/estudo-moedas/",
-                 "X-Title": "estudo-exams"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        data = json.loads(r.read().decode("utf-8", "ignore"))
+    }
+    data = _llm_post(payload, timeout=120)
     content = data["choices"][0]["message"]["content"]
     return parse_payload(content) or []
 
@@ -1064,7 +1247,16 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/health":
-            self._json(200, {"ok": True, "tts_engine": "omnivoice", "profile": "amostra-2-entusiasmada", "tts_available": bool(_voicestudio_python() or _omnivoice_cli())})
+            self._json(200, {
+                "ok": True,
+                "tts_engine": "omnivoice",
+                "profile": "amostra-2-entusiasmada",
+                "tts_available": bool(_voicestudio_python() or _omnivoice_cli()),
+                "llm_primary": ("gemini-free" if USE_GEMINI else ("openrouter" if OPENROUTER_API_KEY else "vertex")),
+                "vertex_backup": bool(VERTEX_PROJECT),
+                "vertex_budget_eur": VERTEX_BUDGET_EUR,
+                "vertex_spent_eur": round(_vertex_spend["eur"], 4),
+            })
         elif parsed.path == "/tts":
             self._do_tts()
         elif self._serve_static(parsed.path):
@@ -1160,7 +1352,9 @@ class H(BaseHTTPRequestHandler):
             reply = call_chat(hist, name, text, context)
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", "ignore")[:300]
-            return self._json(502, {"error": "OpenRouter " + str(e.code), "detalle": body})
+            return self._json(502, {"error": "IA " + str(e.code), "detalle": body})
+        except VertexBudgetError:
+            return self._json(503, {"error": "límite mensual del respaldo alcanzado"})
         except Exception as e:
             return self._json(502, {"error": "fallo del chat: " + type(e).__name__})
         if not reply:
@@ -1180,7 +1374,9 @@ class H(BaseHTTPRequestHandler):
             pages = [call_ocr(u) for u in imgs]
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", "ignore")[:300]
-            return self._json(502, {"error": "OpenRouter " + str(e.code), "detalle": body})
+            return self._json(502, {"error": "IA " + str(e.code), "detalle": body})
+        except VertexBudgetError:
+            return self._json(503, {"error": "límite mensual del respaldo alcanzado"})
         except Exception as e:
             return self._json(502, {"error": "fallo del lector: " + type(e).__name__})
         text = "\n\n".join(p for p in pages if p).strip()
@@ -1200,7 +1396,9 @@ class H(BaseHTTPRequestHandler):
             items = call_model(text, topics, subject)
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", "ignore")[:300]
-            return self._json(502, {"error": "OpenRouter " + str(e.code), "detalle": body})
+            return self._json(502, {"error": "IA " + str(e.code), "detalle": body})
+        except VertexBudgetError:
+            return self._json(503, {"error": "límite mensual del respaldo alcanzado"})
         except Exception as e:
             return self._json(502, {"error": "fallo do generador: " + type(e).__name__})
         valid = validate(items)
@@ -1221,7 +1419,9 @@ class H(BaseHTTPRequestHandler):
             items = call_model(text, topics, subject)
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", "ignore")[:300]
-            return self._json(502, {"error": "OpenRouter " + str(e.code), "detalle": body})
+            return self._json(502, {"error": "IA " + str(e.code), "detalle": body})
+        except VertexBudgetError:
+            return self._json(503, {"error": "límite mensual del respaldo alcanzado"})
         except Exception as e:
             return self._json(502, {"error": "fallo do generador: " + type(e).__name__})
         valid = validate(items)
@@ -1259,7 +1459,9 @@ class H(BaseHTTPRequestHandler):
             lesson = call_explain(name, clean_errors)
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", "ignore")[:300]
-            return self._json(502, {"error": "OpenRouter " + str(e.code), "detalle": body})
+            return self._json(502, {"error": "IA " + str(e.code), "detalle": body})
+        except VertexBudgetError:
+            return self._json(503, {"error": "límite mensual del respaldo alcanzado"})
         except Exception as e:
             return self._json(502, {"error": "fallo del explicador: " + type(e).__name__})
         if not lesson:

@@ -22,6 +22,7 @@ Atualizado em 2026-11-18. Base: `029ca95` + `docs/`.
 | TTS-01 | — | Publicação do serviço `estudo-tts` (Cloud Run NVIDIA L4 GPU + cache GCS privado `gs://estudo-tts-cache-514315`) e conexão de `index.html` ao TTS na nuvem para todas as abas (fallback local só em file/localhost + `warmCloudTTS()` ao abrir chat) | `GET /health` 200 OK (`device: cuda`, `tts_engine: omnivoice`), `node --check` do `<script>` de `index.html` |
 | VID-01 | — | Vídeo explicativo da Mía sobre erros da última sessão (`POST /explain` + estúdio animado com lousa + pop-up/banner de revisita + mini-quiz de fixação + teste comparativo Opções 1/2/3) | implementação + suíte de geração/comparação em `teste-videos/` |
 | SIM-01 | — | Sons próprios dos animais no minijogo **Simón Gatuno** (🐱 miau, 🐸 croac, 🦋 bater de asas + sinos, 🐝 zumbido + feedback acerto/erro) + modo **Genius** circular com rondas contínuas automáticas até errar, ritmo progressivo e recorde salvo (`state.simonBest`) | verificação sintática JS + teste unitário de Web Audio/fluxo em Node + deploy no GitHub Pages |
+| CHAT-01 | — | Correção do erro no chat da Mía (OpenRouter sem saldo): provedor principal alterado para Gemini Free (`gemini-3.5-flash-lite`) com backup automático no Vertex AI (`app-educacional-480001`, trava rígida de €3/mês em GCS + alerta GCP) e distinção no front entre erro do servidor (429/5xx) e falha de rede | py_compile, unittest (test_chat_provider + suíte existente), node --check, /health e POST /chat ao vivo |
 
 ## Bloqueado
 

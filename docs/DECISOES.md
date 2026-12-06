@@ -101,3 +101,9 @@ do teste comparativo das Opções 1/2/3.
 **Decisão:** evoluir `POST /explain` para `lessonVer: 3` usando `EXPLAIN_MODEL = "google/gemini-2.5-flash"` (com fallback para `openai/gpt-4o-mini`), estruturando 4 cenas (`intro` → `analogy` infantil → `apply` → `outro`) com `visual.beats` e `quiz` obrigatório; no `index.html`, substituir o palco dividido por um cinema cartoon unificado (`.vid-cinema`) com cenários SVG panorâmicos animados nos 6 temas, Mía + Gatuno no mesmo cenário, stickers sincronizados ao áudio (`normalizeBeat`, corrigindo `[object Object]`) e SFX leves em Web Audio API.
 **Motivo:** telas divididas e escuras com texto escolar não prendiam a atenção da criança de 8 anos; analogias do cotidiano infantil + desenho animado contínuo tornam a revisão envolvente.
 **Consequência:** roteiros antigos (`lessonVer !== 3`) são automaticamente regenerados e `test_explain_video.py` cobre o schema v3 e o fallback de modelo.
+
+## DEC-010 · Chat/IA com Gemini Free principal + backup automático Vertex AI limitado a €3/mês (2026-12-06)
+
+**Decisão:** substituir o OpenRouter (créditos esgotados e chave próxima do vencimento) pelo Gemini API Free Tier (`gemini-3.5-flash-lite` / `gemini-3.1-flash-lite`) como provedor principal em `backend/app.py`, com fallback automático para Vertex AI (`global`, `app-educacional-480001`) sujeito a trava rígida mensal de €3,00 persistida no GCS (`_budget/vertex-spend-YYYY-MM.json`), `--max-instances=2` no Cloud Run e orçamento GCP de €3/mês; atualizar `index.html` para não mascarar HTTP 429/5xx como falta de internet.
+**Motivo:** manter custo zero no uso normal sem deixar o chat da Maitê fora do ar se a cota gratuita oscilar, garantindo proteção real contra gastos inesperados no Vertex AI.
+**Consequência:** `estudo-exames` segue sem depender de VM nem de créditos pré-pagos do OpenRouter; `DEC-009` permanece histórico e `backend/app.py` passa a usar `MODEL` / `EXPLAIN_MODEL` no Gemini por padrão.
