@@ -1993,6 +1993,7 @@ const Mia=(()=>{
 /* devuelve Promise que resuelve cuando el audio termina (o es interrumpido por otra fala) */
 let speechPlaying=0; /* >0 mientras suena la voz del gato (evita que el micro se escuche a sí mismo) */
 let catQuietUntil=0; /* ms absolutas: hasta cuándo se descarta lo que oye el micro (cola de eco tras hablar el gato) */
+let miaSpeaking=0, lastMiaSpeechEnd=0, onMiaBusy=null, stopChatMic=null;
 function speak(line,directUrl,exactOnly){
   if(window.Gato){Gato.colo(true);clearTimeout(window.__gatoT);window.__gatoT=setTimeout(function(){Gato.colo(false);},2400);}
   return new Promise(resolve=>{
@@ -2004,11 +2005,12 @@ function speak(line,directUrl,exactOnly){
   if(Mia && Mia.avoidText) requestAnimationFrame(()=>Mia.avoidText(420));
   const sayLine=stripEmoji(line);
   let stopped=false;
-  const stop=()=>{ if(stopped) return; stopped=true; clearTimeout(speechTimer); speechPlaying=Math.max(0,speechPlaying-1); catQuietUntil=Date.now()+700; /* cola de eco curta: o altavoz cala rápido e a nena non espera */ if(_spStop===stop) _spStop=null; Mia.talk(false); b.style.display="none"; if(_spResolve===resolve) _spResolve=null; resolve(); };
+  const stop=()=>{ if(stopped) return; stopped=true; clearTimeout(speechTimer); speechPlaying=Math.max(0,speechPlaying-1); const now=Date.now(); catQuietUntil=Math.max(catQuietUntil,now+1200); lastMiaSpeechEnd=now; /* cola de eco: o altavoz cala e a nena non ouve eco */ if(_spStop===stop) _spStop=null; Mia.talk(false); b.style.display="none"; if(_spResolve===resolve) _spResolve=null; resolve(); };
   _spStop=stop;
   if(!sayLine && !directUrl){ stop(); return; } /* nada para falar (p.ex. opção só de emoji): não trava o avanço */
   const seq=++_spSeq;
   speechPlaying++;
+  if(typeof onMiaBusy==="function") onMiaBusy();
   stopAudio(); clearTimeout(speechTimer);
   speechTimer=setTimeout(stop, 95000);
   const urlP=directUrl ? Promise.resolve(directUrl) : ttsURL(sayLine);
@@ -2102,6 +2104,7 @@ function setTab(id){
     }
     c.style.display=(c.dataset.tab===id)?"":"none";
   });
+  if(id!=="chat" && typeof stopChatMic==="function") stopChatMic();
   if(id==="chat"){ initChat(); warmCloudTTS(); }
   syncTutor();
   window.scrollTo({top:0});
@@ -3909,14 +3912,25 @@ function splitChatSentences(text){
 }
 async function speakChat(reply){
   if(!reply) return;
-  if(matchExactFx(reply)) return speak(reply,undefined,true);
-  const parts=splitChatSentences(reply);
-  if(parts.length<=1) return speak(reply,undefined,true);
-  parts.forEach(p=>prefetchTTS(p));
-  for(let i=0;i<parts.length;i++){
-    const curSeq=_spSeq;
-    await speak(parts[i],undefined,true);
-    if(_spSeq!==curSeq+1 && i<parts.length-1) break;
+  miaSpeaking++;
+  if(typeof onMiaBusy==="function") onMiaBusy();
+  try{
+    if(matchExactFx(reply)) return await speak(reply,undefined,true);
+    const parts=splitChatSentences(reply);
+    if(parts.length<=1) return await speak(reply,undefined,true);
+    parts.forEach(p=>prefetchTTS(p));
+    for(let i=0;i<parts.length;i++){
+      const curSeq=_spSeq;
+      await speak(parts[i],undefined,true);
+      if(_spSeq!==curSeq+1 && i<parts.length-1) break;
+    }
+  }finally{
+    miaSpeaking=Math.max(0,miaSpeaking-1);
+    if(miaSpeaking===0){
+      const now=Date.now();
+      catQuietUntil=Math.max(catQuietUntil,now+1200);
+      lastMiaSpeechEnd=now;
+    }
   }
 }
 /* pide a resposta ao gato. Separado de sendChat porque o micrófono pode lanzala por adiantado,
@@ -3939,6 +3953,7 @@ async function sendChat(text, pre){
      antes el primer mensaje "hola gatito" quedaba grabado como nombre para siempre */
   addMsg("kid",text); $("chatIn").value="";
   chatBusy=true; $("chatTyping").style.display=""; $("btnChatSend").disabled=true;
+  if(typeof onMiaBusy==="function") onMiaBusy();
   try{
     /* pre: respuesta ya pedida por adelantado; si se abortó o falló, se pide ahora */
     let reply=pre?await pre.catch(()=>""):"";
@@ -3976,15 +3991,47 @@ $("btnEditName").onclick=()=>{ const r=$("nameRow"); const show=r.style.display=
   const SPEC_MS=350;     /* petición adelantada: el gato piensa mientras acaba el silencio */
   const HINT="La princesa Mía te escucha 🎤 — tómate tu tiempo, espera a que termines de hablar.";
   const btn=$("btnMic");
-  let micOn=false, rec=null, calmPoll=0, silenceT=0, specT=0, pending="", lastInterim="", spec=null;
+  let micOn=false, rec=null, recGen=0, calmPoll=0, silenceT=0, specT=0, pending="", lastInterim="", spec=null;
   const setUI=(on,hint)=>{
     btn.textContent=on?"👂":"🎤";
     btn.style.background=on?"#ff5252":""; btn.style.color=on?"#fff":"";
     if(hint) $("chatHint").textContent=hint;
   };
   const quiet=()=>Date.now()<catQuietUntil; /* cola de eco tras la voz del gato */
+  const miaBusy=()=>chatBusy||miaSpeaking>0||speechPlaying>0;
+  const calmNow=()=>!miaBusy()&&!quiet();
+  const normEcho=s=>(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g,"").replace(/\s+/g," ").trim();
+  const isLateEcho=txt=>{
+    if(Date.now()-lastMiaSpeechEnd>3000) return false;
+    let lastMia="";
+    for(let i=chatHist.length-1;i>=0;i--){ if(chatHist[i].role==="assistant"){ lastMia=normEcho(chatHist[i].content); break; } }
+    if(!lastMia) return false;
+    const nw=normEcho(txt); if(!nw) return false;
+    const words=nw.split(" ").filter(Boolean);
+    if(words.length<3) return false;
+    if(lastMia.includes(nw)) return true;
+    const mSet=new Set(lastMia.split(" ").filter(Boolean));
+    const hits=words.filter(w=>mSet.has(w)).length;
+    return hits/words.length>=0.65;
+  };
   const turnText=()=>(pending+" "+lastInterim).trim();
   const dropSpec=()=>{ clearTimeout(specT); const s=spec; spec=null; if(s&&s.ctrl){ try{ s.ctrl.abort(); }catch(e){} } };
+  const abortRec=()=>{
+    recGen++; clearTimeout(silenceT); dropSpec(); pending=""; lastInterim="";
+    const r=rec; rec=null;
+    if(r){ r.onstart=r.onresult=r.onerror=r.onend=null; try{ r.abort(); }catch(e){} }
+  };
+  const whenCalm=cb=>{
+    clearInterval(calmPoll);
+    calmPoll=setInterval(()=>{ if(!micOn){ clearInterval(calmPoll); return; } if(calmNow()){ clearInterval(calmPoll); cb(); } },120);
+  };
+  const pauseForMia=()=>{
+    if(!micOn) return;
+    abortRec();
+    setUI(true,chatBusy?"Mía está pensando… 👑":"Mía está hablando… 👑");
+    whenCalm(()=>{ if(micOn) listen(); });
+  };
+  onMiaBusy=pauseForMia;
   /* usa la respuesta ya pedida solo si se pidió exactamente con este texto; si no, se descarta */
   const takeSpec=t=>{
     clearTimeout(specT);
@@ -3994,8 +4041,8 @@ $("btnEditName").onclick=()=>{ const r=$("nameRow"); const show=r.style.display=
     return null;
   };
   const startSpec=()=>{
-    if(spec||!micOn||chatBusy||speechPlaying>0) return;
-    const t=turnText(); if(!t) return;
+    if(spec||!micOn||!calmNow()) return;
+    const t=turnText(); if(!t||isLateEcho(t)) return;
     const ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
     const p=askChat(t, ctrl?ctrl.signal:null);
     p.catch(()=>{}); /* el aborto es normal aquí: evita el aviso de promesa sin manejar */
@@ -4003,55 +4050,50 @@ $("btnEditName").onclick=()=>{ const r=$("nameRow"); const show=r.style.display=
   };
   const flush=()=>{
     clearTimeout(silenceT);
+    if(miaBusy()){ pauseForMia(); return; }
     const waitQ=catQuietUntil-Date.now();
     if(waitQ>0){ silenceT=setTimeout(flush, waitQ+80); return; } /* la cola de eco aún audible: reintenta tras ella, sin perder lo oído */
     const t=turnText();
     const pre=takeSpec(t);
     pending=""; lastInterim="";
-    if(t){ setUI(true,"Mía está pensando… 👑"); sendChat(t, pre); }
+    if(t && isLateEcho(t)){
+      if(micOn&&calmNow()) setUI(true,"Te escucho… tómate tu tiempo 🐱");
+      return;
+    }
+    if(t){ abortRec(); setUI(true,"Mía está pensando… 👑"); sendChat(t, pre); whenCalm(()=>{ if(micOn) listen(); }); }
     else if(micOn) setUI(true,"Te escucho… tómate tu tiempo 🐱");
   };
-  const stopMic=()=>{
+  const stopMic=discard=>{
     micOn=false; clearInterval(calmPoll); clearTimeout(silenceT);
-    const t=turnText(); const pre=takeSpec(t);
-    pending=""; lastInterim="";
-    try{ if(rec) rec.stop(); }catch(e){}
-    setUI(false,HINT);
-    if(t) sendChat(t, pre); /* no pierde lo dicho al apagar el micro */
+    const t=(discard||miaBusy())?"":turnText();
+    const pre=t?takeSpec(t):(dropSpec(),null);
+    abortRec(); setUI(false,HINT);
+    if(t && !isLateEcho(t)) sendChat(t, pre); /* no pierde lo dicho al apagar el micro */
   };
+  stopChatMic=()=>{ if(micOn) stopMic(true); };
   const stopMiaSpeech=()=>{
-    _spSeq++;
+    _spSeq++; miaSpeaking=0;
     if(_spStop){ const s=_spStop; _spStop=null; try{ s(); }catch(e){} }
-    stopAudio(); catQuietUntil=0;
-  };
-  const normEcho=s=>(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g,"").replace(/\s+/g," ").trim();
-  const calmNow=()=>!chatBusy;
-  const whenCalm=cb=>{
-    clearInterval(calmPoll);
-    calmPoll=setInterval(()=>{ if(!micOn){ clearInterval(calmPoll); return; } if(calmNow()){ clearInterval(calmPoll); cb(); } },120);
+    stopAudio(); speechPlaying=0; catQuietUntil=0;
   };
   function listen(){
     if(!micOn) return;
+    if(!calmNow()){ pauseForMia(); return; }
+    abortRec(); const myGen=++recGen;
     try{ rec=new SR(); }catch(e){ setUI(false,"No pude abrir el micrófono."); micOn=false; return; }
     rec.lang="es-ES"; rec.interimResults=true; rec.maxAlternatives=1; rec.continuous=true;
-    rec.onstart=()=>setUI(true,"Te escucho… tómate tu tiempo 🐱 (toca 👂 para apagar)");
+    rec.onstart=()=>{ if(myGen!==recGen) return; setUI(true,"Te escucho… tómate tu tiempo 🐱 (toca 👂 para apagar)"); };
     rec.onresult=e=>{
-      if(chatBusy) return;
+      if(myGen!==recGen) return;
+      if(!micOn) return;
+      if(miaBusy()){ pauseForMia(); return; }
+      if(quiet()) return;
       let fin="", inter="";
       for(let i=e.resultIndex;i<e.results.length;i++){
         const r=e.results[i];
         if(r.isFinal) fin+=(r[0].transcript||"")+" "; else inter+=(r[0].transcript||"")+" ";
       }
       fin=fin.trim(); inter=inter.trim();
-      if(speechPlaying>0){
-        const spoken=normEcho(fin+" "+inter);
-        let lastMia="";
-        for(let i=chatHist.length-1;i>=0;i--){ if(chatHist[i].role==="assistant"){ lastMia=normEcho(chatHist[i].content); break; } }
-        if(spoken.length<3 || (lastMia && lastMia.includes(spoken))) return;
-        stopMiaSpeech();
-      }else if(quiet()){
-        return; /* ignora cola de eco tras la voz del gato */
-      }
       if(fin) pending=(pending+" "+fin).trim();
       lastInterim=inter;
       const shown=turnText();
@@ -4068,6 +4110,7 @@ $("btnEditName").onclick=()=>{ const r=$("nameRow"); const show=r.style.display=
       }
     };
     rec.onerror=e=>{
+      if(myGen!==recGen) return;
       const err=(e&&e.error)||"";
       if(err==="not-allowed"||err==="service-not-allowed"){
         micOn=false; clearInterval(calmPoll); clearTimeout(silenceT); dropSpec();
@@ -4076,15 +4119,17 @@ $("btnEditName").onclick=()=>{ const r=$("nameRow"); const show=r.style.display=
       /* no-speech / audio-capture / aborted: se reintenta solo vía onend */
     };
     rec.onend=()=>{
-      clearTimeout(silenceT);
+      if(myGen!==recGen) return;
+      clearTimeout(silenceT); rec=null;
       if(!micOn){ pending=""; lastInterim=""; dropSpec(); setUI(false,HINT); return; }
-      flush(); /* respeta la cola de eco: si aún se oye al gato, espera y reintenta */
-      if(!chatBusy) listen(); else whenCalm(()=>{ if(micOn) listen(); });
+      if(miaBusy()){ pauseForMia(); return; }
+      flush();
+      if(calmNow()) listen(); else whenCalm(()=>{ if(micOn) listen(); });
     };
     try{ rec.start(); }catch(e){ whenCalm(()=>{ if(micOn) listen(); }); }
   }
   btn.onclick=()=>{
-    if(micOn){ stopMic(); return; }
+    if(micOn){ stopMic(false); return; }
     micOn=true; setUI(true,"Te escucho… tómate tu tiempo 🐱");
     stopMiaSpeech(); listen();
   };
