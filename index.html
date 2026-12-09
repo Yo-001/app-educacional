@@ -321,6 +321,13 @@ h2,h1{font-family:var(--font-display);letter-spacing:-.01em}
 .exam-rev-cnt{font-size:12px;font-weight:700;color:var(--muted)}
 .papel-box{padding:12px 14px;border-radius:var(--r2);background:var(--paper-2);border:2px dashed var(--line);color:var(--ink);font-size:15px;font-weight:700;line-height:1.45}
 .papel-sol{white-space:pre-line;padding:14px;border-radius:var(--r2);background:var(--surface);border:2px solid var(--line);color:var(--ink);font-size:16px;font-weight:700;line-height:1.5}
+.ditado-card{padding:14px 16px;border-radius:var(--r2);background:var(--accent-soft);border:2px solid #f6c9d2;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.ditado-img{width:168px;max-width:100%;height:auto;display:block}
+.ditado-msg{font-size:15.5px;font-weight:800;color:var(--ink);line-height:1.35}
+.ditado-btn{justify-content:center;text-align:center;background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.ditado-texto{padding:14px 16px;border-radius:var(--r2);background:var(--surface);border:2px solid var(--accent);display:flex;flex-direction:column;gap:6px}
+.ditado-tag{font-size:12.5px;font-weight:800;color:var(--accent)}
+.ditado-frase{font-size:19px;font-weight:800;color:var(--ink);line-height:1.4}
 /* --- atajos (práctica / relámpago / colorear) --- */
 .utils{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .util{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;background:var(--surface);
@@ -354,8 +361,8 @@ h2,h1{font-family:var(--font-display);letter-spacing:-.01em}
 .bar i{display:block;height:100%;border-radius:var(--pill);background:var(--accent)}
 .q{font:600 34px/1.15 var(--font-display);letter-spacing:-.015em;margin:22px 0 20px}
 #exOpts,.opts{display:flex;flex-direction:column;gap:10px}
-.opts .opt{display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 20px;border-radius:var(--r2);
-  background:var(--surface);border:2px solid var(--line);font-weight:800;font-size:19px;box-shadow:0 2px 0 rgba(43,29,46,.04);gap:12px}
+.opts .opt{display:flex;align-items:center;justify-content:space-between;min-height:60px;height:auto;padding:12px 18px;border-radius:var(--r2);
+  background:var(--surface);border:2px solid var(--line);font-weight:800;font-size:19px;box-shadow:0 2px 0 rgba(43,29,46,.04);gap:12px;text-align:left;line-height:1.3}
 .opts .opt:active{transform:scale(.99)}
 .opts .opt.ok{border-color:var(--good);background:var(--good-soft)}
 .opts .opt.ok::after{content:"";width:24px;height:24px;flex:0 0 auto;
@@ -2166,14 +2173,14 @@ function renderExamReviews(list){
     cnt.className="exam-rev-cnt";
     cnt.textContent=`${item.exercicios.length} preguntas`;
     btn.append(top,mat,cnt);
-    btn.onclick=()=>startDeck(item.exercicios,"Repaso · "+item.materia,30);
+    btn.onclick=()=>startDeck(item.exercicios,"Repaso · "+item.materia,30,0,true);
     grid.appendChild(btn);
   });
   if(!grid.children.length){ box.style.display="none"; return; }
   box.append(head,grid);
   box.style.display="";
 }
-fetch("content/revisoes-provas.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(renderExamReviews).catch(()=>{});
+fetch("content/revisoes-provas.json?v=2",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(renderExamReviews).catch(()=>{});
 let curSubj=null, curEx=null, exId=0, exAnswered=false, exToken=0; /* exToken: incrementa a cada exercício pintado; avanços adiados só disparam se ainda for o exercício atual */
 function startExercise(id){
   curSubj=id; exId++; exAnswered=false;
@@ -2512,7 +2519,48 @@ function paintPapel(ex,box,after){
   box.className="opts";
   const fb=$("exFb");
   fb.textContent="Hazlo en tu papel y luego comprueba 📝"; fb.className="feedback";
-  if(ex.q && ex.q.length<200) speak(ex.q);
+  const isDitado=!!ex.ditado;
+  const ttsPrompt=isDitado?(ex.adultoAviso||ex.q):ex.q;
+  if(ttsPrompt && ttsPrompt.length<200) speak(ttsPrompt);
+  if(isDitado) $("exQ").onclick=()=>speak(ttsPrompt);
+  let ditadoBtn=null, ditadoBox=null;
+  if(isDitado){
+    const card=document.createElement("div"); card.className="ditado-card";
+    card.innerHTML='<svg class="ditado-img" viewBox="0 0 180 100" role="img" aria-label="Adulto lendo o ditado para a nena escribir no papel">'
+      +'<rect x="6" y="6" width="168" height="88" rx="14" fill="#fffdf9" stroke="#f6c9d2" stroke-width="2"/>'
+      +'<circle cx="48" cy="34" r="14" fill="#ffd6e0" stroke="#2b1d2e" stroke-width="2"/>'
+      +'<path d="M28 78 C28 58,68 58,68 78 Z" fill="#be1945" stroke="#2b1d2e" stroke-width="2"/>'
+      +'<rect x="62" y="42" width="22" height="28" rx="3" fill="#fffdf9" stroke="#2b1d2e" stroke-width="2"/>'
+      +'<path d="M67 50 H79 M67 56 H79 M67 62 H75" stroke="#be1945" stroke-width="2" stroke-linecap="round"/>'
+      +'<path d="M90 36 Q97 44 90 52 M97 31 Q107 44 97 57" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>'
+      +'<circle cx="134" cy="40" r="11" fill="#ffd6e0" stroke="#2b1d2e" stroke-width="2"/>'
+      +'<path d="M118 78 C118 62,150 62,150 78 Z" fill="#f59e0b" stroke="#2b1d2e" stroke-width="2"/>'
+      +'<rect x="116" y="72" width="36" height="10" rx="2" fill="#fffdf9" stroke="#2b1d2e" stroke-width="2"/>'
+      +'</svg>';
+    const msg=document.createElement("div"); msg.className="ditado-msg";
+    msg.textContent=ex.adultoAviso||"Chama a un adulto para ler e ditarche a oración.";
+    card.appendChild(msg);
+    box.appendChild(card);
+    ditadoBtn=document.createElement("button"); ditadoBtn.type="button"; ditadoBtn.className="opt ditado-btn";
+    const showTxt=ex.btnAdulto||"👨‍👩‍👧 Son un adulto · Ver a oración para ditar";
+    const hideTxt=ex.btnOcultar||"🙈 Ocultar a oración";
+    ditadoBtn.textContent=showTxt;
+    ditadoBox=document.createElement("div"); ditadoBox.className="ditado-texto";
+    ditadoBox.style.display="none"; ditadoBox.hidden=true;
+    const tag=document.createElement("div"); tag.className="ditado-tag";
+    tag.textContent=ex.ditadoLabel||"🗣️ Só para o adulto (ler en voz alta):";
+    const frase=document.createElement("div"); frase.className="ditado-frase";
+    frase.textContent=ex.ditado;
+    ditadoBox.append(tag,frase);
+    let open=false;
+    ditadoBtn.onclick=()=>{
+      open=!open;
+      ditadoBox.style.display=open?"flex":"none";
+      ditadoBox.hidden=!open;
+      ditadoBtn.textContent=open?hideTxt:showTxt;
+    };
+    box.append(ditadoBtn,ditadoBox);
+  }
   const note=document.createElement("div"); note.className="papel-box";
   note.textContent=ex.instrucao||"📝 Escribe, haz las cuentas o dibuja la respuesta en tu papel como el día del examen.";
   const reveal=document.createElement("button"); reveal.className="opt"; reveal.style.justifyContent="center";
@@ -2520,6 +2568,8 @@ function paintPapel(ex,box,after){
   reveal.onclick=()=>{
     if(exAnswered) return;
     reveal.style.display="none";
+    if(ditadoBtn) ditadoBtn.style.display="none";
+    if(ditadoBox){ ditadoBox.style.display="none"; ditadoBox.hidden=true; }
     const sol=document.createElement("div"); sol.className="papel-sol"; sol.textContent=ex.a||"";
     const okBtn=document.createElement("button"); okBtn.className="opt ok"; okBtn.style.justifyContent="center";
     okBtn.textContent="✅ Me salió bien (+10 🪙)";
@@ -2545,14 +2595,16 @@ function interleaveDis(list){
     n++;
     if(n%3!==0) return ex;
     if(!ex||!ex.q||typeof ex.a!=="string") return ex;
-    if(ex.tipo==="ordenar"||ex.tipo==="parejas"||ex.tipo==="dis"||ex.tipo==="escri"||ex.tipo==="papel") return ex;
+    if(ex.tipo==="ordenar"||ex.tipo==="parejas"||ex.tipo==="dis"||ex.tipo==="escri"||ex.tipo==="papel"||ex.tipo==="vf"||ex.tipo==="mc") return ex;
+    if(/\b(cal|cual|cu[aá]l|que|qu[eé])\s+(dest[ae]s?|de\s+est[aeo]s?|oraci[oó]n|opci[oó]n|datos|frase|palabra)/i.test(ex.q)) return ex;
+    if(Array.isArray(ex.opts)&&ex.opts.some(o=>String(o).length>35)) return ex;
     d++;
     return {q:ex.q,a:ex.a,tipo:d%2===1?"dis":"escri",tema:ex.tema};
   });
 }
-function startDeck(list,label,bonus,timer){
+function startDeck(list,label,bonus,timer,keepTypes){
   curSubj=null;
-  deckQ=(timer?list.slice():interleaveDis(list)).map(e=>withDif(e)); deckN=deckQ.length; deckLabel=label; deckBonus=bonus; deckTimer=timer||0;
+  deckQ=((timer||keepTypes)?list.slice():interleaveDis(list)).map(e=>withDif(e)); deckN=deckQ.length; deckLabel=label; deckBonus=bonus; deckTimer=timer||0;
   const ei=document.getElementById("exIntro"); if(ei) ei.style.display="none";
   $("subjects").style.display="none"; $("exercise").style.display="";
   $("btnNew").style.display="none";

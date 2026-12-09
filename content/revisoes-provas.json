@@ -154,9 +154,14 @@
         "dif": 2
       },
       {
-        "q": "Ditado no papel: «Para a excursión levaremos na mochila: auga, froita, bocadillos, gorra...»",
+        "q": "Ditado no papel 📝",
         "tipo": "papel",
-        "instrucao": "Toca na pregunta para escoitar o ditado (ou pide a un adulto que cho dite) e escríbeo na folla coidando a maiúscula, os dous puntos (:), as comas na enumeración e os puntos suspensivos (...).",
+        "ditado": "Para a excursión levaremos na mochila: auga, froita, bocadillos, gorra...",
+        "adultoAviso": "Chama a un adulto para ler e ditarche a oración. Non mires o texto antes de escribilo!",
+        "ditadoLabel": "🗣️ Só para o adulto (ler en voz alta):",
+        "btnAdulto": "👨‍👩‍👧 Son un adulto · Ver a oración para ditar",
+        "btnOcultar": "🙈 Ocultar a oración",
+        "instrucao": "Escoita ao adulto e escribe a oración na folla coidando a maiúscula, os dous puntos (:), as comas na enumeración e os puntos suspensivos (...).",
         "a": "Para a excursión levaremos na mochila: auga, froita, bocadillos, gorra...",
         "tema": "gal",
         "dif": 2
@@ -265,9 +270,14 @@
         "dif": 2
       },
       {
-        "q": "Dictado en el papel: «En la mesa de clase hay cuadernos, lápices, gomas, reglas y un estuche azul.»",
+        "q": "Dictado en el papel 📝",
         "tipo": "papel",
-        "instrucao": "Toca en la pregunta para escuchar el dictado (o pide a un adulto que te lo dicte) y escríbelo en tu hoja cuidando la mayúscula inicial, las comas de la enumeración y el punto final.",
+        "ditado": "En la mesa de clase hay cuadernos, lápices, gomas, reglas y un estuche azul.",
+        "adultoAviso": "Llama a un adulto para leer y dictarte la oración. ¡No mires el texto antes de escribirlo!",
+        "ditadoLabel": "🗣️ Solo para el adulto (leer en voz alta):",
+        "btnAdulto": "👨‍👩‍👧 Soy un adulto · Ver la oración para dictar",
+        "btnOcultar": "🙈 Ocultar la oración",
+        "instrucao": "Escucha al adulto y escribe la oración en tu hoja cuidando la mayúscula inicial, las comas de la enumeración y el punto final.",
         "a": "En la mesa de clase hay cuadernos, lápices, gomas, reglas y un estuche azul.",
         "tema": "cast",
         "dif": 2
