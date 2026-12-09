@@ -2180,7 +2180,7 @@ function renderExamReviews(list){
   box.append(head,grid);
   box.style.display="";
 }
-fetch("content/revisoes-provas.json?v=2",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(renderExamReviews).catch(()=>{});
+fetch("content/revisoes-provas.json?v=3",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(renderExamReviews).catch(()=>{});
 let curSubj=null, curEx=null, exId=0, exAnswered=false, exToken=0; /* exToken: incrementa a cada exercício pintado; avanços adiados só disparam se ainda for o exercício atual */
 function startExercise(id){
   curSubj=id; exId++; exAnswered=false;
@@ -2314,7 +2314,7 @@ const STOP=new Set(("a o as os un unha uns unhas de do da dos das dun dunha duns
  "el la los las unos unas del al en es son su sus lo le les como cando onde porque tamen tamén moi moito "+
  "xa xa moi e é esta este estas estes iso isto aquilo lle estan era eran foi foron hai ser son ten "+
  "medio fisico parte partes conxunto formados formado formadas formada serven serve tipo clase elaborado elaborada").split(" "));
-function normTxt(s){ return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim(); }
+function normTxt(s){ return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/(\d)\.(?=\d{3}(?:\D|$))/g,"$1").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim(); }
 const CONCEPT=new Map(), DEF=[];   /* DEF: definición longa → termo que a resume */
 function syn(canon,alts){ CONCEPT.set(canon,canon);
   alts.forEach(a=>{ if(a.includes(" ")) DEF.push([a,canon]); else CONCEPT.set(a,canon); }); }

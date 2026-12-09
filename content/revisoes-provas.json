@@ -60,9 +60,9 @@
         "dif": 2
       },
       {
-        "q": "Na proba da resta, se sumamos o subtraendo máis a diferenza obtemos o minuendo.",
+        "q": "Na proba da resta, se sumamos o minuendo máis o subtraendo obtemos a diferenza.",
         "tipo": "vf",
-        "a": "Verdadeiro",
+        "a": "Falso",
         "opts": ["Verdadeiro", "Falso"],
         "tema": "mat",
         "dif": 1
@@ -117,10 +117,10 @@
     "em": "🟨",
     "exercicios": [
       {
-        "q": "Copia e completa no papel esta oración poñendo os dous puntos (:) e as comas (,) onde corresponda: «No estoxo gardo lapis gomas afialapis e regras.» Despois escribe outra oración túa cunha enumeración usando dous puntos e comas.",
+        "q": "Copia e completa no papel esta oración poñendo os dous puntos (:) e as comas (,) onde corresponda: «No estoxo gardo estas cousas lapis gomas afialapis e regras.» Despois escribe outra oración túa cunha enumeración usando dous puntos e comas.",
         "tipo": "papel",
         "instrucao": "Escribe á man na túa folla as dúas oracións coidando a maiúscula inicial, os dous puntos antes da lista, as comas entre elementos e o punto final.",
-        "a": "Oración corrixida:\nNo estoxo gardo: lapis, gomas, afialapis e regras.\nExemplo de oración propia:\nNa froitería merquei: mazás, peras, plátanos e laranxas.",
+        "a": "Oración corrixida:\nNo estoxo gardo estas cousas: lapis, gomas, afialapis e regras.\nExemplo de oración propia:\nNa froitería merquei catro froitas: mazás, peras, plátanos e laranxas.",
         "tema": "gal",
         "dif": 2
       },
@@ -145,7 +145,7 @@
         "tipo": "parejas",
         "pares": [
           ["Letra", "m"],
-          ["Sílaba", "sol"],
+          ["Sílaba", "pla"],
           ["Palabra", "mesa"],
           ["Oración", "A mesa é grande."]
         ],
@@ -156,13 +156,13 @@
       {
         "q": "Ditado no papel 📝",
         "tipo": "papel",
-        "ditado": "Para a excursión levaremos na mochila: auga, froita, bocadillos, gorra...",
+        "ditado": "Para a excursión levaremos isto na mochila: auga, froita, bocadillos, gorra...",
         "adultoAviso": "Chama a un adulto para ler e ditarche a oración. Non mires o texto antes de escribilo!",
         "ditadoLabel": "🗣️ Só para o adulto (ler en voz alta):",
         "btnAdulto": "👨‍👩‍👧 Son un adulto · Ver a oración para ditar",
         "btnOcultar": "🙈 Ocultar a oración",
         "instrucao": "Escoita ao adulto e escribe a oración na folla coidando a maiúscula, os dous puntos (:), as comas na enumeración e os puntos suspensivos (...).",
-        "a": "Para a excursión levaremos na mochila: auga, froita, bocadillos, gorra...",
+        "a": "Para a excursión levaremos isto na mochila: auga, froita, bocadillos, gorra...",
         "tema": "gal",
         "dif": 2
       },
@@ -182,9 +182,9 @@
         "dif": 2
       },
       {
-        "q": "Unha oración sempre comeza con letra maiúscula e ten sentido completo.",
+        "q": "Unha oración sempre comeza con letra minúscula e non necesita ter sentido completo.",
         "tipo": "vf",
-        "a": "Verdadeiro",
+        "a": "Falso",
         "opts": ["Verdadeiro", "Falso"],
         "tema": "gal",
         "dif": 1
@@ -198,7 +198,7 @@
         "dif": 2
       },
       {
-        "q": "Cantas sílabas ten a palabra «camariña» (ca-ma-ri-ña)? Escribe só o número:",
+        "q": "Cantas sílabas ten a palabra «camariña»? Escribe só o número:",
         "tipo": "escri",
         "a": "4",
         "tema": "gal",
@@ -214,12 +214,12 @@
       },
       {
         "q": "Cal destas oracións usa ben os dous puntos (:) e as comas nunha enumeración?",
-        "a": "Na mochila levo: libros, cadernos, lapis e goma.",
+        "a": "Na mochila levo catro cousas: libros, cadernos, lapis e goma.",
         "opts": [
-          "Na mochila levo: libros, cadernos, lapis e goma.",
-          "Na mochila levo libros: cadernos lapis e goma.",
-          "Na mochila, levo libros, cadernos, lapis, e, goma.",
-          "Na mochila levo: libros cadernos lapis e: goma."
+          "Na mochila levo catro cousas: libros, cadernos, lapis e goma.",
+          "Na mochila levo catro cousas libros: cadernos lapis e goma.",
+          "Na mochila, levo catro cousas, libros, cadernos, lapis, e, goma.",
+          "Na mochila levo: catro cousas libros cadernos lapis e: goma."
         ],
         "tema": "gal",
         "dif": 2
@@ -243,8 +243,8 @@
       {
         "q": "En un cuento, el inicio presenta a los personajes y el lugar donde empieza la historia.",
         "tipo": "vf",
-        "a": "Verdadeiro",
-        "opts": ["Verdadeiro", "Falso"],
+        "a": "Verdadero",
+        "opts": ["Verdadero", "Falso"],
         "tema": "cast",
         "dif": 1
       },
@@ -290,18 +290,18 @@
         "dif": 2
       },
       {
-        "q": "Lee este mini-cuento y responde en el papel: «1) Lucas encontró una llave brillante en el jardín. 2) Probó la llave en un cofre viejo y se abrió. 3) Antes había salido a jugar después de llover, porque había charcos en el suelo». A) Ordena los 3 hechos (inicio, nudo y desenlace). B) ¿Qué tiempo había hecho antes de salir Lucas? ¿Cómo lo deduces?",
+        "q": "Lee este mini-cuento y responde en el papel: «1) Lucas encontró una llave brillante en el jardín. 2) Probó la llave en un cofre viejo y se abrió. 3) Lucas salió a jugar al jardín con sus botas de agua porque había charcos en el suelo». A) Ordena los 3 hechos (inicio, nudo y desenlace). B) ¿Qué tiempo había hecho antes de salir Lucas? ¿Cómo lo deduces?",
         "tipo": "papel",
         "instrucao": "Escribe en tu hoja el orden de los 3 números y redacta una frase explicando la deducción.",
-        "a": "A) Orden correcto de los hechos: 3 (inicio) → 1 (nudo) → 2 (desenlace).\nB) Había llovido. Lo deducimos porque el texto dice que había charcos en el suelo.",
+        "a": "A) Orden correcto de los hechos: 3 (inicio) → 1 (nudo) → 2 (desenlace).\nB) Había llovido. Lo deducimos porque llevaba botas de agua y había charcos en el suelo.",
         "tema": "cast",
         "dif": 2
       },
       {
-        "q": "La palabra «perrito» es una palabra derivada formada con el sufijo -ito y «amable» lleva el sufijo -ble.",
+        "q": "En la palabra «deshacer», «des-» es un sufijo porque se añade al final de la palabra.",
         "tipo": "vf",
-        "a": "Verdadeiro",
-        "opts": ["Verdadeiro", "Falso"],
+        "a": "Falso",
+        "opts": ["Verdadero", "Falso"],
         "tema": "cast",
         "dif": 1
       },
@@ -409,9 +409,9 @@
         "dif": 2
       },
       {
-        "q": "Os insectos teñen 6 patas e 2 antenas, mentres que os miriápodos como o cempés teñen o corpo alargado con moitas patas.",
+        "q": "As arañas son insectos porque teñen 6 patas e 2 antenas.",
         "tipo": "vf",
-        "a": "Verdadeiro",
+        "a": "Falso",
         "opts": ["Verdadeiro", "Falso"],
         "tema": "nat",
         "dif": 1
@@ -514,15 +514,15 @@
       {
         "q": "Debuxa no papel a rosa dos ventos cos 4 puntos cardinais (Norte, Sur, Leste e Oeste).",
         "tipo": "papel",
-        "instrucao": "Nunha folla, debuxa a cruz ou estrela da rosa dos ventos e escribe o nome e a inicial (N, S, L, O) en cada punta.",
-        "a": "Comproba o teu debuxo:\n- Arriba: Norte (N)\n- Abaixo: Sur (S)\n- Á dereita: Leste (L)\n- Á esquerda: Oeste (O)",
+        "instrucao": "Nunha folla, debuxa a cruz ou estrela da rosa dos ventos e escribe o nome e a inicial (N, S, L ou E, O) en cada punta.",
+        "a": "Comproba o teu debuxo:\n- Arriba: Norte (N)\n- Abaixo: Sur (S)\n- Á dereita: Leste / Este (L ou E)\n- Á esquerda: Oeste (O)",
         "tema": "soc",
         "dif": 2
       },
       {
-        "q": "Os seis continentes son Europa, Asia, África, América, Oceanía e a Antártida, e o océano máis grande é o Pacífico.",
+        "q": "O movemento de traslación da Terra arredor do Sol dura 24 horas e produce o día e a noite.",
         "tipo": "vf",
-        "a": "Verdadeiro",
+        "a": "Falso",
         "opts": ["Verdadeiro", "Falso"],
         "tema": "soc",
         "dif": 1
@@ -541,7 +541,7 @@
         "pares": [
           ["Mapa físico", "Mostra ríos, montañas e relevo"],
           ["Mapa político", "Mostra países, fronteiras e cidades"],
-          ["Rosa dos ventos", "Indica os puntos cardinais (N, S, L, O)"],
+          ["Rosa dos ventos", "Indica os puntos cardinais (N, S, L/E, O)"],
           ["Lenda", "Explica o significado dos símbolos"]
         ],
         "a": "Mapa físico-Mapa político-Rosa dos ventos-Lenda",

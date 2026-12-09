@@ -8,9 +8,15 @@ const vm = require("vm");
 const reviews = JSON.parse(
   fs.readFileSync(path.join(__dirname, "content", "revisoes-provas.json"), "utf8")
 );
-assert(Array.isArray(reviews) && reviews.length >= 4, "revisoes-provas.json inválido");
+assert(Array.isArray(reviews) && reviews.length === 5, "revisoes-provas.json deve ter 5 matérias");
 
 for (const rev of reviews) {
+  assert.strictEqual(rev.exercicios.length, 12, `${rev.id} deve ter 12 exercícios`);
+  const vfs = rev.exercicios.filter(e => e.tipo === "vf");
+  assert(vfs.some(e => e.a !== "Falso") && vfs.some(e => e.a === "Falso"), `${rev.id} precisa de VF verdadeiro e falso`);
+  if (rev.id === "cast") {
+    assert(vfs.every(e => !e.opts.includes("Verdadeiro") && e.a !== "Verdadeiro"), "cast não pode usar Verdadeiro em galego");
+  }
   for (const ex of rev.exercicios) {
     if (Array.isArray(ex.opts)) {
       assert(ex.opts.includes(ex.a), `Resposta ausente em opts: ${ex.q}`);
@@ -20,6 +26,11 @@ for (const rev of reviews) {
     }
   }
 }
+
+const galRev = reviews.find(r => r.id === "gal");
+assert(!galRev.exercicios[9].q.includes("(ca-ma-ri-ña)"), "gal #10 não pode dar spoiler da separação silábica");
+const castRev = reviews.find(r => r.id === "cast");
+assert(!castRev.exercicios[6].q.includes("después de llover"), "cast #7 não pode dar spoiler da dedução");
 
 const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 const script = html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/i)[1];
@@ -81,5 +92,17 @@ assert.strictEqual(texto.hidden, false, "Clique deve revelar a frase do ditado")
 assert.strictEqual(texto.children[1].textContent, ditadoEx.ditado, "Texto revelado deve ser a frase do ditado");
 btn.onclick();
 assert.strictEqual(texto.hidden, true, "Segundo clique deve ocultar novamente");
+
+const normStart = script.indexOf("const NUMW=");
+const normEnd = script.indexOf("function showAnswerCard(");
+assert(normStart !== -1 && normEnd !== -1, "answersMatch não encontrado em index.html");
+vm.runInNewContext(script.slice(normStart, normEnd), ctx);
+assert.strictEqual(ctx.answersMatch("2647", "2.647"), true, "Deve aceitar ponto de milhar em mat #6");
+assert.strictEqual(ctx.answersMatch("4", "catro"), true, "Deve aceitar 'catro' em gal #10");
+for (const rev of reviews) {
+  for (const ex of rev.exercicios.filter(e => e.tipo === "escri")) {
+    assert.strictEqual(ctx.answersMatch(ex.a, ex.a), true, `escri deve aceitar própria resposta: ${ex.a}`);
+  }
+}
 
 console.log("OK");
