@@ -56,6 +56,11 @@ assert(reportHtml.indexOf('id="badges"') < reportHtml.indexOf('id="repWeekSummar
 assert(reportHtml.indexOf('id="repSubjBody"') < reportHtml.indexOf('id="repSessions"'), "#repSessions deve ficar após #repSubjBody");
 assert(reportHtml.indexOf('id="pinConfigBox"') < reportHtml.indexOf('id="btnReset"'), "#pinConfigBox deve ficar acima de #btnReset");
 
+const navCssMatches = [...html.matchAll(/#nav\{([^}]*)\}/g)].map(m => m[1]);
+assert(navCssMatches.length >= 1, "Regra CSS #nav{...} não encontrada em index.html");
+assert(navCssMatches.some(r => r.includes("grid-auto-flow:column;grid-auto-columns:1fr")), "#nav deve usar grid-auto-flow:column;grid-auto-columns:1fr");
+assert(navCssMatches.every(r => !r.includes("grid-template-columns:repeat(5,1fr)")), "#nav não deve usar grid-template-columns:repeat(5,1fr)");
+
 function sliceBetween(src, startMarker, endMarker) {
   const s = src.indexOf(startMarker);
   assert(s !== -1, `Marcador inicial não encontrado: ${startMarker}`);
