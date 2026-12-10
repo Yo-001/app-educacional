@@ -38,6 +38,15 @@ Toda tarefa `feito` registra o commit. Prioridade: `P0` (destrava o produto) →
 | VID-01 | Vídeo explicativo da Mía sobre erros da última sessão + pop-up/banner + mini-quiz de fixação + teste comparativo Opções 1/2/3 | P1 | — | feito | `POST /explain` + estúdio animado em `index.html` + mini-quiz + scripts de teste em `teste-videos/` |
 | VID-02 | Upgrade adicional de poses/clipes da Mía apresentadora: gerar 2-3 clipes curtos extras transparentes VP9 alpha (apontando para a lousa, pensando, comemorando) com custo único ~$0,50 e zero custo recorrente; aplicar somente após validação/decisão do teste dos vídeos Opções 1/2/3 | P2 | — | planejado | depende da validação do teste Opções 1/2/3 (`VID-01`) |
 
+## Frente Tutora & Pais (PLANO-TUTORA-PAIS.md)
+
+| ID | Tarefa | Pri | Dono | Estado | Evidência |
+|---|---|---|---|---|---|
+| PAI-01 | Diário de Sessões (data, minutos ativos, acertos/erros detalhados) + PIN na aba Papás + boletim semanal | P0 | — | planejado | — |
+| PAI-02 | Acompanhamento à distância na nuvem (`FAM-XXXX-XXXX`, `?familia=...`, GCS `estudo-tts-cache-514315`, modo criança vs. pais somente leitura) | P0 | — | feito | `backend/app.py`, `index.html`, `test_sync.py` (7/7), `test_sync_front.js` OK (ver `DEC-011` e `PLANO-TUTORA-PAIS.md`) |
+| TUT-01 | Modo "Dever de Casa ao Vivo" com a Mía (foto do dever no chat + botão "Me ajuda" com pistas por voz sem entregar a resposta) | P1 | — | planejado | — |
+| EXM-01 | Plano Tranquilo até o Exame (vários exames com data, metas diárias de 10–15 min e repetição espaçada nos erros, alinhado a `NIV-03`) | P1 | — | planejado | — |
+
 ## Regras de dono
 
 - **Um implementador por vez no `index.html`** — duas frentes na mesma sessão de arquivo é

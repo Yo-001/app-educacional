@@ -55,6 +55,8 @@ VERTEX_PROJECT = os.environ.get("VERTEX_PROJECT", "").strip()
 VERTEX_LOCATION = os.environ.get("VERTEX_LOCATION", "global").strip() or "global"
 VERTEX_BUDGET_EUR = float(os.environ.get("VERTEX_BUDGET_EUR", "3.0"))
 VERTEX_BUDGET_BUCKET = os.environ.get("VERTEX_BUDGET_BUCKET", "").strip()
+SYNC_BUCKET = os.environ.get("SYNC_BUCKET", "").strip()
+SYNC_LOCAL_DIR = os.environ.get("SYNC_LOCAL_DIR", "").strip()
 USE_GEMINI = bool(GEMINI_API_KEY)
 API_KEY = GEMINI_API_KEY or OPENROUTER_API_KEY or ("vertex" if VERTEX_PROJECT else "")
 PRIMARY_URL = (
@@ -70,6 +72,10 @@ VERTEX_FLASH_MODEL = os.environ.get("VERTEX_FLASH_MODEL", "google/gemini-3.1-fla
 
 
 class VertexBudgetError(Exception):
+    pass
+
+
+class SyncConfigError(Exception):
     pass
 
 
@@ -157,6 +163,109 @@ def _gcs_budget_save(month, eur, calls, token):
             pass
     except Exception:
         pass
+
+
+_SYNC_SAFE_KEYS = (
+    "v", "name", "coins", "totalEarned", "totalSpent", "exDone", "exRight",
+    "streakDay", "streak", "bestStreak", "lastDay", "owned", "worn", "board",
+    "subjectStats", "curDif", "difStreak", "activeSession", "simonBest",
+    "examenMateria", "examen", "examen1", "examen2", "customExtra",
+)
+
+
+def _normalize_sync_code(raw):
+    alnum = re.sub(r"[^A-Z0-9]", "", str(raw or "").upper())
+    return alnum if 8 <= len(alnum) <= 20 else ""
+
+
+def _sync_obj_name(norm_code):
+    digest = hashlib.sha256(norm_code.encode("utf-8")).hexdigest()
+    return f"_sync/fam-{digest}.json"
+
+
+def _sync_bucket():
+    return (SYNC_BUCKET or VERTEX_BUDGET_BUCKET).strip()
+
+
+def _gcs_sync_load(norm_code):
+    digest = hashlib.sha256(norm_code.encode("utf-8")).hexdigest()
+    if SYNC_LOCAL_DIR:
+        path = os.path.join(SYNC_LOCAL_DIR, f"{digest}.json")
+        if not os.path.isfile(path):
+            return None
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else None
+    bucket = _sync_bucket()
+    token = _gcp_access_token()
+    if not bucket or not token:
+        raise SyncConfigError("sync no configurado")
+    obj = urllib.parse.quote(_sync_obj_name(norm_code), safe="")
+    url = f"https://storage.googleapis.com/storage/v1/b/{bucket}/o/{obj}?alt=media"
+    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + token})
+    try:
+        with urllib.request.urlopen(req, timeout=6) as r:
+            data = json.loads(r.read().decode("utf-8", "ignore"))
+        return data if isinstance(data, dict) else None
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+
+
+def _gcs_sync_save(norm_code, doc):
+    digest = hashlib.sha256(norm_code.encode("utf-8")).hexdigest()
+    body_str = json.dumps(doc, ensure_ascii=False)
+    if SYNC_LOCAL_DIR:
+        os.makedirs(SYNC_LOCAL_DIR, exist_ok=True)
+        target = os.path.join(SYNC_LOCAL_DIR, f"{digest}.json")
+        fd, tmp_path = tempfile.mkstemp(dir=SYNC_LOCAL_DIR, prefix=f".{digest}-", suffix=".tmp")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write(body_str)
+            os.replace(tmp_path, target)
+        except Exception:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+            raise
+        return
+    bucket = _sync_bucket()
+    token = _gcp_access_token()
+    if not bucket or not token:
+        raise SyncConfigError("sync no configurado")
+    obj = urllib.parse.quote(_sync_obj_name(norm_code), safe="")
+    url = f"https://storage.googleapis.com/upload/storage/v1/b/{bucket}/o?uploadType=media&name={obj}"
+    req = urllib.request.Request(
+        url,
+        data=body_str.encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token,
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=6):
+        pass
+
+
+def _sanitize_sync_state(st):
+    if not isinstance(st, dict):
+        return None
+    out = {k: st[k] for k in _SYNC_SAFE_KEYS if k in st}
+    if "name" in out:
+        out["name"] = clean_str(_as_str(out["name"]), 40)
+    for k in ("exDone", "exRight"):
+        raw_v = out.get(k, 0)
+        try:
+            val = 0 if isinstance(raw_v, bool) else int(raw_v or 0)
+        except (TypeError, ValueError):
+            val = 0
+        out[k] = max(0, val)
+    if len(json.dumps(out, ensure_ascii=False).encode("utf-8")) > 140_000:
+        return None
+    return out
 
 
 def _vertex_can_spend(token):
@@ -266,11 +375,13 @@ def _llm_post(payload_obj, timeout=60, use_flash_backup=False):
         raise
 MAX_BODY = 200_000
 MAX_BODY_OCR = 8_000_000  # fotos comprimidas chegan a ~1 MB cada
+MAX_BODY_SYNC = 150_000
 RATE_LIMIT = 30   # /generate e /ocr, por hora por IP
 CHAT_RATE = 120   # /chat, por hora por IP
 TTS_RATE = 300    # /tts, por hora por IP
 EXAM_RATE = 30    # /exam, por hora por IP
 EXPLAIN_RATE = 30  # /explain, por hora por IP
+SYNC_RATE = 120   # /sync/*, por hora por IP
 WINDOW = 3600
 _hits = {}
 
@@ -723,6 +834,7 @@ if prompt is None and cfg.get("ref_audio"):
         prompt.save(cache_pt)
     except Exception:
         pass
+
 _proto_out.write(json.dumps({"ready": True, "device": device}) + "\n")
 _proto_out.flush()
 
@@ -1207,6 +1319,7 @@ class H(BaseHTTPRequestHandler):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
         self._cors()
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -1256,6 +1369,7 @@ class H(BaseHTTPRequestHandler):
                 "vertex_backup": bool(VERTEX_PROJECT),
                 "vertex_budget_eur": VERTEX_BUDGET_EUR,
                 "vertex_spent_eur": round(_vertex_spend["eur"], 4),
+                "sync_available": bool(_sync_bucket() or SYNC_LOCAL_DIR),
             })
         elif parsed.path == "/tts":
             self._do_tts()
@@ -1302,7 +1416,7 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(audio)
 
     def do_POST(self):
-        if self.path not in ("/generate", "/ocr", "/chat", "/exam", "/explain"):
+        if self.path not in ("/generate", "/ocr", "/chat", "/exam", "/explain", "/sync/push", "/sync/pull"):
             return self._json(404, {"error": "no encontrado"})
         ip = self.headers.get("X-Forwarded-For", "desconocido").split(",")[-1].strip()
         now = time.time()
@@ -1311,7 +1425,8 @@ class H(BaseHTTPRequestHandler):
             CHAT_RATE if self.path == "/chat"
             else (TTS_RATE if self.path == "/tts"
                   else (EXAM_RATE if self.path == "/exam"
-                        else (EXPLAIN_RATE if self.path == "/explain" else RATE_LIMIT)))
+                        else (EXPLAIN_RATE if self.path == "/explain"
+                              else (SYNC_RATE if self.path in ("/sync/push", "/sync/pull") else RATE_LIMIT))))
         )
         hist = [t for t in _hits.get(key, []) if now - t < WINDOW]
         if len(hist) >= lim:
@@ -1320,7 +1435,10 @@ class H(BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length", "0"))
         except Exception:
             n = 0
-        limit = MAX_BODY_OCR if self.path == "/ocr" else MAX_BODY
+        limit = (
+            MAX_BODY_OCR if self.path == "/ocr"
+            else (MAX_BODY_SYNC if self.path in ("/sync/push", "/sync/pull") else MAX_BODY)
+        )
         if n <= 0 or n > limit:
             return self._json(400, {"error": "cuerpo inválido o demasiado grande"})
         raw = self.rfile.read(n)
@@ -1337,6 +1455,10 @@ class H(BaseHTTPRequestHandler):
             return self._do_exam(reqj)
         if self.path == "/explain":
             return self._do_explain(reqj)
+        if self.path == "/sync/push":
+            return self._do_sync_push(reqj)
+        if self.path == "/sync/pull":
+            return self._do_sync_pull(reqj)
         self._do_generate(reqj)
 
     def _do_chat(self, reqj):
@@ -1467,6 +1589,75 @@ class H(BaseHTTPRequestHandler):
         if not lesson:
             return self._json(502, {"error": "sin guion válido"})
         return self._json(200, {"lesson": lesson})
+
+    def _do_sync_pull(self, reqj):
+        if not isinstance(reqj, dict):
+            return self._json(400, {"error": "JSON inválido"})
+        norm = _normalize_sync_code(reqj.get("code"))
+        if not norm:
+            return self._json(400, {"error": "código inválido"})
+        try:
+            doc = _gcs_sync_load(norm)
+        except SyncConfigError as e:
+            return self._json(503, {"error": str(e)})
+        except Exception as e:
+            return self._json(502, {"error": "fallo de sincronización: " + type(e).__name__})
+        if doc is None:
+            return self._json(404, {"error": "no hay datos para ese código"})
+        return self._json(200, {
+            "ok": True,
+            "updatedAt": doc.get("updatedAt", 0),
+            "device": doc.get("device", ""),
+            "state": doc.get("state", {}),
+        })
+
+    def _do_sync_push(self, reqj):
+        if not isinstance(reqj, dict):
+            return self._json(400, {"error": "JSON inválido"})
+        norm = _normalize_sync_code(reqj.get("code"))
+        if not norm:
+            return self._json(400, {"error": "código inválido"})
+        clean_state = _sanitize_sync_state(reqj.get("state"))
+        if clean_state is None:
+            return self._json(400, {"error": "estado inválido o demasiado grande"})
+        try:
+            existing = _gcs_sync_load(norm)
+        except SyncConfigError as e:
+            return self._json(503, {"error": str(e)})
+        except Exception as e:
+            return self._json(502, {"error": "fallo de sincronización: " + type(e).__name__})
+        force = bool(reqj.get("force"))
+        if existing and not force:
+            try:
+                base_upd = int(reqj.get("baseUpdatedAt") or 0)
+            except (TypeError, ValueError):
+                base_upd = 0
+            rem_upd = int(existing.get("updatedAt") or 0)
+            rem_state = existing.get("state") if isinstance(existing.get("state"), dict) else {}
+            try:
+                rem_done = int(rem_state.get("exDone") or 0)
+            except (TypeError, ValueError):
+                rem_done = 0
+            inc_done = clean_state.get("exDone", 0)
+            if (base_upd and rem_upd > base_upd) or (rem_done > inc_done):
+                return self._json(409, {
+                    "error": "hay datos más recientes en la nube",
+                    "updatedAt": rem_upd,
+                    "state": rem_state,
+                })
+        doc = {
+            "v": 1,
+            "updatedAt": int(time.time() * 1000),
+            "device": clean_str(_as_str(reqj.get("device", "child")), 20) or "child",
+            "state": clean_state,
+        }
+        try:
+            _gcs_sync_save(norm, doc)
+        except SyncConfigError as e:
+            return self._json(503, {"error": str(e)})
+        except Exception as e:
+            return self._json(502, {"error": "fallo de sincronización: " + type(e).__name__})
+        return self._json(200, {"ok": True, "updatedAt": doc["updatedAt"]})
 
 
 def main():

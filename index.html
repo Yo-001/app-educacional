@@ -1118,8 +1118,36 @@ body.vid-open #mia{display:none!important}
     </div>
   </div>
 
+  <!-- SINCRONIZACIÓN FAMILIAR -->
+  <div class="card" id="card-sync" data-tab="pa">
+    <h2>☁️ Acompanhamento à distância (Nuvem)</h2>
+    <div id="parentModeBanner" class="badge" style="display:none;margin-bottom:8px;white-space:normal;line-height:1.35">👀 Modo acompanhamento dos pais — os exercícios feitos pela criança aparecem aqui automaticamente.</div>
+    <div id="syncDisconnected">
+      <p class="mut" style="font-size:13.5px;margin:0 0 10px">Veja o progresso da criança em outro celular usando um código da família.</p>
+      <div class="row" style="margin-bottom:10px">
+        <button class="big" id="btnSyncCreate" type="button">☁️ Ativar nuvem neste aparelho (da criança)</button>
+      </div>
+      <div class="row" style="align-items:center">
+        <input id="syncCodeIn" type="text" placeholder="Código da família: FAM-XXXX-XXXX" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:180px">
+        <button class="ghost" id="btnSyncConnect" type="button">👀 Acompanhar progresso (celular dos pais)</button>
+      </div>
+    </div>
+    <div id="syncConnected" style="display:none">
+      <div class="row" style="align-items:center;justify-content:space-between;margin-bottom:6px">
+        <span>Código: <b id="syncCodeOut"></b></span>
+        <span class="badge" id="syncModeOut"></span>
+      </div>
+      <div class="mut" id="syncStatusOut" style="font-size:13px;margin-bottom:10px"></div>
+      <div class="row">
+        <button class="ghost" id="btnSyncCopyLink" type="button" style="flex:1">📋 Copiar link dos pais</button>
+        <button class="ghost" id="btnSyncNow" type="button" style="flex:1">🔄 Atualizar agora</button>
+        <button class="ghost" id="btnSyncDisconnect" type="button">Desconectar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- INFORME -->
-  <div class="card" data-tab="pa">
+  <div class="card" id="card-report" data-tab="pa">
     <h2>📋 Informe para los padres</h2>
     <div class="verdict" id="verdict"></div>
     <table class="rep" style="width:100%;margin-top:6px"><tbody id="repBody"></tbody></table>
@@ -1136,7 +1164,7 @@ body.vid-open #mia{display:none!important}
     </div>
     <hr>
     <div class="row"><button class="ghost" id="btnReset" style="flex:1">Empezar de nuevo</button></div>
-    <div class="foot">Datos guardados en este dispositivo (localStorage) — nada sale de aquí. · <b>v2.0</b>: exercicios en galego, 8 debuxos, 4 xogos novos</div>
+    <div class="foot">Datos guardados en este dispositivo (localStorage) con backup opcional na nuvem por código da família. · <b>v2.0</b>: exercicios en galego, 8 debuxos, 4 xogos novos</div>
   </div>
 
 </div>
@@ -1324,31 +1352,37 @@ function withFoto(st){ if(!Array.isArray(st.custom)) st.custom=[];
   /* migración única: os exercicios antigos gardados en castelán xa non valen (todo vai en galego) */
   if(st.migr!==1){ st.custom=st.custom.filter(e=>e.tema!=="de la foto 📷"); st.migr=1; }
   const seenQ=new Set(st.custom.map(e=>e.q)); FOTO_EX.concat(FOTO_EXTRA).forEach(e=>{ if(!seenQ.has(e.q)) st.custom.push(e); }); return st; }
+function normalizeState(raw){
+  if(!raw||typeof raw!=="object"||Array.isArray(raw)||(raw.v!=null&&raw.v!==LS_VER)) return withFoto(defaultState());
+  const st=Object.assign(defaultState(),raw);
+  if(!st.name || /gatit|gatun|\bgato\b|^(hola|ol[aá]|hi|hey|buenas)\b/i.test(st.name)) st.name="Maitê"; /* repara nombres basura capturados del primer mensaje (p.ej. "hola gatito") */
+  if(!st.worn||typeof st.worn!=="object") st.worn= st.wornHat?{hat:st.wornHat}:{};
+  if(!Array.isArray(st.board)) st.board=[];
+  if(!st.subjectStats||typeof st.subjectStats!=="object"||Array.isArray(st.subjectStats)) st.subjectStats={};
+  if(![1,2,3].includes(st.curDif)) st.curDif=1;
+  if(typeof st.difStreak!=="number"||!Number.isFinite(st.difStreak)) st.difStreak=0;
+  if(!st.activeSession||typeof st.activeSession!=="object"||Array.isArray(st.activeSession)||typeof st.activeSession.id!=="string"){
+    st.activeSession=null;
+  } else {
+    if(typeof st.activeSession.total!=="number"||!Number.isFinite(st.activeSession.total)) st.activeSession.total=0;
+    if(!Array.isArray(st.activeSession.errors)) st.activeSession.errors=[];
+  }
+  if(!st.pendingVideo||typeof st.pendingVideo!=="object"||Array.isArray(st.pendingVideo)||!Array.isArray(st.pendingVideo.errors)){
+    st.pendingVideo=null;
+  }
+  if(typeof st.examenMateria!=="string") st.examenMateria="";
+  if(Array.isArray(st.examen)&&st.examenMateria) st.examen.materia=st.examenMateria;
+  return withFoto(st);
+}
 function load(){
   try{const s=JSON.parse(localStorage.getItem(LS_KEY)||"null");
-    if(!s||s.v!==LS_VER) return withFoto(defaultState());
-    const st=Object.assign(defaultState(),s);
-    if(!st.name || /gatit|gatun|\bgato\b|^(hola|ol[aá]|hi|hey|buenas)\b/i.test(st.name)) st.name="Maitê"; /* repara nombres basura capturados del primer mensaje (p.ej. "hola gatito") */
-    if(!st.worn||typeof st.worn!=="object") st.worn= st.wornHat?{hat:st.wornHat}:{};
-    if(!Array.isArray(st.board)) st.board=[];
-    if(!st.subjectStats||typeof st.subjectStats!=="object"||Array.isArray(st.subjectStats)) st.subjectStats={};
-    if(![1,2,3].includes(st.curDif)) st.curDif=1;
-    if(typeof st.difStreak!=="number"||!Number.isFinite(st.difStreak)) st.difStreak=0;
-    if(!st.activeSession||typeof st.activeSession!=="object"||Array.isArray(st.activeSession)||typeof st.activeSession.id!=="string"){
-      st.activeSession=null;
-    } else {
-      if(typeof st.activeSession.total!=="number"||!Number.isFinite(st.activeSession.total)) st.activeSession.total=0;
-      if(!Array.isArray(st.activeSession.errors)) st.activeSession.errors=[];
-    }
-    if(!st.pendingVideo||typeof st.pendingVideo!=="object"||Array.isArray(st.pendingVideo)||!Array.isArray(st.pendingVideo.errors)){
-      st.pendingVideo=null;
-    }
-    if(typeof st.examenMateria!=="string") st.examenMateria="";
-    if(Array.isArray(st.examen)&&st.examenMateria) st.examen.materia=st.examenMateria;
-    return withFoto(st);}
+    return normalizeState(s);}
   catch(e){return withFoto(defaultState());}
 }
-function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
+function save(opts){
+  try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}
+  if(!(opts&&opts.skipSync)&&typeof scheduleCloudPush==="function") scheduleCloudPush();
+}
 let state=load();
 
 /* helpers — invariantes de la economía */
@@ -2111,6 +2145,16 @@ function setTab(id){
   });
   if(id!=="chat" && typeof stopChatMic==="function") stopChatMic();
   if(id==="chat"){ initChat(); warmCloudTTS(); }
+  if(id==="pa"){
+    if(typeof renderSyncCard==="function") renderSyncCard();
+    if(typeof syncCfg!=="undefined"&&syncCfg.code&&syncCfg.mode==="parent"&&typeof pullCloudState==="function"){
+      const now=Date.now();
+      if(now-_syncLastParentPullAt>=10000){
+        _syncLastParentPullAt=now;
+        pullCloudState({silent:true});
+      }
+    }
+  }
   syncTutor();
   window.scrollTo({top:0});
   if(Mia && Mia.avoidText) requestAnimationFrame(()=>Mia.avoidText(520));
@@ -4240,7 +4284,285 @@ $("btnNextEx").onclick=()=>{
   const go=advGo; hideNext(); go();
 };
 $("btnBack").onclick=()=>{ curSubj=null; deckQ=[]; stopExTimer(); const ei=document.getElementById("exIntro"); if(ei) ei.style.display=""; $("btnNew").style.display=""; $("exercise").style.display="none"; $("subjects").style.display=""; syncTutor(); };
-$("btnReset").onclick=()=>{ if(confirm("¿Empezar de nuevo? Borra monedas y desbloqueos.")){ state=defaultState(); save(); if(typeof closeVideoNotice==="function") closeVideoNotice(); if(typeof closeVideoPlayer==="function") closeVideoPlayer(); if(typeof renderVideoBanner==="function") renderVideoBanner(); renderWallet(); renderShop(); renderReport(); renderAvatar(); } };
+$("btnReset").onclick=()=>{
+  if(confirm("¿Empezar de nuevo? Borra monedas y desbloqueos.")){
+    clearTimeout(_syncPushTimer); _syncPushTimer=null; _syncPushPending=false;
+    syncCfg={code:"",mode:"child",updatedAt:0,lastSyncOkAt:0,lastError:""};
+    saveSyncCfg();
+    state=defaultState();
+    save({skipSync:true});
+    if(typeof closeVideoNotice==="function") closeVideoNotice();
+    if(typeof closeVideoPlayer==="function") closeVideoPlayer();
+    if(typeof renderVideoBanner==="function") renderVideoBanner();
+    renderWallet(); renderShop(); renderReport(); renderAvatar(); renderSyncCard();
+  }
+};
+
+/* ============== SINCRONIZACIÓN FAMILIAR ============== */
+const SYNC_LS_KEY="estudo_sync_v1";
+const SYNC_ALPHABET="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const SYNC_KEYS=["v","name","coins","totalEarned","totalSpent","exDone","exRight",
+  "streakDay","streak","bestStreak","lastDay","owned","worn","board",
+  "subjectStats","curDif","difStreak","activeSession","simonBest",
+  "examenMateria","examen","examen1","examen2"];
+let _syncPushTimer=null;
+let _syncPushPending=false;
+let _syncLastParentPullAt=0;
+
+function formatFamilyCode(raw){
+  const alnum=String(raw||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(alnum.length<8||alnum.length>20) return "";
+  const m=alnum.match(/^FAM([A-Z0-9]{4})([A-Z0-9]{4})$/);
+  return m ? ("FAM-"+m[1]+"-"+m[2]) : alnum;
+}
+function loadSyncCfg(){
+  const def={code:"",mode:"child",updatedAt:0,lastSyncOkAt:0,lastError:""};
+  try{
+    const raw=JSON.parse(localStorage.getItem(SYNC_LS_KEY)||"null");
+    if(!raw||typeof raw!=="object") return def;
+    return {
+      code:formatFamilyCode(raw.code),
+      mode:raw.mode==="parent"?"parent":"child",
+      updatedAt:Number(raw.updatedAt)||0,
+      lastSyncOkAt:Number(raw.lastSyncOkAt)||0,
+      lastError:typeof raw.lastError==="string"?raw.lastError:""
+    };
+  }catch(e){ return def; }
+}
+let syncCfg=loadSyncCfg();
+function saveSyncCfg(){
+  try{localStorage.setItem(SYNC_LS_KEY,JSON.stringify(syncCfg));}catch(e){}
+}
+function generateFamilyCode(){
+  const chars=new Array(8);
+  const bytes=(typeof crypto!=="undefined"&&crypto.getRandomValues)?crypto.getRandomValues(new Uint8Array(8)):null;
+  for(let i=0;i<8;i++){
+    const idx=bytes?(bytes[i]%SYNC_ALPHABET.length):Math.floor(Math.random()*SYNC_ALPHABET.length);
+    chars[i]=SYNC_ALPHABET[idx];
+  }
+  return "FAM-"+chars.slice(0,4).join("")+"-"+chars.slice(4,8).join("");
+}
+function buildSyncPayload(){
+  const out={};
+  SYNC_KEYS.forEach(k=>{ if(state&&state[k]!==undefined) out[k]=state[k]; });
+  const baseQ=new Set(FOTO_EX.concat(FOTO_EXTRA).map(e=>e.q));
+  out.customExtra=Array.isArray(state&&state.custom)
+    ? state.custom.filter(e=>e&&typeof e.q==="string"&&!baseQ.has(e.q)).slice(-40)
+    : [];
+  return out;
+}
+function renderSyncCard(){
+  const banner=$("parentModeBanner");
+  const disc=$("syncDisconnected");
+  const conn=$("syncConnected");
+  if(!disc||!conn) return;
+  const connected=!!syncCfg.code;
+  if(banner) banner.style.display=(connected&&syncCfg.mode==="parent")?"":"none";
+  disc.style.display=connected?"none":"";
+  conn.style.display=connected?"":"none";
+  if(!connected) return;
+  const codeOut=$("syncCodeOut");
+  const modeOut=$("syncModeOut");
+  const statusOut=$("syncStatusOut");
+  if(codeOut) codeOut.textContent=syncCfg.code;
+  if(modeOut) modeOut.textContent=syncCfg.mode==="parent"?"👀 Pais (somente leitura)":"📱 Criança (envio automático)";
+  if(statusOut){
+    if(syncCfg.lastError){
+      statusOut.textContent="⚠️ "+syncCfg.lastError;
+    }else if(syncCfg.lastSyncOkAt){
+      const t=new Date(syncCfg.lastSyncOkAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+      statusOut.textContent="✅ Sincronizado às "+t;
+    }else{
+      statusOut.textContent="⏳ Aguardando sincronização…";
+    }
+  }
+}
+function applySyncedState(remoteState, remoteUpdatedAt){
+  if(!remoteState||typeof remoteState!=="object") return false;
+  const extra=Array.isArray(remoteState.customExtra)?remoteState.customExtra.filter(e=>e&&typeof e.q==="string"):[];
+  const merged=Object.assign({},remoteState);
+  delete merged.customExtra;
+  merged.custom=extra;
+  state=normalizeState(merged);
+  if(remoteUpdatedAt!=null){
+    const ts=Number(remoteUpdatedAt)||0;
+    if(ts>0) syncCfg.updatedAt=ts;
+  }
+  saveSyncCfg();
+  save({skipSync:true});
+  if(typeof renderWallet==="function") renderWallet();
+  if(typeof renderShop==="function") renderShop();
+  if(typeof renderReport==="function") renderReport();
+  if(typeof renderAvatar==="function") renderAvatar();
+  if(typeof updateExamUI==="function") updateExamUI();
+  if(typeof renderBoard==="function") renderBoard();
+  if(typeof renderBoardBar==="function") renderBoardBar();
+  renderSyncCard();
+  return true;
+}
+function scheduleCloudPush(){
+  if(!syncCfg.code||syncCfg.mode!=="child") return;
+  _syncPushPending=true;
+  clearTimeout(_syncPushTimer);
+  _syncPushTimer=setTimeout(()=>{ pushCloudState(); },2500);
+}
+async function pushCloudState(opts){
+  if(!syncCfg.code||syncCfg.mode!=="child") return false;
+  clearTimeout(_syncPushTimer); _syncPushTimer=null;
+  _syncPushPending=false;
+  const fetchOpts={
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      code:syncCfg.code,
+      device:"child",
+      baseUpdatedAt:syncCfg.updatedAt||0,
+      force:!!(opts&&opts.force),
+      state:buildSyncPayload()
+    })
+  };
+  if(opts&&opts.keepalive) fetchOpts.keepalive=true;
+  try{
+    const r=await fetch(BACKEND_URL+"/sync/push",fetchOpts);
+    const data=await r.json().catch(()=>({}));
+    if(r.status===409&&data&&data.state){
+      syncCfg.lastSyncOkAt=Date.now();
+      syncCfg.lastError="";
+      applySyncedState(data.state,data.updatedAt);
+      return true;
+    }
+    if(!r.ok){
+      syncCfg.lastError=(data&&data.error)||("HTTP "+r.status);
+      saveSyncCfg(); renderSyncCard();
+      return false;
+    }
+    if(data&&data.updatedAt) syncCfg.updatedAt=Number(data.updatedAt)||syncCfg.updatedAt;
+    syncCfg.lastSyncOkAt=Date.now();
+    syncCfg.lastError="";
+    saveSyncCfg(); renderSyncCard();
+    return true;
+  }catch(e){
+    syncCfg.lastError="Sem conexão com a nuvem";
+    saveSyncCfg(); renderSyncCard();
+    return false;
+  }
+}
+async function pullCloudState(opts){
+  if(!syncCfg.code) return false;
+  const silent=!!(opts&&opts.silent);
+  try{
+    const r=await fetch(BACKEND_URL+"/sync/pull",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({code:syncCfg.code})
+    });
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok){
+      syncCfg.lastError=(data&&data.error)||("HTTP "+r.status);
+      saveSyncCfg(); renderSyncCard();
+      if(!silent&&typeof toast==="function") toast("Sync: "+syncCfg.lastError);
+      return false;
+    }
+    syncCfg.lastSyncOkAt=Date.now();
+    syncCfg.lastError="";
+    const remUpd=Number(data&&data.updatedAt)||0;
+    const remState=data&&data.state;
+    if(syncCfg.mode==="parent"){
+      if(remState) applySyncedState(remState,remUpd);
+      else { saveSyncCfg(); renderSyncCard(); }
+      if(!silent&&typeof toast==="function") toast("Progresso atualizado ☁️");
+      return true;
+    }
+    const remDone=(remState&&typeof remState.exDone==="number")?remState.exDone:(Number(remState&&remState.exDone)||0);
+    if(remState&&remUpd>(syncCfg.updatedAt||0)&&remDone>=(state.exDone||0)){
+      applySyncedState(remState,remUpd);
+    }else{
+      saveSyncCfg(); renderSyncCard();
+    }
+    if(!silent&&typeof toast==="function") toast("Sincronizado ☁️");
+    return true;
+  }catch(e){
+    syncCfg.lastError="Sem conexão com a nuvem";
+    saveSyncCfg(); renderSyncCard();
+    if(!silent&&typeof toast==="function") toast("Erro ao atualizar nuvem");
+    return false;
+  }
+}
+function initSync(){
+  let openedParent=false;
+  try{
+    const sp=new URLSearchParams(location.search||"");
+    const norm=formatFamilyCode(sp.get("familia"));
+    if(norm){
+      syncCfg.code=norm;
+      syncCfg.mode="parent";
+      syncCfg.lastError="";
+      saveSyncCfg();
+      sp.delete("familia");
+      const qs=sp.toString();
+      const cleanUrl=location.pathname+(qs?"?"+qs:"")+(location.hash||"");
+      if(typeof history!=="undefined"&&history.replaceState) history.replaceState(null,"",cleanUrl);
+      openedParent=true;
+    }
+  }catch(e){}
+  renderSyncCard();
+  if(openedParent){
+    _syncLastParentPullAt=Date.now();
+    if(typeof setTab==="function") setTab("pa");
+    pullCloudState({silent:true});
+  }else if(syncCfg.code&&syncCfg.mode==="parent"){
+    _syncLastParentPullAt=Date.now();
+    pullCloudState({silent:true});
+  }
+}
+if(typeof document!=="undefined"&&document.addEventListener){
+  document.addEventListener("visibilitychange",()=>{
+    if((document.visibilityState==="hidden"||document.hidden)&&_syncPushPending&&syncCfg.code&&syncCfg.mode==="child"){
+      pushCloudState({keepalive:true});
+    }
+  });
+}
+if($("btnSyncCreate")) $("btnSyncCreate").onclick=()=>{
+  syncCfg={code:generateFamilyCode(),mode:"child",updatedAt:0,lastSyncOkAt:0,lastError:""};
+  saveSyncCfg(); renderSyncCard();
+  pushCloudState({force:true}).then(ok=>{
+    if(typeof toast==="function") toast(ok?("Nuvem ativada! Código: "+syncCfg.code):"Código criado; aguardando conexão");
+  });
+};
+if($("btnSyncConnect")) $("btnSyncConnect").onclick=()=>{
+  const inp=$("syncCodeIn");
+  const norm=formatFamilyCode(inp?inp.value:"");
+  if(!norm){ if(typeof toast==="function") toast("Digite um código válido (ex: FAM-XXXX-XXXX)"); return; }
+  clearTimeout(_syncPushTimer); _syncPushTimer=null; _syncPushPending=false;
+  syncCfg={code:norm,mode:"parent",updatedAt:0,lastSyncOkAt:0,lastError:""};
+  saveSyncCfg(); renderSyncCard();
+  pullCloudState();
+};
+if($("btnSyncCopyLink")) $("btnSyncCopyLink").onclick=()=>{
+  if(!syncCfg.code) return;
+  const base=(location.protocol==="file:")
+    ? location.href.split("?")[0].split("#")[0]
+    : (location.origin+location.pathname);
+  const url=base+"?familia="+encodeURIComponent(syncCfg.code);
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(()=>{
+      if(typeof toast==="function") toast("Link dos pais copiado! 📋");
+    },()=>{ if(typeof prompt==="function") prompt("Copie o link dos pais:",url); });
+  }else if(typeof prompt==="function"){
+    prompt("Copie o link dos pais:",url);
+  }
+};
+if($("btnSyncNow")) $("btnSyncNow").onclick=()=>{
+  if(!syncCfg.code) return;
+  if(syncCfg.mode==="parent") pullCloudState();
+  else pushCloudState().then(ok=>{ if(ok&&typeof toast==="function") toast("Backup enviado ☁️"); });
+};
+if($("btnSyncDisconnect")) $("btnSyncDisconnect").onclick=()=>{
+  clearTimeout(_syncPushTimer); _syncPushTimer=null; _syncPushPending=false;
+  syncCfg={code:"",mode:"child",updatedAt:0,lastSyncOkAt:0,lastError:""};
+  saveSyncCfg(); renderSyncCard();
+  if(typeof toast==="function") toast("Nuvem desconectada");
+};
 
 /* ======= CÁMARA: foto → texto → ejercicios ======= */
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
@@ -5603,6 +5925,7 @@ document.addEventListener("visibilitychange",()=>{
 promoteRevisitVideo();
 renderWallet(); renderSubjects(); renderShop(); renderReport(); renderAvatar(); updateExamUI();
 renderBoard(); renderBoardBar(); initChat(); setTab("ex");
+initSync();
 renderVideoBanner();
 Mia.init();
 const _openedVidNotice=maybeShowPendingVideoNotice();
