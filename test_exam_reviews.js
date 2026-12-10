@@ -38,6 +38,9 @@ const tiendaStart = html.indexOf("<!-- TIENDA -->");
 const examRevPos = html.indexOf('id="examReviews"');
 assert(revStart !== -1 && tiendaStart !== -1 && examRevPos !== -1, "Seções card-rev / examReviews não encontradas");
 assert(examRevPos > revStart && examRevPos < tiendaStart, "examReviews deve estar dentro de #card-rev e não em #card-ex");
+for (const oldId of ["btnRev1", "btnRev2", "revHint", "rev2Hint"]) {
+  assert(!html.includes(oldId), `${oldId} não deve existir mais em index.html`);
+}
 const script = html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/i)[1];
 const start = script.indexOf("function paintPapel(");
 const end = script.indexOf("function startDeck(");
@@ -53,6 +56,7 @@ function makeEl(tag) {
     style: {},
     hidden: false,
     children: [],
+    dataset: {},
     appendChild(c) { this.children.push(c); return c; },
     append(...cs) { cs.forEach(c => this.appendChild(c)); },
     onclick: null
@@ -109,5 +113,37 @@ for (const rev of reviews) {
     assert.strictEqual(ctx.answersMatch(ex.a, ex.a), true, `escri deve aceitar própria resposta: ${ex.a}`);
   }
 }
+
+const revStartFn = script.indexOf("function renderExamReviews(");
+const revEndFn = script.indexOf("fetch(\"content/revisoes-provas.json");
+assert(revStartFn !== -1 && revEndFn !== -1, "renderExamReviews não encontrado em index.html");
+const deckCalls = [];
+const revEls = { examReviews: makeEl("div") };
+const revCtx = {
+  $: id => revEls[id] || (revEls[id] = makeEl("div")),
+  document: { createElement: makeEl },
+  startDeck(list, label, bonus, timer, keepTypes) {
+    deckCalls.push({ list, label, bonus, timer, keepTypes });
+  }
+};
+vm.runInNewContext(script.slice(revStartFn, revEndFn), revCtx);
+revCtx.renderExamReviews(reviews);
+const grid = revEls.examReviews.children[0];
+assert(grid && grid.children.length === 5, "Devem ser renderizados 5 cards de matéria");
+grid.children.forEach((card, i) => {
+  assert.strictEqual(card.className, "exam-rev-card");
+  const partsBox = card.children[1];
+  assert.strictEqual(partsBox.children.length, 2, `${reviews[i].id} deve ter 2 partes`);
+  partsBox.children[0].onclick();
+  partsBox.children[1].onclick();
+  const c1 = deckCalls[deckCalls.length - 2];
+  const c2 = deckCalls[deckCalls.length - 1];
+  assert.strictEqual(c1.list.length, 6, `${reviews[i].id} Parte 1 deve ter 6 exercícios`);
+  assert.strictEqual(c2.list.length, 6, `${reviews[i].id} Parte 2 deve ter 6 exercícios`);
+  assert.strictEqual(c1.keepTypes, true);
+  assert.strictEqual(c2.keepTypes, true);
+  assert(c1.label.includes("Parte 1") && c2.label.includes("Parte 2"));
+  assert.deepStrictEqual(c1.list.concat(c2.list), reviews[i].exercicios, `${reviews[i].id} partes devem cobrir todos os 12 exercícios`);
+});
 
 console.log("OK");

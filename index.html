@@ -309,15 +309,18 @@ h2,h1{font-family:var(--font-display);letter-spacing:-.01em}
 .s-soc{--tint:#c6f2f4;--tint-ink:#00585f}
 .s-foto{--tint:#f6dffb;--tint-ink:#61316c}
 /* --- repaso próximos exámenes --- */
-.exam-rev{margin:0 0 12px}
-.exam-rev-head{font-weight:800;font-size:13.5px;color:var(--ink);margin:0 0 8px;display:flex;align-items:center;gap:6px}
-.exam-rev-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.exam-rev-btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--rim);text-align:left;color:var(--ink)}
-.exam-rev-btn:active{transform:scale(.97)}
-.exam-rev-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.exam-rev{margin:0}
+.exam-rev-grid{display:flex;flex-direction:column;gap:10px}
+.exam-rev-card{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r3)}
+.exam-rev-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.exam-rev-title{display:flex;align-items:center;gap:7px;min-width:0}
 .exam-rev-em{font-size:20px;line-height:1}
-.exam-rev-date{font-size:11px;font-weight:800;padding:2px 7px;border-radius:var(--pill);background:var(--accent-soft);color:var(--accent)}
-.exam-rev-mat{font-weight:800;font-size:14px;line-height:1.2}
+.exam-rev-mat{font-weight:800;font-size:15px;line-height:1.2}
+.exam-rev-date{font-size:11px;font-weight:800;padding:2px 8px;border-radius:var(--pill);background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.exam-rev-parts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.exam-rev-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);box-shadow:var(--rim);text-align:left;color:var(--ink)}
+.exam-rev-btn:active{transform:scale(.97)}
+.exam-rev-part{font-weight:800;font-size:14px;line-height:1.2}
 .exam-rev-cnt{font-size:12px;font-weight:700;color:var(--muted)}
 .papel-box{padding:12px 14px;border-radius:var(--r2);background:var(--paper-2);border:2px dashed var(--line);color:var(--ink);font-size:15px;font-weight:700;line-height:1.45}
 .papel-sol{white-space:pre-line;padding:14px;border-radius:var(--r2);background:var(--surface);border:2px solid var(--line);color:var(--ink);font-size:16px;font-weight:700;line-height:1.5}
@@ -953,13 +956,8 @@ body.vid-open #mia{display:none!important}
   <!-- REVISIÓN -->
   <div class="card" id="card-rev" data-tab="rev">
     <h2>📚 Repaso del examen</h2>
-    <div class="mut" style="font-size:14px;margin-bottom:10px">¡Toca un libro para repasar lo que entra en el examen!</div>
+    <div class="mut" style="font-size:14px;margin-bottom:12px">Elige una materia y una parte para repasar lo que entra en el examen.</div>
     <div id="examReviews" class="exam-rev" style="display:none" aria-label="Repaso próximos exames"></div>
-    <div class="row" style="gap:10px">
-      <button class="big" id="btnRev1" style="flex:1;padding:22px 10px;font-size:17px;font-weight:800">📗 Repaso 1<br><span style="font-size:12px;font-weight:600">10 ejercicios</span></button>
-      <button class="big" id="btnRev2" style="flex:1;padding:22px 10px;font-size:17px;font-weight:800">📙 Repaso 2<br><span style="font-size:12px;font-weight:600" id="rev2Hint">domingo 🔒</span></button>
-    </div>
-    <div class="mut" id="revHint" style="font-size:12px;margin-top:6px"></div>
   </div>
 
   <!-- TIENDA -->
@@ -1785,7 +1783,7 @@ const Mia=(()=>{
                "¡Qué bien lo estás haciendo!",
                "¿Jugamos un poquito más?",
                "¡Hola! ¡Qué ganas de aprender jugando juntos!"];
-  const OBS_SEL=".top,#speech,.note,.h2,#vidBanner,.q,.opts,.feedback,#btnNextEx,#exercise .row,.grid-subj,.utils,#chatLog,.composer,#chatTyping,#examReviews,#card-rev .row,#cats,#goal,#items,#board,#stkBar,#card-cam textarea,#card-cam input,#card-examen textarea,.rep,.verdict,.co-art,.mem,.fallbox,.simon,.tres,.aho,.keys,.g2048,.mines,[role='dialog'],.modal,.toast.on";
+  const OBS_SEL=".top,#speech,.note,.h2,#vidBanner,.q,.opts,.feedback,#btnNextEx,#exercise .row,.grid-subj,.utils,#chatLog,.composer,#chatTyping,#examReviews,#cats,#goal,#items,#board,#stkBar,#card-cam textarea,#card-cam input,#card-examen textarea,.rep,.verdict,.co-art,.mem,.fallbox,.simon,.tres,.aho,.keys,.g2048,.mines,[role='dialog'],.modal,.toast.on";
   const still=matchMedia("(prefers-reduced-motion: reduce)");
   const rnd=(a,b)=>a+Math.random()*(b-a);
   let el=null,box=null,vid=null,ready=false,canAnim=false,wantTalk=false,timer=0,ct=0,off=0,x=0,y=0,tutorMode=false;
@@ -2146,38 +2144,51 @@ function renderExamReviews(list){
   if(!box) return;
   if(!Array.isArray(list)||!list.length){ box.style.display="none"; box.innerHTML=""; return; }
   box.innerHTML="";
-  const head=document.createElement("div");
-  head.className="exam-rev-head";
-  head.textContent="📝 Repaso próximos exames";
   const grid=document.createElement("div");
   grid.className="exam-rev-grid";
   list.forEach(item=>{
     if(!item||!Array.isArray(item.exercicios)||!item.exercicios.length) return;
-    const btn=document.createElement("button");
-    btn.type="button";
-    btn.className="exam-rev-btn";
-    btn.dataset.id=item.id||"";
+    const card=document.createElement("div");
+    card.className="exam-rev-card";
     const top=document.createElement("div");
     top.className="exam-rev-top";
+    const title=document.createElement("div");
+    title.className="exam-rev-title";
     const em=document.createElement("span");
     em.className="exam-rev-em";
     em.textContent=item.em||"📘";
-    const dt=document.createElement("span");
-    dt.className="exam-rev-date";
-    dt.textContent=item.data||"";
-    top.append(em,dt);
     const mat=document.createElement("div");
     mat.className="exam-rev-mat";
     mat.textContent=item.materia||"";
-    const cnt=document.createElement("div");
-    cnt.className="exam-rev-cnt";
-    cnt.textContent=`${item.exercicios.length} preguntas`;
-    btn.append(top,mat,cnt);
-    btn.onclick=()=>startDeck(item.exercicios,"Repaso · "+item.materia,30,0,true);
-    grid.appendChild(btn);
+    title.append(em,mat);
+    const dt=document.createElement("span");
+    dt.className="exam-rev-date";
+    dt.textContent=item.data||"";
+    top.append(title,dt);
+    const partsBox=document.createElement("div");
+    partsBox.className="exam-rev-parts";
+    const half=Math.ceil(item.exercicios.length/2);
+    const parts=item.exercicios.length>6?[item.exercicios.slice(0,half),item.exercicios.slice(half)]:[item.exercicios];
+    parts.forEach((part,idx)=>{
+      const btn=document.createElement("button");
+      btn.type="button";
+      btn.className="exam-rev-btn";
+      btn.dataset.id=(item.id||"")+"-p"+(idx+1);
+      const lbl=document.createElement("div");
+      lbl.className="exam-rev-part";
+      lbl.textContent=parts.length>1?"Parte "+(idx+1):"Repaso";
+      const cnt=document.createElement("div");
+      cnt.className="exam-rev-cnt";
+      cnt.textContent=part.length+" ejercicios";
+      btn.append(lbl,cnt);
+      btn.onclick=()=>startDeck(part,"Repaso · "+item.materia+(parts.length>1?" · Parte "+(idx+1):""),15,0,true);
+      partsBox.appendChild(btn);
+    });
+    card.append(top,partsBox);
+    grid.appendChild(card);
   });
   if(!grid.children.length){ box.style.display="none"; return; }
-  box.append(head,grid);
+  box.appendChild(grid);
   box.style.display="";
 }
 fetch("content/revisoes-provas.json?v=3",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(renderExamReviews).catch(()=>{});
@@ -4308,19 +4319,6 @@ $("btnGenFoto").onclick=async()=>{
   toast("¡"+exs.length+" ejercicios nuevos en «Tareas foto»! 📷");
 };
 $("btnPractice").onclick=()=>startDeck(buildPractice(),"Práctica",20);
-/* Repasos: usa los ejercicios generados del examen si existen; si no, los del libro */
-$("btnRev1").onclick=()=>{
-  const list=(state.examen1&&state.examen1.length)?state.examen1:REVIEW1;
-  if(!list.length){toast("Repaso 1: envía las fotos primero 📷");return;}
-  startDeck(list,"Repaso 1",30);
-};
-$("btnRev2").onclick=()=>{
-  const has2=state.examen2&&state.examen2.length;
-  if(new Date().getDay()!==0 && !has2){toast("Repaso 2: se abre el domingo 📚");return;}
-  const list=has2?state.examen2:REVIEW2;
-  if(!list.length){toast("Repaso 2: envía las fotos primero 📷");return;}
-  startDeck(list,"Repaso 2",30);
-};
 /* ======= ⚡ Quiz relámpago (12 preguntas sin repetir, 8 segundos cada una) ======= */
 $("btnBlitz").onclick=()=>{
   const pool=(state.custom&&state.custom.length)?state.custom:FOTO_EX;
@@ -4368,9 +4366,6 @@ function updateExamUI(){
   $("btnExamenPracticar").style.display=n?"":"none";
   $("btnExamenRev1").style.display=(state.examen1&&state.examen1.length)?"":"none";
   $("btnExamenRev2").style.display=(state.examen2&&state.examen2.length)?"":"none";
-  const has2=state.examen2&&state.examen2.length;
-  const h=$("rev2Hint"); if(h) h.textContent=has2?"¡lista!":"domingo 🔒";
-  const rh=$("revHint"); if(rh) rh.textContent=(state.examen1&&state.examen1.length)?"Tus repasos generados del examen están listos ✓":"Repasos base del libro (el 2 se abre el domingo)";
 }
 $("btnGenExamen").onclick=async()=>{
   const ocr=$("txtExamenOCR").value||"", top=$("txtExamen").value||"";
