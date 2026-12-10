@@ -25,6 +25,7 @@ Atualizado em 2026-11-18. Base: `029ca95` + `docs/`.
 | CHAT-01 | — | Correção do erro no chat da Mía (OpenRouter sem saldo): provedor principal alterado para Gemini Free (`gemini-3.5-flash-lite`) com backup automático no Vertex AI (`app-educacional-480001`, trava rígida de €3/mês em GCS + alerta GCP) e distinção no front entre erro do servidor (429/5xx) e falha de rede | py_compile, unittest (test_chat_provider + suíte existente), node --check, /health e POST /chat ao vivo |
 | CHAT-02 | — | Correção de eco no chat de voz da Mía (`index.html`): `SpeechRecognition` pausado/abortado (`rec.abort()` + `recGen`) durante todo o turno de resposta (`chatBusy`, `miaSpeaking`, `speechPlaying`) e cauda de eco de 1,2 s, filtro conservador para eco atrasado e desligamento automático do microfone ao sair da aba Mía | `node --check` nos `<script>` de `index.html`, `node test_voice_echo.js` e verificação ao vivo no GitHub Pages |
 | PAI-02 | — | Acompanhamento à distância na nuvem (`FAM-XXXX-XXXX`, `?familia=...`, GCS `estudo-tts-cache-514315`, modo criança vs. pais somente leitura) | `backend/app.py`, `index.html`, `test_sync.py` (7/7), `test_sync_front.js` OK |
+| PAI-01 | — | Diário de Sessões (data, minutos ativos, acertos/erros detalhados) + PIN na aba Papás + boletim semanal | `index.html`, `backend/app.py`, `test_parent_diary.js`, `test_sync.py` (8/8) |
 
 ## Bloqueado
 
@@ -40,7 +41,7 @@ Atualizado em 2026-11-18. Base: `029ca95` + `docs/`.
 2. **PRC-02/03** em paralelo a NIV-01 (não tocam o mesmo trecho: estados da personagem vs. loader de conteúdo) — só depois de PRC-01 fechar, porque as duas mexem em `index.html`.
 3. **OSA-05** (testes de estado) antes de NIV-02, para o desbloqueio não virar regressão silenciosa.
 4. **VID-02** (poses/clipes VP9 alpha extras da Mía apresentadora) — aguardando validação do teste dos vídeos Opções 1/2/3 (`VID-01`).
-5. **PAI-01** (Diário de Sessões + PIN na aba Papás + boletim semanal), **TUT-01** (Modo "Dever de Casa ao Vivo" com a Mía) e **EXM-01** (Plano Tranquilo até o Exame).
+5. **TUT-01** (Modo "Dever de Casa ao Vivo" com a Mía) e **EXM-01** (Plano Tranquilo até o Exame).
 
 ## Não começar sem decisão do Leonardo
 

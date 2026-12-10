@@ -42,7 +42,7 @@ Toda tarefa `feito` registra o commit. Prioridade: `P0` (destrava o produto) →
 
 | ID | Tarefa | Pri | Dono | Estado | Evidência |
 |---|---|---|---|---|---|
-| PAI-01 | Diário de Sessões (data, minutos ativos, acertos/erros detalhados) + PIN na aba Papás + boletim semanal | P0 | — | planejado | — |
+| PAI-01 | Diário de Sessões (data, minutos ativos, acertos/erros detalhados) + PIN na aba Papás + boletim semanal | P0 | — | feito | `index.html`, `backend/app.py`, `test_parent_diary.js`, `test_sync.py` (8/8) |
 | PAI-02 | Acompanhamento à distância na nuvem (`FAM-XXXX-XXXX`, `?familia=...`, GCS `estudo-tts-cache-514315`, modo criança vs. pais somente leitura) | P0 | — | feito | `backend/app.py`, `index.html`, `test_sync.py` (7/7), `test_sync_front.js` OK (ver `DEC-011` e `PLANO-TUTORA-PAIS.md`) |
 | TUT-01 | Modo "Dever de Casa ao Vivo" com a Mía (foto do dever no chat + botão "Me ajuda" com pistas por voz sem entregar a resposta) | P1 | — | planejado | — |
 | EXM-01 | Plano Tranquilo até o Exame (vários exames com data, metas diárias de 10–15 min e repetição espaçada nos erros, alinhado a `NIV-03`) | P1 | — | planejado | — |

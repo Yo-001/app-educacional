@@ -169,7 +169,7 @@ _SYNC_SAFE_KEYS = (
     "v", "name", "coins", "totalEarned", "totalSpent", "exDone", "exRight",
     "streakDay", "streak", "bestStreak", "lastDay", "owned", "worn", "board",
     "subjectStats", "curDif", "difStreak", "activeSession", "simonBest",
-    "examenMateria", "examen", "examen1", "examen2", "customExtra",
+    "examenMateria", "examen", "examen1", "examen2", "customExtra", "sessionLog",
 )
 
 
@@ -256,6 +256,9 @@ def _sanitize_sync_state(st):
     out = {k: st[k] for k in _SYNC_SAFE_KEYS if k in st}
     if "name" in out:
         out["name"] = clean_str(_as_str(out["name"]), 40)
+    if "sessionLog" in out:
+        raw_log = out["sessionLog"]
+        out["sessionLog"] = [x for x in raw_log if isinstance(x, dict)][:30] if isinstance(raw_log, list) else []
     for k in ("exDone", "exRight"):
         raw_v = out.get(k, 0)
         try:

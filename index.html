@@ -204,6 +204,16 @@ h3{margin:0 0 6px;font-size:15px}
 .verdict{font-size:17px;font-weight:800}
 .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .badge{background:#eef2ff;border-radius:999px;padding:5px 10px;font-weight:800;font-size:13px}
+.rep-week{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin-top:8px}
+.rep-kpi{background:#f8f9fd;border:1px solid #dfe4f2;border-radius:12px;padding:8px 10px;text-align:center}
+.rep-kpi b{display:block;font-size:17px;color:#2b2d42}
+.rep-kpi span{font-size:12px;color:var(--mut)}
+.rep-ses{border:1px solid #dfe4f2;border-radius:12px;padding:8px 10px;margin-top:8px;background:#fff}
+.rep-ses-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;font-weight:700}
+.rep-ses details{margin-top:6px;font-size:13px}
+.rep-ses summary{cursor:pointer;color:var(--accent);font-weight:700}
+.rep-ses ul{margin:6px 0 0;padding-left:18px}
+.rep-ses li{margin:3px 0}
 hr{border:0;border-top:1px solid #eef0f7;margin:12px 0}
 .foot{font-size:12px;color:var(--mut);text-align:center}
 /* ===== MÍA: mascota 3D que flota por la app ===== */
@@ -933,6 +943,27 @@ body.vid-open #mia{display:none!important}
     <div class="row"><button class="ghost" id="btnCoClose" style="flex:1">Volver a los ejercicios</button></div>
   </div>
 
+  <!-- PAPÁS -->
+  <div class="card" id="card-pa-lock" style="display:none">
+    <h2>🔒 Área dos Papás</h2>
+    <p class="mut" style="font-size:13.5px;margin:0 0 10px">Digite o PIN de 4 dígitos para acessar relatórios, câmera e exames.</p>
+    <div class="row" style="align-items:center;gap:8px">
+      <input id="pinUnlockIn" type="password" inputmode="numeric" maxlength="4" placeholder="PIN (4 dígitos)" autocomplete="off" style="flex:1;min-width:130px;padding:10px;border:2px solid #dfe4f2;border-radius:10px;font:inherit;font-size:16px">
+      <button class="big" id="btnPinUnlock" type="button">🔓 Entrar</button>
+    </div>
+    <div id="pinUnlockErr" style="color:#c52c2a;font-size:13px;font-weight:700;margin-top:6px;min-height:18px"></div>
+    <div class="row" style="margin-top:6px">
+      <button class="ghost" id="btnPinForgot" type="button">Esqueci o PIN</button>
+    </div>
+    <div id="pinRecoverBox" style="display:none;margin-top:10px;padding:10px;border:1px solid #dfe4f2;border-radius:12px;background:#f8f9fd">
+      <div id="pinRecoverQ" style="font-weight:800;margin-bottom:6px"></div>
+      <div class="row" style="align-items:center;gap:8px">
+        <input id="pinRecoverIn" type="number" inputmode="numeric" placeholder="Resposta" style="flex:1;min-width:110px;padding:8px 10px;border:2px solid #dfe4f2;border-radius:10px;font:inherit">
+        <button class="ghost" id="btnPinRecoverOk" type="button">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- CÁMARA -->
   <div class="card" id="card-cam" data-tab="pa">
     <h2>📷 Cámara de la tarea</h2>
@@ -1152,6 +1183,7 @@ body.vid-open #mia{display:none!important}
     <div class="verdict" id="verdict"></div>
     <table class="rep" style="width:100%;margin-top:6px"><tbody id="repBody"></tbody></table>
     <div class="badges" id="badges"></div>
+    <div id="repWeekSummary" style="margin-top:10px"></div>
     <hr>
     <h3>📊 Boletim por Disciplina</h3>
     <div style="overflow-x:auto">
@@ -1162,7 +1194,19 @@ body.vid-open #mia{display:none!important}
         <tbody id="repSubjBody"></tbody>
       </table>
     </div>
+    <div id="repSessions" style="margin-top:10px"></div>
     <hr>
+    <div id="pinConfigBox" style="margin:10px 0;padding:10px;border:1px solid #dfe4f2;border-radius:12px;background:#f8f9fd">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+        <b>🔐 PIN da aba Papás</b>
+        <span class="mut" id="pinStatusTxt" style="font-size:12.5px"></span>
+      </div>
+      <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap">
+        <input id="pinNewIn" type="password" inputmode="numeric" maxlength="4" placeholder="PIN (4 dígitos)" autocomplete="off" style="flex:1;min-width:130px;padding:8px 10px;border:2px solid #dfe4f2;border-radius:10px;font:inherit">
+        <button class="ghost" id="btnPinSet" type="button">🔒 Salvar PIN</button>
+        <button class="ghost" id="btnPinRemove" type="button" style="display:none">Remover PIN</button>
+      </div>
+    </div>
     <div class="row"><button class="ghost" id="btnReset" style="flex:1">Empezar de nuevo</button></div>
     <div class="foot">Datos guardados en este dispositivo (localStorage) con backup opcional na nuvem por código da família. · <b>v2.0</b>: exercicios en galego, 8 debuxos, 4 xogos novos</div>
   </div>
@@ -1255,7 +1299,7 @@ const REVISIT_IDLE_MS=5*60*1000;
 function defaultState(){
   return {v:LS_VER, coins:0, totalEarned:0, totalSpent:0, exDone:0, exRight:0,
     streakDay:"", streak:0, bestStreak:0, lastDay:"", name:"Maitê", owned:[], wornHat:null, worn:{}, board:[], lastUnlockedAt:null, custom:[], examen:[], examen1:[], examen2:[], examenMateria:"",
-    subjectStats:{}, curDif:1, difStreak:0, activeSession:null, pendingVideo:null};
+    subjectStats:{}, curDif:1, difStreak:0, activeSession:null, sessionLog:[], pendingVideo:null};
 }
 /* Exercises generated by the assistant from the homework photos (Ciencias
    Naturales, 2026-11-13). Reinforcement based on the material, not copies
@@ -1365,7 +1409,18 @@ function normalizeState(raw){
     st.activeSession=null;
   } else {
     if(typeof st.activeSession.total!=="number"||!Number.isFinite(st.activeSession.total)) st.activeSession.total=0;
+    if(typeof st.activeSession.right!=="number"||!Number.isFinite(st.activeSession.right)) st.activeSession.right=0;
+    if(typeof st.activeSession.activeMs!=="number"||!Number.isFinite(st.activeSession.activeMs)) st.activeSession.activeMs=0;
+    if(!st.activeSession.subjects||typeof st.activeSession.subjects!=="object"||Array.isArray(st.activeSession.subjects)) st.activeSession.subjects={};
     if(!Array.isArray(st.activeSession.errors)) st.activeSession.errors=[];
+    if(!Array.isArray(st.activeSession.items)) st.activeSession.items=[];
+  }
+  if(!Array.isArray(st.sessionLog)){
+    st.sessionLog=[];
+  } else {
+    st.sessionLog=st.sessionLog
+      .filter(s=>s&&typeof s==="object"&&!Array.isArray(s)&&typeof s.id==="string")
+      .slice(0,30);
   }
   if(!st.pendingVideo||typeof st.pendingVideo!=="object"||Array.isArray(st.pendingVideo)||!Array.isArray(st.pendingVideo.errors)){
     st.pendingVideo=null;
@@ -2134,6 +2189,7 @@ const $=id=>document.getElementById(id);
 const GAME_CARDS=["card-color","card-mem","card-lluvia","card-simon","card-sumas","card-tres","card-aho","card-2048","card-minas"];
 function setTab(id){
   if(typeof closeVideoPlayer==="function") closeVideoPlayer();
+  if(id!=="pa" && typeof lockParentTab==="function") lockParentTab();
   document.body.dataset.tab=id;
   [...document.querySelectorAll("#nav button")].forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
   [...document.querySelectorAll(".card")].forEach(c=>{
@@ -2147,6 +2203,7 @@ function setTab(id){
   if(id==="chat"){ initChat(); warmCloudTTS(); }
   if(id==="pa"){
     if(typeof renderSyncCard==="function") renderSyncCard();
+    if(typeof applyParentLockUI==="function") applyParentLockUI();
     if(typeof syncCfg!=="undefined"&&syncCfg.code&&syncCfg.mode==="parent"&&typeof pullCloudState==="function"){
       const now=Date.now();
       if(now-_syncLastParentPullAt>=10000){
@@ -2704,43 +2761,103 @@ function catCheer(ok){
   }
   if(window.Gato && typeof window.Gato.feliz==="function") window.Gato.feliz();
 }
+const SESSION_IDLE_CAP_MS=300000;
 function ensureActiveSession(){
+  const now=Date.now();
   if(!state.activeSession||typeof state.activeSession!=="object"||Array.isArray(state.activeSession)||state.activeSession.id!==APP_SESSION_ID){
-    state.activeSession={id:APP_SESSION_ID,startedAt:Date.now(),lastAt:Date.now(),total:0,errors:[]};
+    state.activeSession={id:APP_SESSION_ID,startedAt:now,lastAt:now,activeMs:0,total:0,right:0,subjects:{},errors:[],items:[]};
   }
-  if(!Array.isArray(state.activeSession.errors)) state.activeSession.errors=[];
+  if(typeof state.activeSession.startedAt!=="number"||!Number.isFinite(state.activeSession.startedAt)) state.activeSession.startedAt=now;
+  if(typeof state.activeSession.lastAt!=="number"||!Number.isFinite(state.activeSession.lastAt)) state.activeSession.lastAt=now;
+  if(typeof state.activeSession.activeMs!=="number"||!Number.isFinite(state.activeSession.activeMs)) state.activeSession.activeMs=0;
   if(typeof state.activeSession.total!=="number"||!Number.isFinite(state.activeSession.total)) state.activeSession.total=0;
+  if(typeof state.activeSession.right!=="number"||!Number.isFinite(state.activeSession.right)) state.activeSession.right=0;
+  if(!state.activeSession.subjects||typeof state.activeSession.subjects!=="object"||Array.isArray(state.activeSession.subjects)) state.activeSession.subjects={};
+  if(!Array.isArray(state.activeSession.errors)) state.activeSession.errors=[];
+  if(!Array.isArray(state.activeSession.items)) state.activeSession.items=[];
   return state.activeSession;
 }
 function recordSessionResult(ok,meta){
   const ses=ensureActiveSession();
+  const now=Date.now();
+  const dt=(typeof ses.lastAt==="number"&&ses.lastAt>0)?Math.max(0,now-ses.lastAt):0;
+  ses.activeMs+=Math.min(dt,SESSION_IDLE_CAP_MS);
+  ses.lastAt=now;
   ses.total++;
-  ses.lastAt=Date.now();
-  if(!ok && curEx && curEx.q){
-    const subj=(curSubj&&SUBJECTS[curSubj])?curSubj:((curEx.tema&&SUBJECTS[curEx.tema])?curEx.tema:(curEx.tema==="da foto 📷"?"foto":"repaso"));
-    const info=SUBJECTS[subj]||{em:"📚",nm:deckLabel||"Repaso"};
-    const given=(meta&&typeof meta.given==="string")?meta.given.slice(0,200):"";
-    const entry={
-      q:String(curEx.q),
-      expected:String(curEx.a||""),
-      given,
+  if(ok) ses.right++;
+  const subj=(typeof curSubj!=="undefined"&&curSubj&&SUBJECTS[curSubj])?curSubj:((curEx&&curEx.tema&&SUBJECTS[curEx.tema])?curEx.tema:(curEx&&curEx.tema==="da foto 📷"?"foto":"repaso"));
+  const sc=ses.subjects[subj]||{total:0,right:0};
+  sc.total++;
+  if(ok) sc.right++;
+  ses.subjects[subj]=sc;
+  if(curEx && curEx.q){
+    const info=SUBJECTS[subj]||{em:"📚",nm:(typeof deckLabel!=="undefined"&&deckLabel)||"Repaso"};
+    const givenRaw=(meta&&typeof meta.given==="string")?meta.given:"";
+    ses.items.push({
+      q:String(curEx.q).slice(0,110),
+      expected:String(curEx.a||"").slice(0,90),
+      given:givenRaw.slice(0,90),
+      ok:!!ok,
       subj,
       subjNm:info.nm,
       subjEm:info.em,
-      tema:curEx.tema||deckLabel||"",
-      tipo:curEx.tipo||"mc",
-      opts:Array.isArray(curEx.opts)?curEx.opts.slice(0,4):[],
-      exam:!!curEx.exam,
-      ts:Date.now()
-    };
-    const idx=ses.errors.findIndex(e=>e&&e.q===entry.q);
-    if(idx>=0) ses.errors[idx]=entry;
-    else if(ses.errors.length<8) ses.errors.push(entry);
-    else if(entry.exam){
-      const r=ses.errors.findIndex(e=>!e||!e.exam);
-      if(r>=0) ses.errors[r]=entry;
+      ts:now
+    });
+    if(ses.items.length>20) ses.items.splice(0,ses.items.length-20);
+    if(!ok){
+      const given=givenRaw.slice(0,200);
+      const entry={
+        q:String(curEx.q),
+        expected:String(curEx.a||""),
+        given,
+        subj,
+        subjNm:info.nm,
+        subjEm:info.em,
+        tema:curEx.tema||(typeof deckLabel!=="undefined"&&deckLabel)||"",
+        tipo:curEx.tipo||"mc",
+        opts:Array.isArray(curEx.opts)?curEx.opts.slice(0,4):[],
+        exam:!!curEx.exam,
+        ts:now
+      };
+      const idx=ses.errors.findIndex(e=>e&&e.q===entry.q);
+      if(idx>=0) ses.errors[idx]=entry;
+      else if(ses.errors.length<8) ses.errors.push(entry);
+      else if(entry.exam){
+        const r=ses.errors.findIndex(e=>!e||!e.exam);
+        if(r>=0) ses.errors[r]=entry;
+      }
     }
   }
+}
+function summarizeSession(ses){
+  if(!ses||typeof ses!=="object"||typeof ses.id!=="string") return null;
+  const started=Number(ses.startedAt)||Number(ses.lastAt)||Date.now();
+  const ended=Number(ses.lastAt)||Number(ses.startedAt)||started;
+  const subjs={};
+  if(ses.subjects&&typeof ses.subjects==="object"&&!Array.isArray(ses.subjects)){
+    Object.keys(ses.subjects).forEach(k=>{
+      const v=ses.subjects[k];
+      if(v&&typeof v==="object") subjs[k]={total:Number(v.total)||0,right:Number(v.right)||0};
+    });
+  }
+  return {
+    id:ses.id,
+    startedAt:started,
+    endedAt:ended,
+    activeSec:Math.round((Number(ses.activeMs)||0)/1000),
+    total:Number(ses.total)||0,
+    right:Number(ses.right)||0,
+    subjects:subjs,
+    errors:Array.isArray(ses.errors)?ses.errors.slice(0,8):[],
+    items:Array.isArray(ses.items)?ses.items.slice(-20):[]
+  };
+}
+function archiveSession(ses){
+  const sum=summarizeSession(ses);
+  if(!sum) return false;
+  if(!Array.isArray(state.sessionLog)) state.sessionLog=[];
+  state.sessionLog=[sum,...state.sessionLog.filter(s=>s&&s.id!==sum.id)].slice(0,30);
+  return true;
 }
 function registerResult(ok,say,meta){
   attempts=0; // nuevo ejercicio (showEx)
@@ -4243,6 +4360,107 @@ $("btnEditName").onclick=()=>{ const r=$("nameRow"); const show=r.style.display=
 })();
 
 /* ============== INFORME ============== */
+function escHtml(s){
+  return String(s==null?"":s)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#39;");
+}
+const PIN_LS_KEY="estudo_pin_v1";
+let _paUnlocked=false;
+let _pinRecAns=null;
+function hashPin(pin){
+  const s=String(pin||"").trim();
+  if(!/^\d{4}$/.test(s)) return "";
+  const str="estudo_pin_v1:"+s;
+  let h1=0x811c9dc5, h2=0x9e3779b9;
+  for(let i=0;i<str.length;i++){
+    const c=str.charCodeAt(i);
+    h1=Math.imul(h1^c,0x01000193)>>>0;
+    h2=Math.imul(h2^c,0x85ebca6b)>>>0;
+  }
+  return h1.toString(16).padStart(8,"0")+h2.toString(16).padStart(8,"0");
+}
+function loadPinHash(){
+  try{ return String(localStorage.getItem(PIN_LS_KEY)||""); }catch(e){ return ""; }
+}
+function savePinHash(h){
+  try{
+    if(h) localStorage.setItem(PIN_LS_KEY,String(h));
+    else if(typeof localStorage.removeItem==="function") localStorage.removeItem(PIN_LS_KEY);
+    else localStorage.setItem(PIN_LS_KEY,"");
+  }catch(e){}
+}
+function isParentLocked(){
+  return !!loadPinHash() && !_paUnlocked && !(typeof syncCfg!=="undefined"&&syncCfg&&syncCfg.mode==="parent");
+}
+function lockParentTab(){
+  _paUnlocked=false;
+  _pinRecAns=null;
+  const box=$("pinRecoverBox"); if(box) box.style.display="none";
+  const err=$("pinUnlockErr"); if(err) err.textContent="";
+  const inp=$("pinUnlockIn"); if(inp) inp.value="";
+  const rec=$("pinRecoverIn"); if(rec) rec.value="";
+}
+function applyParentLockUI(){
+  const locked=isParentLocked();
+  const lockCard=$("card-pa-lock");
+  const isPa=!document.body||!document.body.dataset||!document.body.dataset.tab||document.body.dataset.tab==="pa";
+  if(typeof document!=="undefined"&&document.querySelectorAll){
+    [...document.querySelectorAll('.card[data-tab="pa"]')].forEach(c=>{
+      c.style.display=(isPa&&!locked)?"":"none";
+    });
+  }
+  if(lockCard) lockCard.style.display=(isPa&&locked)?"":"none";
+  if(locked){
+    const err=$("pinUnlockErr"); if(err) err.textContent="";
+    const box=$("pinRecoverBox"); if(box) box.style.display="none";
+    const inp=$("pinUnlockIn"); if(inp) inp.value="";
+  }
+}
+function renderPinConfig(){
+  const box=$("pinConfigBox");
+  if(!box) return;
+  const isParent=typeof syncCfg!=="undefined"&&syncCfg&&syncCfg.mode==="parent";
+  box.style.display=isParent?"none":"";
+  if(isParent) return;
+  const hasPin=!!loadPinHash();
+  const st=$("pinStatusTxt");
+  if(st) st.textContent=hasPin?"PIN ativo 🔒":"Sem PIN definido";
+  const rm=$("btnPinRemove");
+  if(rm) rm.style.display=hasPin?"":"none";
+}
+function collectReportSessions(){
+  const list=[];
+  const seen=new Set();
+  if(state.activeSession&&typeof state.activeSession==="object"&&typeof state.activeSession.id==="string"){
+    const cur=typeof summarizeSession==="function"
+      ? summarizeSession(state.activeSession)
+      : {
+          id:state.activeSession.id,
+          startedAt:Number(state.activeSession.startedAt)||Date.now(),
+          endedAt:Number(state.activeSession.lastAt)||Date.now(),
+          activeSec:Math.round((Number(state.activeSession.activeMs)||0)/1000),
+          total:Number(state.activeSession.total)||0,
+          right:Number(state.activeSession.right)||0,
+          subjects:state.activeSession.subjects||{},
+          errors:Array.isArray(state.activeSession.errors)?state.activeSession.errors:[],
+          items:Array.isArray(state.activeSession.items)?state.activeSession.items:[]
+        };
+    if(cur){ cur._active=true; list.push(cur); seen.add(cur.id); }
+  }
+  if(Array.isArray(state.sessionLog)){
+    state.sessionLog.forEach(s=>{
+      if(s&&typeof s==="object"&&typeof s.id==="string"&&!seen.has(s.id)){
+        seen.add(s.id);
+        list.push(s);
+      }
+    });
+  }
+  return list;
+}
 function renderReport(){
   const acc=state.exDone?Math.round(100*state.exRight/state.exDone):0;
   const v= state.exDone>=8&&acc>=70?["👏 Muy bien. ¡Sigue así!",true]
@@ -4261,6 +4479,50 @@ function renderReport(){
   if(state.exDone>=10) bg.innerHTML+="<span class='badge'>💪 10 ejercicios hechos</span>";
   if(state.owned.some(id=>SHOP.find(i=>i.id===id&&i.rare))) bg.innerHTML+="<span class='badge'>🌟 ¡Tiene un artículo raro!</span>";
   if(state.owned.some(id=>SHOP.find(i=>i.id===id&&i.hat))) bg.innerHTML+="<span class='badge'>👗 Cambió el visual</span>";
+  const allSessions=collectReportSessions();
+  const weekBox=$("repWeekSummary");
+  if(weekBox){
+    const cutoff=Date.now()-7*24*60*60*1000;
+    const weekSes=allSessions.filter(s=>(Number(s.endedAt)||Number(s.startedAt)||0)>=cutoff);
+    let wSec=0, wTotal=0, wRight=0;
+    const wSubj={};
+    weekSes.forEach(s=>{
+      wSec+=Number(s.activeSec)||0;
+      wTotal+=Number(s.total)||0;
+      wRight+=Number(s.right)||0;
+      if(s.subjects&&typeof s.subjects==="object"){
+        Object.keys(s.subjects).forEach(k=>{
+          const sc=s.subjects[k];
+          if(!sc||typeof sc!=="object") return;
+          const agg=wSubj[k]||{total:0,right:0};
+          agg.total+=Number(sc.total)||0;
+          agg.right+=Number(sc.right)||0;
+          wSubj[k]=agg;
+        });
+      }
+    });
+    const wMin=wSec>0?Math.max(1,Math.round(wSec/60)):0;
+    const wAcc=wTotal?Math.round(100*wRight/wTotal):0;
+    let weakKey="", weakRate=1.01;
+    Object.keys(wSubj).forEach(k=>{
+      const sc=wSubj[k];
+      if(sc.total>0){
+        const r=sc.right/sc.total;
+        if(r<1 && r<weakRate){ weakRate=r; weakKey=k; }
+      }
+    });
+    const weakInfo=weakKey?(SUBJECTS[weakKey]||{em:"📚",nm:weakKey}):null;
+    const weakLine=weakInfo
+      ? ("<div class='mut' style='font-size:13px;margin-top:6px'>🎯 Matéria a reforçar: <b>"+escHtml(weakInfo.em+" "+weakInfo.nm)+"</b> ("+Math.round(weakRate*100)+"% acerto)</div>")
+      : (wTotal>0 ? "<div class='mut' style='font-size:13px;margin-top:6px'>⭐ Ótimo ritmo nesta semana!</div>" : "<div class='mut' style='font-size:13px;margin-top:6px'>Sem sessões nos últimos 7 dias.</div>");
+    weekBox.innerHTML="<h3 style='margin:6px 0 4px'>📅 Últimos 7 dias</h3>"
+      +"<div class='rep-week'>"
+      +"<div class='rep-kpi'><b>"+wMin+" min</b><span>Tempo ativo</span></div>"
+      +"<div class='rep-kpi'><b>"+wTotal+"</b><span>Exercícios</span></div>"
+      +"<div class='rep-kpi'><b>"+wAcc+"%</b><span>Acerto</span></div>"
+      +"<div class='rep-kpi'><b>"+weekSes.length+"</b><span>Sessões</span></div>"
+      +"</div>"+weakLine;
+  }
   const stats=state.subjectStats||{};
   const rsb=$("repSubjBody");
   if(rsb){
@@ -4277,7 +4539,100 @@ function renderReport(){
       return "<tr><td style='font-weight:700'>"+info.em+" "+info.nm+"</td><td>"+s.done+"</td><td>"+s.right+"</td><td style='font-weight:800'>"+grade.toFixed(1)+"</td><td><span class='st-badge "+cls+"'>"+stTxt+"</span></td></tr>";
     }).join("");
   }
+  const sesBox=$("repSessions");
+  if(sesBox){
+    const recent=allSessions.slice(0,10);
+    if(!recent.length){
+      sesBox.innerHTML="<h3>🗓️ Diário de Sessões</h3><div class='mut' style='font-size:13px'>Nenhuma sessão registrada ainda.</div>";
+    }else{
+      sesBox.innerHTML="<h3>🗓️ Diário de Sessões</h3>"+recent.map(s=>{
+        const when=s._active
+          ? "🟢 Agora"
+          : escHtml(new Date(Number(s.startedAt)||Number(s.endedAt)||Date.now()).toLocaleString([],{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}));
+        const sec=Number(s.activeSec)||0;
+        const mins=sec>0?Math.max(1,Math.round(sec/60)):0;
+        const tot=Number(s.total)||0, rgt=Number(s.right)||0;
+        const items=Array.isArray(s.items)&&s.items.length
+          ? s.items
+          : (Array.isArray(s.errors)?s.errors.map(e=>Object.assign({},e,{ok:false})):[]);
+        const wrong=items.filter(it=>it&&!it.ok);
+        const right=items.filter(it=>it&&it.ok);
+        let detHtml="";
+        if(items.length){
+          const errLi=wrong.map(it=>"<li>❌ "+escHtml(it.subjEm?it.subjEm+" ":"")+escHtml(it.q)+(it.given?" — respondeu: <i>"+escHtml(it.given)+"</i>":"")+(it.expected?" (certo: <b>"+escHtml(it.expected)+"</b>)":"")+"</li>").join("");
+          const okLi=right.map(it=>"<li>✅ "+escHtml(it.subjEm?it.subjEm+" ":"")+escHtml(it.q)+(it.expected?" (<b>"+escHtml(it.expected)+"</b>)":"")+"</li>").join("");
+          detHtml="<details><summary>Ver detalhes ("+wrong.length+" erros, "+right.length+" acertos)</summary><ul>"+errLi+okLi+"</ul></details>";
+        }
+        return "<div class='rep-ses'><div class='rep-ses-hd'><span>"+when+"</span><span>⏱️ "+mins+" min · "+rgt+"/"+tot+" acertos</span></div>"+detHtml+"</div>";
+      }).join("");
+    }
+  }
+  renderPinConfig();
 }
+if($("btnPinSet")) $("btnPinSet").onclick=()=>{
+  const inp=$("pinNewIn");
+  const raw=String(inp?inp.value:"").trim();
+  if(!/^\d{4}$/.test(raw)){
+    if(typeof toast==="function") toast("Digite um PIN com 4 dígitos");
+    return;
+  }
+  savePinHash(hashPin(raw));
+  _paUnlocked=true;
+  if(inp) inp.value="";
+  renderPinConfig();
+  applyParentLockUI();
+  if(typeof toast==="function") toast("PIN salvo 🔒");
+};
+if($("btnPinRemove")) $("btnPinRemove").onclick=()=>{
+  savePinHash("");
+  _paUnlocked=false;
+  renderPinConfig();
+  applyParentLockUI();
+  if(typeof toast==="function") toast("PIN removido");
+};
+if($("btnPinUnlock")) $("btnPinUnlock").onclick=()=>{
+  const inp=$("pinUnlockIn");
+  const err=$("pinUnlockErr");
+  const raw=String(inp?inp.value:"").trim();
+  const saved=loadPinHash();
+  if(saved && hashPin(raw)===saved){
+    _paUnlocked=true;
+    if(inp) inp.value="";
+    if(err) err.textContent="";
+    applyParentLockUI();
+  }else{
+    if(err) err.textContent="PIN incorreto. Tente novamente.";
+  }
+};
+if($("btnPinForgot")) $("btnPinForgot").onclick=()=>{
+  const a=12+Math.floor(Math.random()*8);
+  const b=6+Math.floor(Math.random()*4);
+  _pinRecAns=a*b;
+  const qEl=$("pinRecoverQ");
+  if(qEl) qEl.textContent="Conta de adulto: "+a+" × "+b+" = ?";
+  const rIn=$("pinRecoverIn");
+  if(rIn) rIn.value="";
+  const box=$("pinRecoverBox");
+  if(box) box.style.display="";
+};
+if($("btnPinRecoverOk")) $("btnPinRecoverOk").onclick=()=>{
+  const rIn=$("pinRecoverIn");
+  const val=Number(String(rIn?rIn.value:"").trim());
+  const err=$("pinUnlockErr");
+  if(_pinRecAns!==null && Number.isFinite(val) && val===_pinRecAns){
+    savePinHash("");
+    _paUnlocked=false;
+    _pinRecAns=null;
+    const box=$("pinRecoverBox"); if(box) box.style.display="none";
+    if(rIn) rIn.value="";
+    if(err) err.textContent="";
+    renderPinConfig();
+    applyParentLockUI();
+    if(typeof toast==="function") toast("PIN removido");
+  }else{
+    if(err) err.textContent="Resposta incorreta. Tente novamente.";
+  }
+};
 $("btnNew").onclick=()=>{ attempts=0; showEx(); };
 $("btnNextEx").onclick=()=>{
   if(!advGo||advTk!==exToken) return; /* outro exercício xa pintou: ignora o toque atrasado */
@@ -4303,7 +4658,7 @@ const SYNC_LS_KEY="estudo_sync_v1";
 const SYNC_ALPHABET="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const SYNC_KEYS=["v","name","coins","totalEarned","totalSpent","exDone","exRight",
   "streakDay","streak","bestStreak","lastDay","owned","worn","board",
-  "subjectStats","curDif","difStreak","activeSession","simonBest",
+  "subjectStats","curDif","difStreak","activeSession","sessionLog","simonBest",
   "examenMateria","examen","examen1","examen2"];
 let _syncPushTimer=null;
 let _syncPushPending=false;
@@ -4358,6 +4713,8 @@ function renderSyncCard(){
   if(!disc||!conn) return;
   const connected=!!syncCfg.code;
   if(banner) banner.style.display=(connected&&syncCfg.mode==="parent")?"":"none";
+  if(typeof renderPinConfig==="function") renderPinConfig();
+  if(typeof applyParentLockUI==="function") applyParentLockUI();
   disc.style.display=connected?"none":"";
   conn.style.display=connected?"":"none";
   if(!connected) return;
@@ -4745,6 +5102,7 @@ function promoteRevisitVideo(){
         lesson:null
       };
     }
+    if(typeof archiveSession==="function") archiveSession(state.activeSession);
     state.activeSession=null;
     save();
     return promoted;

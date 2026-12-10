@@ -220,6 +220,31 @@ class SyncTests(unittest.TestCase):
             self.assertEqual(st2, 200)
             self.assertTrue(b2["sync_available"])
 
+    def test_8_session_log_synced_and_capped(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            app.SYNC_LOCAL_DIR = tmpdir
+            sessions = [{"id": i, "ok": i} for i in range(35)] + ["bad-entry"]
+            st_push, body_push, _ = self._req(
+                "POST",
+                "/sync/push",
+                {"code": "SESSION-LOG-01", "state": {"exDone": 1, "sessionLog": sessions}},
+                ip="10.0.0.18",
+            )
+            self.assertEqual(st_push, 200)
+            self.assertTrue(body_push["ok"])
+
+            st_pull, body_pull, _ = self._req(
+                "POST",
+                "/sync/pull",
+                {"code": "SESSION-LOG-01"},
+                ip="10.0.0.18",
+            )
+            self.assertEqual(st_pull, 200)
+            pulled = body_pull["state"]["sessionLog"]
+            self.assertEqual(len(pulled), 30)
+            self.assertEqual(pulled[0]["id"], 0)
+            self.assertEqual(pulled[-1]["id"], 29)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
