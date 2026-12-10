@@ -952,8 +952,8 @@ body.vid-open #mia{display:none!important}
   <!-- PAPÁS -->
   <div class="card" id="card-pa-lock" style="display:none">
     <h2>🔒 Área dos Papás</h2>
-    <p class="mut" style="font-size:13.5px;margin:0 0 10px">Digite o PIN de 4 dígitos para acessar relatórios, câmera e exames.</p>
-    <div class="row" style="align-items:center;gap:8px">
+    <p id="pinLockMsg" class="mut" style="font-size:13.5px;margin:0 0 10px">Digite o PIN de 4 dígitos para acessar relatórios, câmera e exames.</p>
+    <div id="pinUnlockRow" class="row" style="align-items:center;gap:8px">
       <input id="pinUnlockIn" type="password" inputmode="numeric" maxlength="4" placeholder="PIN (4 dígitos)" autocomplete="off" style="flex:1;min-width:130px;padding:10px;border:2px solid #dfe4f2;border-radius:10px;font:inherit;font-size:16px">
       <button class="big" id="btnPinUnlock" type="button">🔓 Entrar</button>
     </div>
@@ -2235,6 +2235,20 @@ function renderWallet(){
   const lvl=1+Math.floor(state.totalEarned/100);
   $("levelLine").textContent="Nivel "+lvl+" · "+fmt(state.totalEarned)+" monedas ganadas";
 }
+(function(){
+  const el=$("levelLine");
+  if(!el||typeof el.addEventListener!=="function") return;
+  let taps=0, firstAt=0;
+  el.addEventListener("click",()=>{
+    const now=Date.now();
+    if(!firstAt||now-firstAt>=2500){ taps=1; firstAt=now; return; }
+    taps++;
+    if(taps>=5){
+      taps=0; firstAt=0;
+      if(typeof setTab==="function") setTab("pa");
+    }
+  });
+})();
 function renderSubjects(){
   const g=$("subjects"); g.innerHTML="";
   Object.entries(SUBJECTS).forEach(([id,s])=>{
@@ -4399,8 +4413,29 @@ function savePinHash(h){
     else localStorage.setItem(PIN_LS_KEY,"");
   }catch(e){}
 }
+function isChildLinked(){
+  return !!(typeof syncCfg!=="undefined"&&syncCfg&&syncCfg.code&&syncCfg.mode==="child");
+}
 function isParentLocked(){
-  return !!loadPinHash() && !_paUnlocked && !(typeof syncCfg!=="undefined"&&syncCfg&&syncCfg.mode==="parent");
+  if(typeof syncCfg!=="undefined"&&syncCfg&&syncCfg.mode==="parent") return false;
+  if(_paUnlocked) return false;
+  return !!loadPinHash()||isChildLinked();
+}
+function syncParentNavVisibility(){
+  if(typeof document==="undefined"||typeof document.querySelector!=="function") return;
+  const btn=document.querySelector('#nav button[data-tab="pa"]');
+  if(btn&&btn.style) btn.style.display=isChildLinked()?"none":"";
+}
+function openAdultChallenge(){
+  const a=12+Math.floor(Math.random()*8);
+  const b=6+Math.floor(Math.random()*4);
+  _pinRecAns=a*b;
+  const qEl=$("pinRecoverQ");
+  if(qEl) qEl.textContent="Conta de adulto: "+a+" × "+b+" = ?";
+  const rIn=$("pinRecoverIn");
+  if(rIn) rIn.value="";
+  const box=$("pinRecoverBox");
+  if(box) box.style.display="";
 }
 function lockParentTab(){
   _paUnlocked=false;
@@ -4411,6 +4446,7 @@ function lockParentTab(){
   const rec=$("pinRecoverIn"); if(rec) rec.value="";
 }
 function applyParentLockUI(){
+  syncParentNavVisibility();
   const locked=isParentLocked();
   const lockCard=$("card-pa-lock");
   const isPa=!document.body||!document.body.dataset||!document.body.dataset.tab||document.body.dataset.tab==="pa";
@@ -4421,9 +4457,20 @@ function applyParentLockUI(){
   }
   if(lockCard) lockCard.style.display=(isPa&&locked)?"":"none";
   if(locked){
+    const hasPin=!!loadPinHash();
     const err=$("pinUnlockErr"); if(err) err.textContent="";
-    const box=$("pinRecoverBox"); if(box) box.style.display="none";
-    const inp=$("pinUnlockIn"); if(inp) inp.value="";
+    const row=$("pinUnlockRow"); if(row) row.style.display=hasPin?"":"none";
+    const forgot=$("btnPinForgot"); if(forgot) forgot.style.display=hasPin?"":"none";
+    const msg=$("pinLockMsg");
+    if(msg) msg.textContent=hasPin
+      ? "Digite o PIN de 4 dígitos para acessar relatórios, câmera e exames."
+      : "Área protegida no modo criança. Resolva a conta de adulto para acessar.";
+    if(hasPin){
+      const box=$("pinRecoverBox"); if(box) box.style.display="none";
+      const inp=$("pinUnlockIn"); if(inp) inp.value="";
+    }else{
+      openAdultChallenge();
+    }
   }
 }
 function renderPinConfig(){
@@ -4591,7 +4638,7 @@ if($("btnPinSet")) $("btnPinSet").onclick=()=>{
 };
 if($("btnPinRemove")) $("btnPinRemove").onclick=()=>{
   savePinHash("");
-  _paUnlocked=false;
+  _paUnlocked=true;
   renderPinConfig();
   applyParentLockUI();
   if(typeof toast==="function") toast("PIN removido");
@@ -4611,15 +4658,7 @@ if($("btnPinUnlock")) $("btnPinUnlock").onclick=()=>{
   }
 };
 if($("btnPinForgot")) $("btnPinForgot").onclick=()=>{
-  const a=12+Math.floor(Math.random()*8);
-  const b=6+Math.floor(Math.random()*4);
-  _pinRecAns=a*b;
-  const qEl=$("pinRecoverQ");
-  if(qEl) qEl.textContent="Conta de adulto: "+a+" × "+b+" = ?";
-  const rIn=$("pinRecoverIn");
-  if(rIn) rIn.value="";
-  const box=$("pinRecoverBox");
-  if(box) box.style.display="";
+  openAdultChallenge();
 };
 if($("btnPinRecoverOk")) $("btnPinRecoverOk").onclick=()=>{
   const rIn=$("pinRecoverIn");
@@ -4627,14 +4666,14 @@ if($("btnPinRecoverOk")) $("btnPinRecoverOk").onclick=()=>{
   const err=$("pinUnlockErr");
   if(_pinRecAns!==null && Number.isFinite(val) && val===_pinRecAns){
     savePinHash("");
-    _paUnlocked=false;
+    _paUnlocked=true;
     _pinRecAns=null;
     const box=$("pinRecoverBox"); if(box) box.style.display="none";
     if(rIn) rIn.value="";
     if(err) err.textContent="";
     renderPinConfig();
     applyParentLockUI();
-    if(typeof toast==="function") toast("PIN removido");
+    if(typeof toast==="function") toast("Área dos Papás liberada");
   }else{
     if(err) err.textContent="Resposta incorreta. Tente novamente.";
   }
@@ -4716,6 +4755,7 @@ function renderSyncCard(){
   const banner=$("parentModeBanner");
   const disc=$("syncDisconnected");
   const conn=$("syncConnected");
+  if(typeof syncParentNavVisibility==="function") syncParentNavVisibility();
   if(!disc||!conn) return;
   const connected=!!syncCfg.code;
   if(banner) banner.style.display=(connected&&syncCfg.mode==="parent")?"":"none";
@@ -4882,16 +4922,20 @@ function initSync(){
     }
   }catch(e){}
   renderSyncCard();
+  if(typeof syncParentNavVisibility==="function") syncParentNavVisibility();
   if(openedParent){
     _syncLastParentPullAt=Date.now();
     if(typeof setTab==="function") setTab("pa");
     pullCloudState({silent:true});
   }else if(connectedChild){
+    if(typeof document!=="undefined"&&document.body&&document.body.dataset&&document.body.dataset.tab==="pa"&&typeof isParentLocked==="function"&&isParentLocked()&&typeof setTab==="function") setTab("ex");
     pullCloudState({silent:true}).then(ok=>{ if(!ok) pushCloudState({force:false}); });
     if(typeof toast==="function") toast("Conectado à família ☁️");
   }else if(syncCfg.code&&syncCfg.mode==="parent"){
     _syncLastParentPullAt=Date.now();
     pullCloudState({silent:true});
+  }else if(syncCfg.code&&syncCfg.mode==="child"){
+    if(typeof document!=="undefined"&&document.body&&document.body.dataset&&document.body.dataset.tab==="pa"&&typeof isParentLocked==="function"&&isParentLocked()&&typeof setTab==="function") setTab("ex");
   }
 }
 if(typeof document!=="undefined"&&document.addEventListener){

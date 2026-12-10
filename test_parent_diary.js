@@ -130,9 +130,10 @@ function createHarness() {
   elements.set("card-pa-lock", lockCard);
   const allCards = [lockCard, ...paCards, exCard];
 
+  const paNavBtn = makeEl("", { dataset: { tab: "pa" } });
   const navBtns = [
     makeEl("", { dataset: { tab: "ex" } }),
-    makeEl("", { dataset: { tab: "pa" } })
+    paNavBtn
   ];
 
   const ctx = {
@@ -169,6 +170,10 @@ function createHarness() {
       visibilityState: "visible",
       hidden: false,
       addEventListener() {},
+      querySelector(sel) {
+        if (sel === '#nav button[data-tab="pa"]') return paNavBtn;
+        return null;
+      },
       querySelectorAll(sel) {
         if (sel === "#nav button") return navBtns;
         if (sel === ".card") return allCards;
@@ -215,6 +220,7 @@ function createHarness() {
     $,
     storage,
     paCards,
+    paNavBtn,
     exCard,
     lockCard,
     toasts,
@@ -450,6 +456,46 @@ function createHarness() {
   assert.strictEqual(lockCard.style.display, "none");
   assert(paCards.every(c => c.style.display === ""));
   assert.strictEqual(h.storage.get(evalIn("PIN_LS_KEY")) || "", "");
+}
+
+// Teste 6: Ocultação e bloqueio automático da aba Papás no modo criança vinculado vs modo pais
+{
+  const h = createHarness();
+  const { ctx, evalIn, $, paCards, paNavBtn, lockCard } = h;
+
+  // Cenário criança vinculada sem PIN
+  evalIn('syncCfg = { code: "FAM-7K2M-9P4Q", mode: "child", updatedAt: 0, lastSyncOkAt: 0, lastError: "" }');
+  ctx.syncParentNavVisibility();
+  assert.strictEqual(paNavBtn.style.display, "none");
+  assert.strictEqual(ctx.isParentLocked(), true);
+
+  ctx.setTab("pa");
+  assert(paCards.every(c => c.style.display === "none"), "Cards de Papás devem ficar ocultos no modo criança vinculado");
+  assert.strictEqual(lockCard.style.display, "");
+  assert.strictEqual($("pinUnlockRow").style.display, "none");
+  assert.strictEqual($("btnPinForgot").style.display, "none");
+  assert.strictEqual($("pinRecoverBox").style.display, "");
+
+  const m = $("pinRecoverQ").textContent.match(/(\d+)\s*×\s*(\d+)/);
+  assert(m, "Recuperação deve exibir multiplicação A × B");
+  $("pinRecoverIn").value = String(Number(m[1]) * Number(m[2]));
+  $("btnPinRecoverOk").onclick();
+  assert.strictEqual(ctx.isParentLocked(), false);
+  assert(paCards.every(c => c.style.display === ""), "Cards de Papás devem ficar visíveis após conta de adulto");
+
+  ctx.setTab("ex");
+  assert.strictEqual(ctx.isParentLocked(), true);
+  assert.strictEqual(paNavBtn.style.display, "none");
+
+  // Cenário pais vinculados
+  evalIn('syncCfg.mode = "parent"');
+  ctx.syncParentNavVisibility();
+  assert.strictEqual(paNavBtn.style.display, "");
+  assert.strictEqual(ctx.isParentLocked(), false);
+
+  ctx.setTab("pa");
+  assert(paCards.every(c => c.style.display === ""), "Cards de Papás devem aparecer no modo pais");
+  assert.strictEqual(lockCard.style.display, "none");
 }
 
 console.log("ALL PARENT DIARY & PIN TESTS PASSED");

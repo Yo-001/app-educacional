@@ -27,6 +27,7 @@ Atualizado em 2026-11-18. Base: `029ca95` + `docs/`.
 | PAI-02 | — | Acompanhamento à distância na nuvem (`FAM-XXXX-XXXX`, `?familia=...`, GCS `estudo-tts-cache-514315`, modo criança vs. pais somente leitura) | `backend/app.py`, `index.html`, `test_sync.py` (7/7), `test_sync_front.js` OK |
 | PAI-01 | — | Diário de Sessões (data, minutos ativos, acertos/erros detalhados) + PIN na aba Papás + boletim semanal | `index.html`, `backend/app.py`, `test_parent_diary.js`, `test_sync.py` (8/8) |
 | PWA-01 | — | PWA auto-atualizável (`manifest.json`, ícones da Mía `assets/icon-192.png` / `assets/icon-512.png`, `sw.js` network-first com `no-cache`) + links diretos `?crianca=` e `?familia=` | `manifest.json`, `sw.js`, `index.html`, `assets/icon-192.png`, `assets/icon-512.png`, `test_pwa.js` |
+| PAI-03 | — | Ocultação do botão Papás no `#nav` (`syncParentNavVisibility`) e bloqueio automático da aba com PIN ou desafio de adulto (`A × B`) em `#card-pa-lock` no modo `child` (`?crianca=`), com atalho discreto de 5 toques em `#levelLine` para manutenção; modo `parent` (`?familia=`) livre | `index.html`, `docs/DECISOES.md` (`DEC-014`) |
 
 ## Bloqueado
 
