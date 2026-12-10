@@ -4,7 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>🐱 Estudio y Monedas — PWA offline</title>
-<meta name="theme-color" content="#4a7cff">
+<meta name="theme-color" content="#be1945">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 @font-face{font-family:"Fredoka";src:url("assets/fonts/fredoka-latin.woff2") format("woff2");font-weight:300 700;font-display:swap}
 @font-face{font-family:"Nunito";src:url("assets/fonts/nunito-latin.woff2") format("woff2");font-weight:300 900;font-display:swap}
@@ -903,6 +908,7 @@ body.vid-open #mia{display:none!important}
     <button data-tab="shop"><svg><use href="#i-bag"/></svg>Tienda</button>
     <button data-tab="pa"><svg><use href="#i-people"/></svg>Papás</button>
   </nav>
+  <div id="installBanner" style="display:none;margin:0 0 10px"><button class="big" id="btnInstallApp" type="button" style="width:100%">📲 Instalar app da Mía na tela inicial</button></div>
 
   <!-- EJERCICIOS -->
   <div class="card" id="card-ex" data-tab="ex">
@@ -4847,6 +4853,7 @@ async function pullCloudState(opts){
 }
 function initSync(){
   let openedParent=false;
+  let connectedChild=false;
   try{
     const sp=new URLSearchParams(location.search||"");
     const norm=formatFamilyCode(sp.get("familia"));
@@ -4860,6 +4867,18 @@ function initSync(){
       const cleanUrl=location.pathname+(qs?"?"+qs:"")+(location.hash||"");
       if(typeof history!=="undefined"&&history.replaceState) history.replaceState(null,"",cleanUrl);
       openedParent=true;
+    }else{
+      const normChild=formatFamilyCode(sp.get("crianca")||sp.get("child"));
+      if(normChild){
+        syncCfg={code:normChild,mode:"child",updatedAt:0,lastSyncOkAt:0,lastError:""};
+        saveSyncCfg();
+        sp.delete("crianca");
+        sp.delete("child");
+        const qs=sp.toString();
+        const cleanUrl=location.pathname+(qs?"?"+qs:"")+(location.hash||"");
+        if(typeof history!=="undefined"&&history.replaceState) history.replaceState(null,"",cleanUrl);
+        connectedChild=true;
+      }
     }
   }catch(e){}
   renderSyncCard();
@@ -4867,6 +4886,9 @@ function initSync(){
     _syncLastParentPullAt=Date.now();
     if(typeof setTab==="function") setTab("pa");
     pullCloudState({silent:true});
+  }else if(connectedChild){
+    pullCloudState({silent:true}).then(ok=>{ if(!ok) pushCloudState({force:false}); });
+    if(typeof toast==="function") toast("Conectado à família ☁️");
   }else if(syncCfg.code&&syncCfg.mode==="parent"){
     _syncLastParentPullAt=Date.now();
     pullCloudState({silent:true});
@@ -6284,6 +6306,35 @@ promoteRevisitVideo();
 renderWallet(); renderSubjects(); renderShop(); renderReport(); renderAvatar(); updateExamUI();
 renderBoard(); renderBoardBar(); initChat(); setTab("ex");
 initSync();
+let _deferredInstallPrompt=null;
+if(typeof window!=="undefined"&&window.addEventListener){
+  window.addEventListener("beforeinstallprompt",e=>{
+    e.preventDefault();
+    _deferredInstallPrompt=e;
+    const b=$("installBanner");
+    if(b) b.style.display="";
+  });
+  window.addEventListener("appinstalled",()=>{
+    _deferredInstallPrompt=null;
+    const b=$("installBanner");
+    if(b) b.style.display="none";
+    if(typeof toast==="function") toast("App instalado na tela inicial! 🎉");
+  });
+}
+if($("btnInstallApp")){
+  $("btnInstallApp").onclick=async ()=>{
+    if(!_deferredInstallPrompt) return;
+    const p=_deferredInstallPrompt;
+    _deferredInstallPrompt=null;
+    p.prompt();
+    try{ await p.userChoice; }catch(e){}
+    const b=$("installBanner");
+    if(b) b.style.display="none";
+  };
+}
+if(typeof navigator!=="undefined"&&"serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
+  navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});
+}
 renderVideoBanner();
 Mia.init();
 const _openedVidNotice=maybeShowPendingVideoNotice();
