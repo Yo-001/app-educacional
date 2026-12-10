@@ -928,6 +928,8 @@ body.vid-open #mia{display:none!important}
       <div class="q" id="exQ"></div>
       <div class="opts" id="exOpts"></div>
       <div class="feedback" id="exFb"></div>
+      <button class="ghost" id="btnExHint" type="button" style="width:100%;margin-top:8px;background:var(--gold-soft);color:var(--gold-ink);font-weight:800">💡 Me ayuda, Mía</button>
+      <div id="exHintBox" style="display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:#fff8ec;border:1.5px solid var(--gold);font-size:14px;line-height:1.45"></div>
       <button class="btn-primary" id="btnNextEx" style="display:none;margin-top:14px">Siguiente <svg><use href="#i-arrow"/></svg></button>
       <div class="row" style="margin-top:8px">
         <button class="ghost" id="btnNew" style="flex:1">Nuevo ejercicio</button>
@@ -1090,14 +1092,25 @@ body.vid-open #mia{display:none!important}
   <!-- CHAT DO GATO (IA) -->
   <div class="card" id="card-chat" data-tab="chat">
     <h2>💬 Habla con Mía <button id="btnEditName" title="Cambiar el nombre" style="background:none;border:none;cursor:pointer;font-size:15px;vertical-align:1px;opacity:.75">✏️</button></h2>
-    <div class="mut" style="font-size:13px;margin-bottom:8px" id="chatHint">La princesa te escucha 🎤 — toca el micro y habla con calma, a tu ritmo.</div>
+    <div class="mut" style="font-size:13px;margin-bottom:8px" id="chatHint">Toca 🎤 para hablar o 📷 para mostrar tu deber a Mía.</div>
     <div class="row" id="nameRow" style="margin-bottom:8px">
       <input id="chatName" placeholder="¿Cómo te llamas? Escribe aquí…" style="flex:1">
     </div>
     <div id="chatLog"></div>
     <div id="chatTyping">Mía está pensando…</div>
+    <div id="chatPhotoBar" style="display:none;align-items:center;gap:8px;margin-bottom:8px;padding:6px 10px;border-radius:12px;background:#fff8ec;border:1.5px solid var(--gold)">
+      <img id="chatPhotoPrev" alt="Foto del deber" style="width:44px;height:44px;object-fit:cover;border-radius:8px">
+      <span id="chatPhotoLabel" style="flex:1;font-size:13px;font-weight:700">📷 Foto del deber lista</span>
+      <button class="ghost" id="btnChatPhotoClear" type="button" style="padding:4px 8px">✖️</button>
+    </div>
+    <div id="homeworkModeBar" style="display:none;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:6px 10px;border-radius:12px;background:#eef5ff;font-size:13px;font-weight:700">
+      <span>📚 Modo deberes activo con Mía</span>
+      <button class="ghost" id="btnHomeworkDone" type="button" style="padding:4px 8px">✅ Terminar deber</button>
+    </div>
     <div class="composer">
       <button class="send" id="btnMic" title="Hablar" style="background:var(--paper-2);color:var(--ink)">🎤</button>
+      <input type="file" id="chatPhotoIn" accept="image/*" capture="environment" style="display:none">
+      <button class="send" id="btnChatPhoto" type="button" title="Foto del deber" style="background:var(--gold-soft);color:var(--gold-ink)">📷</button>
       <input id="chatIn" placeholder="Escríbele a Mía…" autocomplete="off">
       <button class="send" id="btnChatSend" title="Enviar"><svg><use href="#i-send"/></svg></button>
     </div>
@@ -2354,6 +2367,7 @@ function paintExercise(ex,after,timer){
   deckTimer=timer||0; /* o reloxo é deste exercício (0 = práctica solta) */
   ex=withDif(ex);
   curEx=ex; exAnswered=false;
+  if(typeof resetExerciseHint==="function") resetExerciseHint();
   $("exQ").textContent=ex.q; $("exFb").textContent=""; $("exFb").className="feedback";
   prefetchTTS(ex.q);
   $("exQ").style.cursor="pointer"; $("exQ").title="Toca para escuchar a Mía"; $("exQ").onclick=()=>speak(ex.q);
@@ -2881,6 +2895,7 @@ function archiveSession(ses){
 }
 function registerResult(ok,say,meta){
   attempts=0; // nuevo ejercicio (showEx)
+  const hb=$("btnExHint"); if(hb) hb.style.display="none";
   state.exDone++;
   recordSessionResult(ok,meta);
   if(curSubj&&SUBJECTS[curSubj]){
@@ -4179,11 +4194,15 @@ async function speakChat(reply){
 }
 /* pide a resposta ao gato. Separado de sendChat porque o micrófono pode lanzala por adiantado,
    mentres a nena aínda está a rematar a frase (ver o bloque do micrófono). */
-async function askChat(text, signal){
+async function askChat(text, signal, opts){
   const ctx=(curSubj && SUBJECTS[curSubj])?("Practicando "+SUBJECTS[curSubj].nm):(deckLabel?("Repasando "+deckLabel):"");
-  const opts={method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({text:text, name:state.name||"", context:ctx, messages:chatHist.slice(-12)}), signal:signal};
-  const r=await fetch(BACKEND_URL+"/chat",opts);
+  const payload={text:text, name:state.name||"", context:ctx, messages:chatHist.slice(-12)};
+  if(opts && opts.mode) payload.mode=opts.mode;
+  else if(typeof chatHomeworkMode!=="undefined" && chatHomeworkMode) payload.mode="homework";
+  if(opts && opts.image){ payload.image=opts.image; payload.mode="homework"; }
+  const reqOpts={method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload), signal:signal};
+  const r=await fetch(BACKEND_URL+"/chat",reqOpts);
   if(!r.ok){
     let msg=""; try{ const j=await r.json(); msg=(j&&j.error)||""; }catch(_){}
     const err=new Error(msg||("HTTP "+r.status)); err.status=r.status; throw err;
@@ -4192,17 +4211,35 @@ async function askChat(text, signal){
   return ((d&&d.text)||"").trim()||"No te he entendido… ¿me lo repites tú?";
 }
 async function sendChat(text, pre){
-  text=(text||"").trim(); if(!text||chatBusy) return;
+  text=(text||"").trim();
+  var hasPhoto=(typeof pendingChatPhoto==="string" && pendingChatPhoto);
+  if((!text && !hasPhoto)||chatBusy) return;
+  var msgText=text||"📷 Ayúdame con este deber";
+  var photo=hasPhoto?pendingChatPhoto:"";
   /* el nombre se fija SOLO en el campo dedicado (#chatName); cualquier mensaje libre va al gato —
      antes el primer mensaje "hola gatito" quedaba grabado como nombre para siempre */
-  addMsg("kid",text); $("chatIn").value="";
+  var msgEl=addMsg("kid",msgText);
+  if(photo && msgEl && typeof document!=="undefined" && typeof document.createElement==="function"){
+    var th=document.createElement("img");
+    th.src=photo; th.alt="Foto del deber";
+    th.style.maxWidth="140px"; th.style.maxHeight="140px"; th.style.borderRadius="10px";
+    th.style.display="block"; th.style.marginTop="6px"; th.style.objectFit="cover";
+    var bub=(msgEl.children&&msgEl.children[0])||msgEl;
+    if(bub && typeof bub.appendChild==="function") bub.appendChild(th);
+  }
+  if(photo){
+    if(typeof clearChatPhoto==="function") clearChatPhoto();
+    else pendingChatPhoto="";
+    if(typeof setHomeworkMode==="function") setHomeworkMode(true);
+  }
+  $("chatIn").value="";
   chatBusy=true; $("chatTyping").style.display=""; $("btnChatSend").disabled=true;
   if(typeof onMiaBusy==="function") onMiaBusy();
   try{
     /* pre: respuesta ya pedida por adelantado; si se abortó o falló, se pide ahora */
-    let reply=pre?await pre.catch(()=>""):"";
-    if(!reply) reply=await askChat(text);
-    chatHist.push({role:"user",content:text},{role:"assistant",content:reply});
+    let reply=(!photo && pre)?await pre.catch(()=>""):"";
+    if(!reply) reply=await askChat(msgText, undefined, photo?{image:photo, mode:"homework"}:undefined);
+    chatHist.push({role:"user",content:msgText},{role:"assistant",content:reply});
     if(chatHist.length>16) chatHist=chatHist.slice(-16);
     addMsg("cat",reply); speakChat(reply);
   }catch(e){
@@ -5070,6 +5107,107 @@ $("btnBlitz").onclick=()=>{
   const bag=pool.slice(); for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=bag[i];bag[i]=bag[j];bag[j]=t;}
   startDeck(bag.slice(0,12),"⚡ Relámpago",20,8);
 };
+/* ============== DEVER DE CASA AO VIVO (TUT-01) ============== */
+var pendingChatPhoto="", chatHomeworkMode=false, exHintStep=0, exHintBusy=false;
+function clearChatPhoto(){
+  pendingChatPhoto="";
+  var bar=$("chatPhotoBar"); if(bar) bar.style.display="none";
+  var prev=$("chatPhotoPrev"); if(prev) prev.src="";
+  var inp=$("chatPhotoIn"); if(inp) inp.value="";
+}
+function setHomeworkMode(on){
+  chatHomeworkMode=!!on;
+  var bar=$("homeworkModeBar");
+  if(bar) bar.style.display=chatHomeworkMode?"flex":"none";
+}
+if($("btnChatPhoto")) $("btnChatPhoto").onclick=()=>{ var inp=$("chatPhotoIn"); if(inp) inp.click(); };
+if($("chatPhotoIn")) $("chatPhotoIn").onchange=async e=>{
+  var file=e&&e.target&&e.target.files&&e.target.files[0];
+  if(!file) return;
+  try{
+    var dataURL=await fotoComprimida(file, 1200, 0.78);
+    pendingChatPhoto=dataURL;
+    var prev=$("chatPhotoPrev"); if(prev) prev.src=dataURL;
+    var bar=$("chatPhotoBar"); if(bar) bar.style.display="flex";
+    var inp=$("chatIn"); if(inp && typeof inp.focus==="function") inp.focus();
+  }catch(_){
+    if(typeof toast==="function") toast("No pude cargar la foto. Intenta con otra.");
+  }
+};
+if($("btnChatPhotoClear")) $("btnChatPhotoClear").onclick=clearChatPhoto;
+if($("btnHomeworkDone")) $("btnHomeworkDone").onclick=()=>{ setHomeworkMode(false); clearChatPhoto(); };
+
+function offlineExerciseHint(ex, step){
+  var tipo=(ex&&ex.tipo)||"";
+  if(tipo==="vf") return "Lee la frase despacio y fíjate en cada detalle para decidir si es verdadera o falsa.";
+  if(tipo==="ordenar") return "Piensa primero cuál va al principio y cuál va al final; luego coloca los del medio.";
+  if(tipo==="parejas") return "Empieza por las parejas que reconozcas enseguida; así te quedan menos dudas.";
+  if(tipo==="dis"||tipo==="escri") return "Vuelve a leer la pregunta con calma y piensa en las palabras clave de la respuesta.";
+  if(tipo==="papel") return "Hazlo paso a paso en tu cuaderno leyendo el enunciado otra vez.";
+  if(step===1) return "Lee bien la pregunta y descarta primero las opciones que seguro no encajan.";
+  if(step===2) return "Fíjate en las pistas del enunciado y compara las opciones que quedan.";
+  return "Vuelve a leer con calma y elige la opción que tenga más sentido con lo que sabes.";
+}
+function resetExerciseHint(){
+  exHintStep=0; exHintBusy=false;
+  var box=$("exHintBox"); if(box){ box.textContent=""; box.style.display="none"; }
+  var btn=$("btnExHint"); if(btn){ btn.disabled=false; btn.style.display=""; btn.textContent="💡 Me ayuda, Mía"; }
+}
+async function requestExerciseHint(){
+  if(exHintBusy || !curEx || (typeof exAnswered!=="undefined" && exAnswered) || exHintStep>=3) return;
+  var reqEx=curEx;
+  exHintStep++;
+  exHintBusy=true;
+  var btn=$("btnExHint");
+  if(btn){ btn.disabled=true; btn.textContent="💡 Mía está pensando…"; }
+  var ctx=(typeof curSubj!=="undefined" && curSubj && typeof SUBJECTS!=="undefined" && SUBJECTS[curSubj])
+    ? ("Practicando "+SUBJECTS[curSubj].nm)
+    : ((typeof deckLabel!=="undefined" && deckLabel)?("Repasando "+deckLabel):"");
+  var payload={
+    mode:"hint",
+    name:(typeof state!=="undefined" && state && state.name)||"",
+    context:ctx,
+    text:"Dame la pista "+exHintStep+" sin darme la respuesta.",
+    exercise:{
+      q:reqEx.q,
+      tipo:reqEx.tipo||"",
+      tema:reqEx.tema||"",
+      opts:Array.isArray(reqEx.opts)?reqEx.opts:[],
+      hintStep:exHintStep
+    }
+  };
+  var reply="";
+  try{
+    var r=await fetch(BACKEND_URL+"/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+    if(r && r.ok){
+      var d=await r.json();
+      reply=((d&&d.text)||"").trim();
+    }
+  }catch(_){}
+  if(!reply) reply=offlineExerciseHint(reqEx, exHintStep);
+  if(reqEx!==curEx || (typeof exAnswered!=="undefined" && exAnswered)){
+    exHintBusy=false;
+    return;
+  }
+  var box=$("exHintBox");
+  if(box){ box.textContent=reply; box.style.display="block"; }
+  if(typeof speak==="function") speak(reply, undefined, true);
+  if(btn){
+    if(exHintStep>=3){
+      btn.disabled=true;
+      btn.textContent="💡 Ya tienes las 3 pistas (3/3)";
+    }else{
+      btn.disabled=false;
+      btn.textContent="💡 Otra pista ("+exHintStep+"/3)";
+    }
+  }
+  exHintBusy=false;
+}
+if($("btnExHint")) $("btnExHint").onclick=requestExerciseHint;
 /* ======= 🎓 Generación con IA (backend Cloud Run + fallback offline) ======= */
 const EXAM_SUBJECT_NAMES={mat:"Matemáticas",ingles:"Inglés",nat:"Ciencias Naturales",soc:"Ciencias Sociales",cast:"Castellano",gal:"Gallego"};
 async function generarIA(texto,topicos,materia){

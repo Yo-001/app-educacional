@@ -377,6 +377,7 @@ def _llm_post(payload_obj, timeout=60, use_flash_backup=False):
             return _post_vertex(payload_obj, timeout, use_flash_backup)
         raise
 MAX_BODY = 200_000
+MAX_BODY_CHAT_IMG = 2_000_000
 MAX_BODY_OCR = 8_000_000  # fotos comprimidas chegan a ~1 MB cada
 MAX_BODY_SYNC = 150_000
 RATE_LIMIT = 30   # /generate e /ocr, por hora por IP
@@ -560,26 +561,77 @@ Reglas:
 - Temas seguros solo: escuela, animales, juegos, chistes, familia, hobbies. Si pide algo inapropiado, o habla de miedo o tristeza fuerte, responde con calma y sugiere contárselo a sus padres.
 - Nunca hables de política, violencia, romance ni nada de adultos."""
 
+HOMEWORK_EXTRA = """
+Modo DEBERES EN VIVO (tutora particular socrática de 3.º de Primaria):
+- Analiza la foto o el enunciado y nombra brevemente el ejercicio que ves para mantener el contexto con la niña.
+- NUNCA des la respuesta final directa en el primer pedido.
+- Explica en 1 frase sencilla y haz 1 pregunta guiada corta (máximo 45 palabras, sin emojis ni símbolos raros, con puntuación fluida para TTS).
+- Si la foto está borrosa, oscura o ilegible, pídele con cariño otra foto con más luz o que te lea el enunciado."""
 
-def call_chat(messages, name, text, context=""):
+HINT_EXTRA = """
+Modo PISTA PROGRESIVA (paso {step}/3):
+- Da APENAS una pista corta y cariñosa en 1 o 2 frases (máximo 35 palabras, sin emojis ni símbolos raros, con puntuación fluida para TTS).
+- NUNCA digas la respuesta final ni cuál opción marcar.
+- Paso 1: recuerda el concepto suave sin resolver.
+- Paso 2: pon un ejemplo parecido corto o ayuda a descartar una trampa o respuesta distractora.
+- Paso 3: guía casi hasta la solución dejando el último paso para la niña."""
+
+
+def call_chat(messages, name, text, context="", mode="", image="", exercise=None):
     """Resposta curta de Mía; histórico saneado (≤14 msgs, ≤600 car)."""
     sys_prompt = CHAT_SYSTEM.replace("{name}", name or "pequeña")
     ctx = clean_str(context, 200)
     if ctx:
         sys_prompt += "\nContexto actual: " + ctx
+    temperature = 0.75
+    max_tokens = 130
+    if mode == "homework":
+        sys_prompt += HOMEWORK_EXTRA
+        max_tokens = 180
+    elif mode == "hint":
+        try:
+            raw_step = int((exercise or {}).get("hintStep") or 1)
+        except (TypeError, ValueError):
+            raw_step = 1
+        step = max(1, min(3, raw_step))
+        sys_prompt += HINT_EXTRA.replace("{step}", str(step))
+        if isinstance(exercise, dict):
+            ex_lines = []
+            for label, key, lim in (("Pregunta", "q", 300), ("Tipo", "tipo", 20), ("Tema", "tema", 80)):
+                val = clean_str(str(exercise.get(key) or ""), lim)
+                if val:
+                    ex_lines.append(f"{label}: {val}")
+            raw_opts = exercise.get("opts")
+            if isinstance(raw_opts, list):
+                opts = [clean_str(str(o), 80) for o in raw_opts[:6] if isinstance(o, (str, int, float))]
+                opts = [o for o in opts if o]
+                if opts:
+                    ex_lines.append("Opciones: " + " | ".join(opts))
+            if ex_lines:
+                sys_prompt += "\nEjercicio actual:\n" + "\n".join(ex_lines)
+        max_tokens = 140
+        temperature = 0.6
     msgs = [{"role": "system", "content": sys_prompt}]
     for m in (messages or [])[-14:]:
         if isinstance(m, dict) and m.get("role") in ("user", "assistant") \
                 and isinstance(m.get("content"), str):
             msgs.append({"role": m["role"], "content": clean_str(m["content"], 600)})
-    msgs.append({"role": "user", "content": clean_str(text, 600)})
+    clean_text = clean_str(text, 600)
+    if image:
+        user_content = [
+            {"type": "text", "text": clean_text or "Ayúdame con este deber de la foto paso a paso, sin darme la respuesta hecha."},
+            {"type": "image_url", "image_url": {"url": image}},
+        ]
+    else:
+        user_content = clean_text
+    msgs.append({"role": "user", "content": user_content})
     payload = {
         "model": MODEL,
-        "temperature": 0.75,
-        "max_tokens": 130,
+        "temperature": temperature,
+        "max_tokens": max_tokens,
         "messages": msgs,
     }
-    data = _llm_post(payload, timeout=60)
+    data = _llm_post(payload, timeout=60, use_flash_backup=bool(image))
     content = data["choices"][0]["message"]["content"]
     return (content or "").strip()[:800]
 
@@ -1440,7 +1492,8 @@ class H(BaseHTTPRequestHandler):
             n = 0
         limit = (
             MAX_BODY_OCR if self.path == "/ocr"
-            else (MAX_BODY_SYNC if self.path in ("/sync/push", "/sync/pull") else MAX_BODY)
+            else (MAX_BODY_CHAT_IMG if self.path == "/chat"
+                  else (MAX_BODY_SYNC if self.path in ("/sync/push", "/sync/pull") else MAX_BODY))
         )
         if n <= 0 or n > limit:
             return self._json(400, {"error": "cuerpo inválido o demasiado grande"})
@@ -1465,16 +1518,30 @@ class H(BaseHTTPRequestHandler):
         self._do_generate(reqj)
 
     def _do_chat(self, reqj):
+        mode = clean_str(str(reqj.get("mode") or ""), 20).lower()
+        if mode not in ("", "homework", "hint"):
+            mode = ""
+        raw_img = reqj.get("image")
+        image = ""
+        if raw_img is not None and raw_img != "":
+            if not (isinstance(raw_img, str)
+                    and re.match(r"^data:image/(jpeg|jpg|png|webp);base64,", raw_img)
+                    and len(raw_img) <= 1_800_000):
+                return self._json(400, {"error": "foto inválida"})
+            image = raw_img
         text = clean_str(reqj.get("text", ""), 600)
-        if not text:
+        if not text and not image:
             return self._json(400, {"error": "mensaje vacío"})
+        if image and not text:
+            text = "Ayúdame con este deber de la foto paso a paso."
         if not API_KEY:
             return self._json(503, {"error": "chat no configurado"})
         name = clean_str(reqj.get("name", ""), 30)
         hist = reqj.get("messages") if isinstance(reqj.get("messages"), list) else []
         context = clean_str(reqj.get("context", ""), 200)
+        exercise = reqj.get("exercise") if isinstance(reqj.get("exercise"), dict) else None
         try:
-            reply = call_chat(hist, name, text, context)
+            reply = call_chat(hist, name, text, context, mode=mode, image=image, exercise=exercise)
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", "ignore")[:300]
             return self._json(502, {"error": "IA " + str(e.code), "detalle": body})

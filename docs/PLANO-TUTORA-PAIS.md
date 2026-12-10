@@ -6,9 +6,9 @@ Plano para ajudar pais sem tempo a acompanhar o estudo diário dos filhos com tu
 
 | ID | Item | Pri | Estado | Escopo enxuto |
 |---|---|---|---|---|
-| `PAI-01` | **Item 1 · Diário de Sessões e Relatório dos Pais com PIN** | P0 | `planejado` | Histórico local de sessões (data, minutos ativos, matéria, acertos/erros detalhados por questão), proteção por PIN na aba **Papás** e boletim semanal consolidado (absorve `OSA-03`). |
-| `PAI-02` | **Item 2 · Acompanhamento à Distância (Sincronização na Nuvem)** | P0 | `em processo` | Código da família (`FAM-XXXX-XXXX`), link direto `?familia=...`, persistência no bucket GCS privado `estudo-tts-cache-514315` (`DEC-011`), modo criança (envio automático) vs. modo pais (somente leitura) com `localStorage` como cache offline. |
-| `TUT-01` | **Item 3 · Modo "Dever de Casa ao Vivo" com a Mía** | P1 | `planejado` | Foto do dever de casa direto no chat + botão **"Me ajuda"** nos exercícios para a Mía dar pistas progressivas por voz/texto sem entregar a resposta pronta. |
+| `PAI-01` | **Item 1 · Diário de Sessões e Relatório dos Pais com PIN** | P0 | `feito` | Histórico local de sessões (data, minutos ativos, matéria, acertos/erros detalhados por questão), proteção por PIN na aba **Papás** e boletim semanal consolidado (absorve `OSA-03`). |
+| `PAI-02` | **Item 2 · Acompanhamento à Distância (Sincronização na Nuvem)** | P0 | `feito` | Código da família (`FAM-XXXX-XXXX`), link direto `?familia=...`, persistência no bucket GCS privado `estudo-tts-cache-514315` (`DEC-011`), modo criança (envio automático) vs. modo pais (somente leitura) com `localStorage` como cache offline. |
+| `TUT-01` | **Item 3 · Modo "Dever de Casa ao Vivo" com a Mía** | P1 | `feito` | Foto do dever de casa direto no chat + botão **"Me ajuda"** nos exercícios para a Mía dar pistas progressivas por voz/texto sem entregar a resposta pronta. |
 | `EXM-01` | **Item 4 · Plano Tranquilo até o Exame** | P1 | `planejado` | Cadastro de vários exames com matéria e data, distribuição automática em metas diárias curtas (10–15 min) e repetição espaçada priorizando os erros, alinhado a `NIV-03`. |
 
 ## 2. Critérios de aceite por item
