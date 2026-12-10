@@ -897,7 +897,6 @@ body.vid-open #mia{display:none!important}
       <aside class="note"><span class="tape"></span><b>¡Hola!</b> Soy Mía, la princesa. Elige una asignatura, responde bien y gana monedas para tus premios 👑</aside>
       <h2 class="h2">¿Qué toca <mark>hoy</mark>?</h2>
       <div id="vidBanner" class="vid-banner" style="display:none" role="region" aria-label="Vídeo de repaso de Mía"></div>
-      <div id="examReviews" class="exam-rev" style="display:none" aria-label="Repaso próximos exames"></div>
       <div class="grid-subj" id="subjects"></div>
       <div class="utils">
         <button class="util" id="btnPractice"><svg><use href="#i-repeat"/></svg><span>Práctica<b>tus fotos · 24</b></span></button>
@@ -955,6 +954,7 @@ body.vid-open #mia{display:none!important}
   <div class="card" id="card-rev" data-tab="rev">
     <h2>📚 Repaso del examen</h2>
     <div class="mut" style="font-size:14px;margin-bottom:10px">¡Toca un libro para repasar lo que entra en el examen!</div>
+    <div id="examReviews" class="exam-rev" style="display:none" aria-label="Repaso próximos exames"></div>
     <div class="row" style="gap:10px">
       <button class="big" id="btnRev1" style="flex:1;padding:22px 10px;font-size:17px;font-weight:800">📗 Repaso 1<br><span style="font-size:12px;font-weight:600">10 ejercicios</span></button>
       <button class="big" id="btnRev2" style="flex:1;padding:22px 10px;font-size:17px;font-weight:800">📙 Repaso 2<br><span style="font-size:12px;font-weight:600" id="rev2Hint">domingo 🔒</span></button>
@@ -1785,7 +1785,7 @@ const Mia=(()=>{
                "¡Qué bien lo estás haciendo!",
                "¿Jugamos un poquito más?",
                "¡Hola! ¡Qué ganas de aprender jugando juntos!"];
-  const OBS_SEL=".top,#speech,.note,.h2,#vidBanner,.q,.opts,.feedback,#btnNextEx,#exercise .row,.grid-subj,.utils,#chatLog,.composer,#chatTyping,#card-rev .row,#cats,#goal,#items,#board,#stkBar,#card-cam textarea,#card-cam input,#card-examen textarea,.rep,.verdict,.co-art,.mem,.fallbox,.simon,.tres,.aho,.keys,.g2048,.mines,[role='dialog'],.modal,.toast.on";
+  const OBS_SEL=".top,#speech,.note,.h2,#vidBanner,.q,.opts,.feedback,#btnNextEx,#exercise .row,.grid-subj,.utils,#chatLog,.composer,#chatTyping,#examReviews,#card-rev .row,#cats,#goal,#items,#board,#stkBar,#card-cam textarea,#card-cam input,#card-examen textarea,.rep,.verdict,.co-art,.mem,.fallbox,.simon,.tres,.aho,.keys,.g2048,.mines,[role='dialog'],.modal,.toast.on";
   const still=matchMedia("(prefers-reduced-motion: reduce)");
   const rnd=(a,b)=>a+Math.random()*(b-a);
   let el=null,box=null,vid=null,ready=false,canAnim=false,wantTalk=false,timer=0,ct=0,off=0,x=0,y=0,tutorMode=false;

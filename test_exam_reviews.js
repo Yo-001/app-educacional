@@ -33,6 +33,11 @@ const castRev = reviews.find(r => r.id === "cast");
 assert(!castRev.exercicios[6].q.includes("después de llover"), "cast #7 não pode dar spoiler da dedução");
 
 const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+const revStart = html.indexOf('id="card-rev"');
+const tiendaStart = html.indexOf("<!-- TIENDA -->");
+const examRevPos = html.indexOf('id="examReviews"');
+assert(revStart !== -1 && tiendaStart !== -1 && examRevPos !== -1, "Seções card-rev / examReviews não encontradas");
+assert(examRevPos > revStart && examRevPos < tiendaStart, "examReviews deve estar dentro de #card-rev e não em #card-ex");
 const script = html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/i)[1];
 const start = script.indexOf("function paintPapel(");
 const end = script.indexOf("function startDeck(");
