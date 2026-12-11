@@ -29,6 +29,7 @@ Atualizado em 2026-11-18. Base: `029ca95` + `docs/`.
 | PWA-01 | — | PWA auto-atualizável (`manifest.json`, ícones da Mía `assets/icon-192.png` / `assets/icon-512.png`, `sw.js` network-first com `no-cache`) + links diretos `?crianca=` e `?familia=` | `manifest.json`, `sw.js`, `index.html`, `assets/icon-192.png`, `assets/icon-512.png`, `test_pwa.js` |
 | PAI-03 | — | Ocultação do botão Papás no `#nav` (`syncParentNavVisibility`) e bloqueio automático da aba com PIN ou desafio de adulto (`A × B`) em `#card-pa-lock` no modo `child` (`?crianca=`), com atalho discreto de 5 toques em `#levelLine` para manutenção; modo `parent` (`?familia=`) livre | `index.html`, `docs/DECISOES.md` (`DEC-014`) |
 | TUT-01 | — | Modo "Dever de Casa ao Vivo" com a Mía: envio de foto do dever no chat (`POST /chat` com `mode="homework"`) e botão **"Me ajuda"** nos exercícios (`mode="hint"`, até 3 pistas progressivas faladas sem revelar o gabarito `curEx.a`), com fallback local | `backend/app.py`, `index.html`, `sw.js`, `test_homework_tutor.py` (5/5), `test_homework_front.js` (3/3), `docs/DECISOES.md` (`DEC-015`) |
+| EXM-01 | — | Plano Tranquilo até o Exame: cadastro de múltiplos exames com matéria/data, metas diárias com teto de 8 questões (~10–15 min), repetição espaçada `1/3/7/21` dias (`examSrs`) priorizando erros e prova mais próxima, e sync pai→filha via `POST /sync/plans` | `backend/app.py`, `index.html`, `sw.js`, `test_sync.py` (9/9), `test_exam_planner.js` (5/5), `docs/DECISOES.md` (`DEC-016`) |
 
 ## Bloqueado
 
@@ -44,7 +45,6 @@ Atualizado em 2026-11-18. Base: `029ca95` + `docs/`.
 2. **PRC-02/03** em paralelo a NIV-01 (não tocam o mesmo trecho: estados da personagem vs. loader de conteúdo) — só depois de PRC-01 fechar, porque as duas mexem em `index.html`.
 3. **OSA-05** (testes de estado) antes de NIV-02, para o desbloqueio não virar regressão silenciosa.
 4. **VID-02** (poses/clipes VP9 alpha extras da Mía apresentadora) — aguardando validação do teste dos vídeos Opções 1/2/3 (`VID-01`).
-5. **EXM-01** (Plano Tranquilo até o Exame).
 
 ## Não começar sem decisão do Leonardo
 

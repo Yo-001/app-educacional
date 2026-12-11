@@ -170,6 +170,7 @@ _SYNC_SAFE_KEYS = (
     "streakDay", "streak", "bestStreak", "lastDay", "owned", "worn", "board",
     "subjectStats", "curDif", "difStreak", "activeSession", "simonBest",
     "examenMateria", "examen", "examen1", "examen2", "customExtra", "sessionLog",
+    "examSrs", "examDailyDone",
 )
 
 
@@ -259,6 +260,19 @@ def _sanitize_sync_state(st):
     if "sessionLog" in out:
         raw_log = out["sessionLog"]
         out["sessionLog"] = [x for x in raw_log if isinstance(x, dict)][:30] if isinstance(raw_log, list) else []
+    if "examSrs" in out:
+        v = out["examSrs"]
+        out["examSrs"] = dict(list(v.items())[:300]) if isinstance(v, dict) else {}
+    if "examDailyDone" in out:
+        v = out["examDailyDone"]
+        if isinstance(v, dict):
+            try:
+                cnt = 0 if isinstance(v.get("count"), bool) else int(v.get("count") or 0)
+            except (TypeError, ValueError):
+                cnt = 0
+            out["examDailyDone"] = {"date": clean_str(_as_str(v.get("date")), 16), "count": max(0, cnt)}
+        else:
+            out["examDailyDone"] = {"date": "", "count": 0}
     for k in ("exDone", "exRight"):
         raw_v = out.get(k, 0)
         try:
@@ -266,9 +280,51 @@ def _sanitize_sync_state(st):
         except (TypeError, ValueError):
             val = 0
         out[k] = max(0, val)
-    if len(json.dumps(out, ensure_ascii=False).encode("utf-8")) > 140_000:
+    if len(json.dumps(out, ensure_ascii=False).encode("utf-8")) > 200_000:
         return None
     return out
+
+
+def _sanitize_exam_plans(plans):
+    if not isinstance(plans, list):
+        return None
+    clean_plans = []
+    for item in plans[:8]:
+        if not isinstance(item, dict):
+            continue
+        date_str = _as_str(item.get("date")).strip()
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", date_str):
+            continue
+        try:
+            created_at = 0 if isinstance(item.get("createdAt"), bool) else int(item.get("createdAt") or 0)
+        except (TypeError, ValueError):
+            created_at = 0
+        raw_exs = item.get("exercises")
+        clean_exs = []
+        if isinstance(raw_exs, list):
+            for ex in raw_exs:
+                if len(clean_exs) >= 16:
+                    break
+                if not isinstance(ex, dict):
+                    continue
+                q_val = ex.get("q")
+                if not isinstance(q_val, str) or not q_val.strip():
+                    continue
+                cex = {k: ex[k] for k in ("q", "a", "opts", "tipo", "tema", "pasos", "pares", "ditado") if k in ex}
+                cex["exam"] = True
+                clean_exs.append(cex)
+        clean_plans.append({
+            "id": clean_str(_as_str(item.get("id")), 40),
+            "subject": clean_str(_as_str(item.get("subject")), 20).lower(),
+            "title": clean_str(_as_str(item.get("title")), 80),
+            "date": date_str,
+            "topics": clean_str(_as_str(item.get("topics")), 400),
+            "createdAt": created_at,
+            "exercises": clean_exs,
+        })
+    if len(json.dumps(clean_plans, ensure_ascii=False).encode("utf-8")) > 180_000:
+        return None
+    return clean_plans
 
 
 def _vertex_can_spend(token):
@@ -379,7 +435,7 @@ def _llm_post(payload_obj, timeout=60, use_flash_backup=False):
 MAX_BODY = 200_000
 MAX_BODY_CHAT_IMG = 2_000_000
 MAX_BODY_OCR = 8_000_000  # fotos comprimidas chegan a ~1 MB cada
-MAX_BODY_SYNC = 150_000
+MAX_BODY_SYNC = 220_000
 RATE_LIMIT = 30   # /generate e /ocr, por hora por IP
 CHAT_RATE = 120   # /chat, por hora por IP
 TTS_RATE = 300    # /tts, por hora por IP
@@ -1471,7 +1527,8 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(audio)
 
     def do_POST(self):
-        if self.path not in ("/generate", "/ocr", "/chat", "/exam", "/explain", "/sync/push", "/sync/pull"):
+        sync_paths = ("/sync/push", "/sync/pull", "/sync/plans")
+        if self.path not in ("/generate", "/ocr", "/chat", "/exam", "/explain") + sync_paths:
             return self._json(404, {"error": "no encontrado"})
         ip = self.headers.get("X-Forwarded-For", "desconocido").split(",")[-1].strip()
         now = time.time()
@@ -1481,7 +1538,7 @@ class H(BaseHTTPRequestHandler):
             else (TTS_RATE if self.path == "/tts"
                   else (EXAM_RATE if self.path == "/exam"
                         else (EXPLAIN_RATE if self.path == "/explain"
-                              else (SYNC_RATE if self.path in ("/sync/push", "/sync/pull") else RATE_LIMIT))))
+                              else (SYNC_RATE if self.path in sync_paths else RATE_LIMIT))))
         )
         hist = [t for t in _hits.get(key, []) if now - t < WINDOW]
         if len(hist) >= lim:
@@ -1493,7 +1550,7 @@ class H(BaseHTTPRequestHandler):
         limit = (
             MAX_BODY_OCR if self.path == "/ocr"
             else (MAX_BODY_CHAT_IMG if self.path == "/chat"
-                  else (MAX_BODY_SYNC if self.path in ("/sync/push", "/sync/pull") else MAX_BODY))
+                  else (MAX_BODY_SYNC if self.path in sync_paths else MAX_BODY))
         )
         if n <= 0 or n > limit:
             return self._json(400, {"error": "cuerpo inválido o demasiado grande"})
@@ -1515,6 +1572,8 @@ class H(BaseHTTPRequestHandler):
             return self._do_sync_push(reqj)
         if self.path == "/sync/pull":
             return self._do_sync_pull(reqj)
+        if self.path == "/sync/plans":
+            return self._do_sync_plans(reqj)
         self._do_generate(reqj)
 
     def _do_chat(self, reqj):
@@ -1679,7 +1738,40 @@ class H(BaseHTTPRequestHandler):
             "updatedAt": doc.get("updatedAt", 0),
             "device": doc.get("device", ""),
             "state": doc.get("state", {}),
+            "examPlans": doc.get("examPlans", []),
+            "plansUpdatedAt": doc.get("plansUpdatedAt", 0),
         })
+
+    def _do_sync_plans(self, reqj):
+        if not isinstance(reqj, dict):
+            return self._json(400, {"error": "JSON inválido"})
+        norm = _normalize_sync_code(reqj.get("code"))
+        if not norm:
+            return self._json(400, {"error": "código inválido"})
+        clean_plans = _sanitize_exam_plans(reqj.get("examPlans"))
+        if clean_plans is None:
+            return self._json(400, {"error": "planes inválidos o demasiado grandes"})
+        try:
+            existing = _gcs_sync_load(norm)
+        except SyncConfigError as e:
+            return self._json(503, {"error": str(e)})
+        except Exception as e:
+            return self._json(502, {"error": "fallo de sincronización: " + type(e).__name__})
+        doc = {
+            "v": existing.get("v", 1) if existing else 1,
+            "updatedAt": existing.get("updatedAt", 0) if existing else 0,
+            "device": existing.get("device", "parent") if existing else "parent",
+            "state": existing.get("state", {}) if existing else {},
+            "examPlans": clean_plans,
+            "plansUpdatedAt": int(time.time() * 1000),
+        }
+        try:
+            _gcs_sync_save(norm, doc)
+        except SyncConfigError as e:
+            return self._json(503, {"error": str(e)})
+        except Exception as e:
+            return self._json(502, {"error": "fallo de sincronización: " + type(e).__name__})
+        return self._json(200, {"ok": True, "plansUpdatedAt": doc["plansUpdatedAt"], "count": len(clean_plans)})
 
     def _do_sync_push(self, reqj):
         if not isinstance(reqj, dict):
@@ -1721,6 +1813,11 @@ class H(BaseHTTPRequestHandler):
             "device": clean_str(_as_str(reqj.get("device", "child")), 20) or "child",
             "state": clean_state,
         }
+        if existing:
+            if "examPlans" in existing:
+                doc["examPlans"] = existing["examPlans"]
+            if "plansUpdatedAt" in existing:
+                doc["plansUpdatedAt"] = existing["plansUpdatedAt"]
         try:
             _gcs_sync_save(norm, doc)
         except SyncConfigError as e:

@@ -245,6 +245,93 @@ class SyncTests(unittest.TestCase):
             self.assertEqual(pulled[0]["id"], 0)
             self.assertEqual(pulled[-1]["id"], 29)
 
+    def test_9_sync_plans_preserves_child_state_and_push_preserves_plans(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            app.SYNC_LOCAL_DIR = tmpdir
+            code = "EXAMS-PLAN-01"
+            st1, b1, _ = self._req(
+                "POST",
+                "/sync/push",
+                {"code": code, "device": "tablet", "state": {"exDone": 5, "exRight": 4}},
+                ip="10.0.0.19",
+            )
+            self.assertEqual(st1, 200)
+            orig_updated_at = b1["updatedAt"]
+
+            bad_plan = {"id": "bad", "subject": "mates", "title": "Bad", "date": "12/12/2026", "exercises": []}
+            plans = [
+                {
+                    "id": f"plan-{i}",
+                    "subject": "MATES",
+                    "title": f"Examen {i}",
+                    "date": f"2026-12-{10 + i:02d}",
+                    "topics": "sumas",
+                    "createdAt": 1000 + i,
+                    "exercises": [
+                        {"q": f"2+{i}?", "a": str(2 + i), "tipo": "input"},
+                        {"q": "   ", "a": "skip"},
+                    ],
+                }
+                for i in range(9)
+            ]
+
+            st_bad, b_bad, _ = self._req(
+                "POST",
+                "/sync/plans",
+                {"code": code, "examPlans": [bad_plan, plans[0]]},
+                ip="10.0.0.19",
+            )
+            self.assertEqual(st_bad, 200)
+            self.assertEqual(b_bad["count"], 1)
+
+            st_plans, b_plans, _ = self._req(
+                "POST",
+                "/sync/plans",
+                {"code": code, "examPlans": plans},
+                ip="10.0.0.19",
+            )
+            self.assertEqual(st_plans, 200)
+            self.assertTrue(b_plans["ok"])
+            self.assertEqual(b_plans["count"], 8)
+            plans_upd = b_plans["plansUpdatedAt"]
+            self.assertGreater(plans_upd, 0)
+
+            st_pull1, b_pull1, _ = self._req("POST", "/sync/pull", {"code": code}, ip="10.0.0.19")
+            self.assertEqual(st_pull1, 200)
+            self.assertEqual(b_pull1["updatedAt"], orig_updated_at)
+            self.assertEqual(b_pull1["device"], "tablet")
+            self.assertEqual(b_pull1["state"]["exDone"], 5)
+            self.assertEqual(len(b_pull1["examPlans"]), 8)
+            self.assertEqual(b_pull1["plansUpdatedAt"], plans_upd)
+            self.assertTrue(all(p["id"] != "bad" for p in b_pull1["examPlans"]))
+            self.assertEqual(len(b_pull1["examPlans"][0]["exercises"]), 1)
+            self.assertTrue(b_pull1["examPlans"][0]["exercises"][0]["exam"])
+
+            st2, b2, _ = self._req(
+                "POST",
+                "/sync/push",
+                {
+                    "code": code,
+                    "device": "tablet",
+                    "baseUpdatedAt": orig_updated_at,
+                    "state": {
+                        "exDone": 7,
+                        "exRight": 6,
+                        "examSrs": {"q1": {"box": 2}},
+                        "examDailyDone": {"date": "2026-12-11", "count": 3},
+                    },
+                },
+                ip="10.0.0.19",
+            )
+            self.assertEqual(st2, 200)
+
+            st_pull2, b_pull2, _ = self._req("POST", "/sync/pull", {"code": code}, ip="10.0.0.19")
+            self.assertEqual(st_pull2, 200)
+            self.assertEqual(len(b_pull2["examPlans"]), 8)
+            self.assertEqual(b_pull2["plansUpdatedAt"], plans_upd)
+            self.assertEqual(b_pull2["state"]["examSrs"], {"q1": {"box": 2}})
+            self.assertEqual(b_pull2["state"]["examDailyDone"], {"date": "2026-12-11", "count": 3})
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
