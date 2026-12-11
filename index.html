@@ -471,6 +471,14 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)!
 input[type=file]{padding:6px}
 .pbar{background:var(--paper-2)}
 .pbar>div{background:linear-gradient(90deg,var(--accent),var(--gold))}
+/* ===== PASSO A PASSO: preparar prova (pais) ===== */
+.ex-step{background:#fbf9f4;border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.ex-step-hd{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;margin-bottom:8px}
+.ex-num{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:inline-grid;place-items:center;font-size:14px;font-weight:800;flex-shrink:0}
+.ex-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.ex-modes button.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+#card-examen select,#card-examen input,#card-examen textarea{font-size:16px}
+#card-examen button{min-height:46px}
 /* ===== MÍA STUDIO: banner, aviso persistente, reprodutor e mini-quiz ===== */
 body.vid-open #mia{display:none!important}
 .vid-banner{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 12px;
@@ -1132,20 +1140,14 @@ body.vid-open #mia{display:none!important}
 
   <!-- PREPARAR PARA EL EXAMEN (padres) -->
   <div class="card" id="card-examen" data-tab="pa">
-    <h2>🎓 Preparar para el examen</h2>
-    <div class="mut" style="font-size:13px;margin-bottom:8px">Sube fotos del libro y cuaderno (pueden ser varias) y escribe las materias o temas que entran en el examen. Genero los ejercicios y las revisiones.</div>
-    <div class="row">
-      <button class="ghost" id="btnExamenFotos" style="flex:1">🖼️ Subir fotos del examen</button>
-    </div>
-    <input type="file" id="fileExamen" accept="image/*" multiple style="display:none">
-    <img id="fotoExamenPrev" style="display:none;width:100%;border-radius:12px;margin-top:10px" alt="Foto del examen">
-    <div class="mut" id="examenStat" style="margin-top:6px"></div>
-    <div class="pbar" id="pbarExamen" style="display:none"><div></div></div>
-    <textarea id="txtExamenOCR" rows="3" placeholder="Texto leído de las fotos…" style="width:100%;margin-top:8px;border:2px solid #dfe4f2;border-radius:12px;padding:10px;font:inherit;font-size:15px;resize:vertical"></textarea>
-    <div style="margin-top:8px">
-      <label for="selExamenMateria" class="mut" style="display:block;font-size:13px;font-weight:700;margin-bottom:4px">Materia del examen</label>
-      <select id="selExamenMateria" aria-label="Materia del examen">
-        <option value="">Todas / Automático</option>
+    <h2>🎓 Preparar uma prova</h2>
+    <div class="mut" style="font-size:14px;margin-bottom:8px">Siga os 3 passos abaixo. Você pode usar só fotos, só o nome da matéria/temas, ou os dois juntos.</div>
+
+    <div class="ex-step">
+      <div class="ex-step-hd"><span class="ex-num">1</span><span>Qual é a prova?</span></div>
+      <label for="selExamenMateria" class="mut" style="display:block;font-size:14px;font-weight:700;margin-bottom:4px">Matéria da prova</label>
+      <select id="selExamenMateria" aria-label="Matéria da prova">
+        <option value="">📚 Escolher automaticamente</option>
         <option value="mat">➕ Matemáticas</option>
         <option value="ingles">🟦 Inglés</option>
         <option value="nat">🌿 Ciencias Naturales</option>
@@ -1153,16 +1155,56 @@ body.vid-open #mia{display:none!important}
         <option value="cast">🟥 Castellano</option>
         <option value="gal">🟨 Gallego</option>
       </select>
+      <label for="inExamenTitulo" class="mut" style="display:block;font-size:14px;font-weight:700;margin:10px 0 4px">Nome da prova (opcional)</label>
+      <input id="inExamenTitulo" type="text" maxlength="70" placeholder="Ex: Prova de Plantas ou Tabuada" aria-label="Nome da prova (opcional)" style="width:100%">
+      <label for="inExamenFecha" class="mut" style="display:block;font-size:14px;font-weight:700;margin:10px 0 4px">📅 Dia da prova (opcional)</label>
+      <input id="inExamenFecha" type="date" aria-label="Dia da prova (opcional)" style="width:100%">
+      <div class="mut" style="font-size:13px;margin-top:4px">Se deixar vazio, o app planeja para os próximos 7 dias.</div>
     </div>
-    <textarea id="txtExamen" rows="3" placeholder="Materias o temas del examen (escríbelos aquí, uno por línea)…" style="width:100%;margin-top:8px;border:2px solid #dfe4f2;border-radius:12px;padding:10px;font:inherit;font-size:15px;resize:vertical"></textarea>
-    <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">
-      <input id="inExamenTitulo" type="text" maxlength="70" placeholder="Nombre del examen (ej. Tema 5 Sociales)" aria-label="Nombre del examen" style="flex:2;min-width:170px">
-      <input id="inExamenFecha" type="date" aria-label="Fecha del examen" style="flex:1;min-width:140px">
+
+    <div class="ex-step">
+      <div class="ex-step-hd"><span class="ex-num">2</span><span>Passe o conteúdo da prova</span></div>
+      <div class="mut" style="font-size:13.5px">Escolha o jeito mais fácil (não é obrigatório enviar foto e texto):</div>
+      <div id="examModeBar" class="ex-modes">
+        <button type="button" class="ghost on" id="btnExamModeAmbos" data-exmode="ambos">✨ Os dois</button>
+        <button type="button" class="ghost" id="btnExamModeFotos" data-exmode="fotos">📷 Só fotos</button>
+        <button type="button" class="ghost" id="btnExamModeTemas" data-exmode="temas">✏️ Só temas</button>
+      </div>
+      <div id="examStepFotos" style="margin-top:10px">
+        <div style="font-size:14.5px;font-weight:700">📷 Fotos do caderno ou livro (opcional)</div>
+        <div class="mut" style="font-size:13px;margin-top:2px">Tire uma foto por vez ou escolha várias da galeria.</div>
+        <div class="row" style="margin-top:8px">
+          <button class="big" id="btnExamenCamera" type="button" style="flex:1">📸 Tirar foto agora</button>
+          <button class="ghost" id="btnExamenFotos" type="button" style="flex:1;font-weight:800">🖼️ Escolher da galeria</button>
+        </div>
+        <input type="file" id="fileExamenCam" accept="image/*" capture="environment" style="display:none">
+        <input type="file" id="fileExamen" accept="image/*" multiple style="display:none">
+        <img id="fotoExamenPrev" style="display:none;width:100%;border-radius:12px;margin-top:10px" alt="Foto da prova">
+        <div class="row" style="margin-top:6px;align-items:center;justify-content:space-between">
+          <span class="mut" id="examenFotoCount"></span>
+          <button class="ghost" id="btnExamenLimparFotos" type="button" style="display:none;padding:6px 12px">🗑️ Limpar fotos</button>
+        </div>
+        <div class="mut" id="examenStat" style="margin-top:6px"></div>
+        <div class="pbar" id="pbarExamen" style="display:none"><div></div></div>
+        <details id="examenOcrDetails" style="margin-top:8px;display:none">
+          <summary class="mut" style="cursor:pointer;font-size:13.5px;font-weight:700">Ver ou corrigir o texto lido das fotos (opcional)</summary>
+          <textarea id="txtExamenOCR" rows="3" placeholder="Texto lido das fotos…" style="width:100%;margin-top:6px;border:2px solid #dfe4f2;border-radius:12px;padding:10px;font:inherit;resize:vertical"></textarea>
+        </details>
+      </div>
+      <div id="examStepTemas" style="margin-top:10px">
+        <label for="txtExamen" style="display:block;font-size:14.5px;font-weight:700;margin-bottom:4px">✏️ Matéria ou temas que vão cair (opcional)</label>
+        <textarea id="txtExamen" rows="3" placeholder="Ex: Tabuada do 6 e 7, somas com reserva, animais vertebrados…" style="width:100%;border:2px solid #dfe4f2;border-radius:12px;padding:10px;font:inherit;resize:vertical"></textarea>
+        <div class="mut" style="font-size:13px;margin-top:4px">Não precisa de foto: escrever os temas ou só escolher a matéria no Passo 1 já funciona.</div>
+      </div>
     </div>
-    <div class="row" style="margin-top:8px">
-      <button class="ghost" id="btnGenExamen" style="flex:1">✨ Generar ejercicios</button>
+
+    <div class="ex-step">
+      <div class="ex-step-hd"><span class="ex-num">3</span><span>Criar preparação</span></div>
+      <div id="examReadyHint" class="mut" style="font-size:14px;font-weight:700;margin-bottom:8px"></div>
+      <button class="btn-primary" id="btnGenExamen" type="button" style="width:100%;font-size:17px;padding:14px">✨ Criar preparação do exame</button>
     </div>
-    <div class="row" id="examStatus" style="margin-top:8px;align-items:center;flex-wrap:wrap;gap:8px">
+
+    <div class="row" id="examStatus" style="margin-top:10px;align-items:center;flex-wrap:wrap;gap:8px">
       <span class="mut" id="examenN"></span>
       <span class="badge" id="examenMateriaBadge" style="display:none"></span>
     </div>
@@ -5129,7 +5171,8 @@ async function ocrIA(dataURL){
   const d=await r.json();
   return (d&&d.text)?d.text.trim():null;
 }
-async function procesarFotos(list,txtId,statId,prevId){
+let _examPhotoCount=0;
+async function procesarFotos(list,txtId,statId,prevId,append){
   const files=[...list].filter(f=>f&&(!f.type||f.type.indexOf("image")===0));
   if(!files.length)return;
   readFoto(files[0],prevId);
@@ -5150,7 +5193,17 @@ async function procesarFotos(list,txtId,statId,prevId){
     if(t===null) fail++; else if(t) all+=(all?"\n":"")+t;
   }
   progEnd(bar);
-  txt.value=all;
+  if(append && txtId==="txtExamenOCR"){
+    const prev=(txt.value||"").trim();
+    txt.value=prev?(all?(prev+"\n\n"+all):prev):all;
+    _examPhotoCount+=files.length;
+    const fc=$("examenFotoCount"); if(fc) fc.textContent="✅ "+_examPhotoCount+" foto(s) lida(s)";
+    const clr=$("btnExamenLimparFotos"); if(clr) clr.style.display="";
+    const det=$("examenOcrDetails"); if(det) det.style.display="";
+    if(typeof updateExamReadyHint==="function") updateExamReadyHint();
+  }else{
+    txt.value=all;
+  }
   stat.textContent=fail?("No pude leer "+fail+" foto(s): escribe el texto aquí o envía la foto por el chat."):"Texto listo. Revisa y pulsa «Generar ejercicios».";
 }
 $("btnCam").onclick=()=>$("fileCam").click();
@@ -5282,7 +5335,9 @@ const EXAM_SUBJECT_NAMES={mat:"Matemáticas",ingles:"Inglés",nat:"Ciencias Natu
 async function generarIA(texto,topicos,materia){
   const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),90000);
   const matNm=materia?(EXAM_SUBJECT_NAMES[materia]||(SUBJECTS[materia]&&SUBJECTS[materia].nm)||materia):"";
-  const topicsOut=matNm?("Materia: "+matNm+(topicos?("\n"+topicos):"")):(topicos||"");
+  const tTrim=String(texto||"").trim();
+  let topicsOut=matNm?("Materia: "+matNm+(topicos?("\n"+topicos):"")):(topicos||"");
+  if(!String(topicsOut||"").trim() && tTrim.length>0 && tTrim.length<80) topicsOut=tTrim;
   try{
     const body={text:texto||"",topics:topicsOut};
     if(materia) body.subject=materia;
@@ -5295,8 +5350,58 @@ async function generarIA(texto,topicos,materia){
   }catch(e){ return null; } finally{ clearTimeout(to); }
 }
 /* ======= 🎓 Preparar para el examen (padres) ======= */
+function validateExamInput({ocr,top,mat}){
+  return !!(String(ocr||"").trim().length>0 || String(top||"").trim().length>=3 || String(mat||"").trim());
+}
+function updateExamReadyHint(){
+  const el=$("examReadyHint"); if(!el) return;
+  const ocr=($("txtExamenOCR")?$("txtExamenOCR").value:"").trim();
+  const top=($("txtExamen")?$("txtExamen").value:"").trim();
+  const mat=$("selExamenMateria")?$("selExamenMateria").value:"";
+  if(!validateExamInput({ocr,top,mat})){
+    el.textContent="💡 Escolha uma matéria no Passo 1, envie uma foto ou escreva os temas no Passo 2.";
+    return;
+  }
+  const parts=[];
+  if(mat) parts.push("matéria: "+(EXAM_SUBJECT_NAMES[mat]||mat));
+  if(_examPhotoCount>0) parts.push(_examPhotoCount+" foto(s)");
+  else if(ocr) parts.push("texto das fotos");
+  if(top.length>=3) parts.push("temas escritos");
+  el.textContent="✅ Tudo pronto com "+parts.join(" + ")+". Pode tocar no botão abaixo!";
+}
+function setExamInputMode(mode){
+  const m=(mode==="fotos"||mode==="temas")?mode:"ambos";
+  const bar=$("examModeBar");
+  if(bar){
+    bar.querySelectorAll("button").forEach(b=>{
+      b.classList.toggle("on",b.dataset.exmode===m);
+    });
+  }
+  const sf=$("examStepFotos"), st=$("examStepTemas");
+  if(sf) sf.style.display=(m!=="temas")?"":"none";
+  if(st) st.style.display=(m!=="fotos")?"":"none";
+  updateExamReadyHint();
+}
+if($("btnExamModeAmbos")) $("btnExamModeAmbos").onclick=()=>setExamInputMode("ambos");
+if($("btnExamModeFotos")) $("btnExamModeFotos").onclick=()=>setExamInputMode("fotos");
+if($("btnExamModeTemas")) $("btnExamModeTemas").onclick=()=>setExamInputMode("temas");
+if($("txtExamenOCR")) $("txtExamenOCR").addEventListener("input",updateExamReadyHint);
+if($("txtExamen")) $("txtExamen").addEventListener("input",updateExamReadyHint);
+if($("selExamenMateria")) $("selExamenMateria").addEventListener("change",updateExamReadyHint);
+if($("btnExamenCamera")) $("btnExamenCamera").onclick=()=>$("fileExamenCam").click();
 $("btnExamenFotos").onclick=()=>$("fileExamen").click();
-$("fileExamen").onchange=e=>procesarFotos(e.target.files,"txtExamenOCR","examenStat","fotoExamenPrev");
+if($("fileExamenCam")) $("fileExamenCam").onchange=e=>{ procesarFotos(e.target.files,"txtExamenOCR","examenStat","fotoExamenPrev",true); e.target.value=""; };
+$("fileExamen").onchange=e=>{ procesarFotos(e.target.files,"txtExamenOCR","examenStat","fotoExamenPrev",true); e.target.value=""; };
+if($("btnExamenLimparFotos")) $("btnExamenLimparFotos").onclick=()=>{
+  $("txtExamenOCR").value="";
+  const p=$("fotoExamenPrev"); if(p){ p.src=""; p.style.display="none"; }
+  _examPhotoCount=0;
+  const fc=$("examenFotoCount"); if(fc) fc.textContent="";
+  const st=$("examenStat"); if(st) st.textContent="";
+  const det=$("examenOcrDetails"); if(det) det.style.display="none";
+  $("btnExamenLimparFotos").style.display="none";
+  updateExamReadyHint();
+};
 function examSubjectBadgeText(mat){
   if(!mat) return "📚 Todas / Automático";
   const em=(SUBJECTS[mat]&&SUBJECTS[mat].em)||"📚";
@@ -5322,10 +5427,16 @@ function updateExamUI(){
 $("btnGenExamen").onclick=async()=>{
   const ocr=$("txtExamenOCR").value||"", top=$("txtExamen").value||"";
   const mat=$("selExamenMateria")?$("selExamenMateria").value:"";
+  if(!validateExamInput({ocr,top,mat})){
+    const msg="Escolha uma matéria, envie pelo menos 1 foto ou escreva os temas da prova.";
+    if($("examenStat")) $("examenStat").textContent="⚠️ "+msg;
+    toast(msg);
+    return;
+  }
   const title=($("inExamenTitulo")?$("inExamenTitulo").value:"").trim();
   const examDate=($("inExamenFecha")?$("inExamenFecha").value:"").trim();
   const btn=$("btnGenExamen"); btn.disabled=true;
-  $("examenStat").textContent="Generando ejercicios con IA… (puede tardar unos segundos) ✨";
+  $("examenStat").textContent="Criando exercícios com IA… (pode levar alguns segundos) ✨";
   progSet(PBar.examen,$("examenStat").textContent,5); const stopCreep2=progCreep(PBar.examen);
   let exs=await generarIA(ocr,top,mat);
   if(!exs){
@@ -5337,7 +5448,7 @@ $("btnGenExamen").onclick=async()=>{
   }
   stopCreep2(); progEnd(PBar.examen);
   btn.disabled=false; $("examenStat").textContent="";
-  if(!exs.length){toast("No pude generar ejercicios: prueba con otras fotos o escribe más contenido 😺");return;}
+  if(!exs.length){toast("Não consegui criar exercícios com esse conteúdo. Tente outra foto ou escreva mais detalhes 😺");return;}
   exs.forEach(e=>{ if(!e) return; e.exam=true; if(mat && !e.tema) e.tema=mat; });
   state.examen=exs;
   state.examen.materia=mat;
@@ -5357,7 +5468,15 @@ $("btnGenExamen").onclick=async()=>{
   updateExamUI();
   if($("inExamenTitulo")) $("inExamenTitulo").value="";
   if($("inExamenFecha")) $("inExamenFecha").value="";
-  toast("¡Listo! Generé "+exs.length+" ejercicios y 2 revisiones 🎓");
+  $("txtExamenOCR").value="";
+  $("txtExamen").value="";
+  const prev=$("fotoExamenPrev"); if(prev){ prev.src=""; prev.style.display="none"; }
+  _examPhotoCount=0;
+  const fc=$("examenFotoCount"); if(fc) fc.textContent="";
+  const det=$("examenOcrDetails"); if(det) det.style.display="none";
+  const clr=$("btnExamenLimparFotos"); if(clr) clr.style.display="none";
+  updateExamReadyHint();
+  toast("✅ Prova criada! Já aparece na aba Repaso da sua filha.");
   speakFX("missao_nova");
 };
 $("btnExamenPracticar").onclick=()=>{ if(!state.examen.length){toast("Genera primero los ejercicios del examen 🎓");return;} const mat=(state.examen.materia||state.examenMateria||""); startDeck(state.examen,mat?("Examen · "+examSubjectBadgeText(mat)):"Examen",20); };
@@ -6788,6 +6907,7 @@ document.addEventListener("visibilitychange",()=>{
 
 promoteRevisitVideo();
 renderWallet(); renderSubjects(); renderShop(); renderReport(); renderAvatar(); updateExamUI();
+setExamInputMode("ambos"); updateExamReadyHint();
 if(typeof renderExamPlansUI==="function") renderExamPlansUI();
 renderBoard(); renderBoardBar(); initChat(); setTab("ex");
 initSync();

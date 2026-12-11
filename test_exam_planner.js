@@ -26,9 +26,17 @@ try {
 }
 
 // 2. Validar HTML: novos IDs e ausência dos proibidos
-for (const id of ["dailyExamPlan", "inExamenTitulo", "inExamenFecha", "examPlansList"]) {
+for (const id of [
+  "dailyExamPlan", "inExamenTitulo", "inExamenFecha", "examPlansList",
+  "examModeBar", "btnExamModeAmbos", "btnExamModeFotos", "btnExamModeTemas",
+  "examStepFotos", "examStepTemas", "btnExamenCamera", "fileExamenCam",
+  "btnExamenLimparFotos", "examenOcrDetails", "examReadyHint"
+]) {
   assert(html.includes(`id="${id}"`), `#${id} ausente em index.html`);
 }
+const fileCamMatch = html.match(/<input[^>]*id="fileExamenCam"[^>]*>/i);
+assert(fileCamMatch && /capture="environment"/i.test(fileCamMatch[0]),
+  '#fileExamenCam deve possuir capture="environment"');
 for (const oldId of ["btnRev1", "btnRev2", "revHint", "rev2Hint"]) {
   assert(!html.includes(oldId), `ID proibido encontrado em index.html: ${oldId}`);
 }
@@ -77,6 +85,11 @@ const plannerCode = sliceBetween(
   "/* ============== PLANO DE EXAMENES + SRS (EXM-01) ============== */",
   "/* ======= MÍA STUDIO: promoción de repaso, aviso, banner, reproductor y mini-quiz ======= */"
 );
+const examInputCode = sliceBetween(
+  mainScript,
+  "/* ======= 🎓 Generación con IA (backend Cloud Run + fallback offline) ======= */",
+  'if($("btnExamModeAmbos"))'
+);
 
 function createHarness(opts = {}) {
   let now = opts.now || Date.UTC(2026, 11, 11, 12, 0, 0);
@@ -120,8 +133,11 @@ function createHarness(opts = {}) {
     Set,
     URLSearchParams,
     crypto: require("crypto").webcrypto,
+    AbortController: global.AbortController,
     setTimeout,
     clearTimeout,
+    SUBJECTS: {},
+    _examPhotoCount: 0,
     localStorage: {
       getItem: k => (storage.has(k) ? storage.get(k) : null),
       setItem: (k, v) => storage.set(k, String(v))
@@ -150,7 +166,7 @@ function createHarness(opts = {}) {
   };
 
   vm.createContext(ctx);
-  vm.runInContext(stateCode + "\n" + escHtmlCode + "\n" + syncCode + "\n" + plannerCode, ctx);
+  vm.runInContext(stateCode + "\n" + escHtmlCode + "\n" + syncCode + "\n" + plannerCode + "\n" + examInputCode, ctx);
   return {
     ctx,
     $,
@@ -318,7 +334,57 @@ async function runTests() {
     assert.strictEqual(st.examSrs.k1.box, 2, "examSrs local não pode ser apagado ao importar examPlans");
   }
 
-  console.log("ALL EXAM PLANNER TESTS PASSED (5/5)");
+  // Teste 6: EXM-02 modos flexíveis, validação flexível e generarIA com foto curta
+  {
+    const h = createHarness({
+      onFetch: async (url, reqOpts) => {
+        if (url.endsWith("/generate")) {
+          return {
+            ok: true,
+            status: 200,
+            async json() {
+              return { ejercicios: [{ q: "¿24+15?", a: "39", opts: ["38", "39"] }] };
+            }
+          };
+        }
+        return { ok: true, status: 200, async json() { return { ok: true }; } };
+      }
+    });
+
+    h.$("txtExamen").value = "Tabuada do 7";
+    h.$("txtExamenOCR").value = "Sumas 24 + 15";
+
+    h.ctx.setExamInputMode("fotos");
+    assert.strictEqual(h.$("examStepTemas").style.display, "none", 'modo "fotos" deve ocultar #examStepTemas');
+    assert.strictEqual(h.$("examStepFotos").style.display, "", 'modo "fotos" deve exibir #examStepFotos');
+
+    h.ctx.setExamInputMode("temas");
+    assert.strictEqual(h.$("examStepFotos").style.display, "none", 'modo "temas" deve ocultar #examStepFotos');
+    assert.strictEqual(h.$("examStepTemas").style.display, "", 'modo "temas" deve exibir #examStepTemas');
+
+    h.ctx.setExamInputMode("ambos");
+    assert.strictEqual(h.$("examStepFotos").style.display, "", 'modo "ambos" deve exibir #examStepFotos');
+    assert.strictEqual(h.$("examStepTemas").style.display, "", 'modo "ambos" deve exibir #examStepTemas');
+    assert.strictEqual(h.$("txtExamen").value, "Tabuada do 7", "#txtExamen deve ser preservado ao alternar modos");
+    assert.strictEqual(h.$("txtExamenOCR").value, "Sumas 24 + 15", "#txtExamenOCR deve ser preservado ao alternar modos");
+
+    assert.strictEqual(h.ctx.validateExamInput({ ocr: "", top: "", mat: "" }), false);
+    assert.strictEqual(h.ctx.validateExamInput({ ocr: "Sumas", top: "", mat: "" }), true);
+    assert.strictEqual(h.ctx.validateExamInput({ ocr: "", top: "Multiplicaciones", mat: "" }), true);
+    assert.strictEqual(h.ctx.validateExamInput({ ocr: "", top: "", mat: "mat" }), true);
+    assert.strictEqual(h.ctx.validateExamInput({ ocr: "foto", top: "tema", mat: "nat" }), true);
+
+    const exs = await h.ctx.generarIA("Sumas 24 + 15", "", "");
+    assert(Array.isArray(exs) && exs.length === 1, "generarIA deve retornar exercícios válidos");
+    const genCall = h.fetches.find(f => f.url.endsWith("/generate"));
+    assert(genCall, "generarIA deve chamar /generate");
+    const sentBody = JSON.parse(genCall.opts.body);
+    assert(typeof sentBody.topics === "string" && sentBody.topics.trim().length > 0,
+      "generarIA deve enviar topics preenchido para fotos curtas");
+    assert.strictEqual(sentBody.topics, "Sumas 24 + 15");
+  }
+
+  console.log("ALL EXAM PLANNER TESTS PASSED (6/6)");
 }
 
 runTests().catch(err => {
