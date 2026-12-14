@@ -1911,10 +1911,11 @@ function stopAudio(){
 const _ttsCache=new Map(); const TTS_CACHE_MAX=80;
 let _lastTtsWarm=0;
 function warmCloudTTS(){
+  if(BACKEND_URL!==CLOUD_BACKEND_URL) return;
   const now=Date.now();
   if(now-_lastTtsWarm<180000) return;
   _lastTtsWarm=now;
-  fetch(CLOUD_TTS_URL+"/health",{mode:"cors"}).catch(()=>{});
+  fetch(BACKEND_URL+"/tts/warm",{mode:"cors"}).catch(()=>{});
 }
 function ttsURL(line){
   const fx=matchExactFx(line);
@@ -1928,10 +1929,10 @@ function ttsURL(line){
   const q="/tts?text="+encodeURIComponent(clean.slice(0,400));
   const opts=ctrl?{signal:ctrl.signal}:undefined;
   const canLocal=location.protocol==="file:"||location.hostname==="localhost"||location.hostname==="127.0.0.1";
-  const p=fetch(TTS_BACKEND_URL+q,opts)
+  const p=fetch(BACKEND_URL+q,opts)
     .then(r=>{ if(!r.ok) throw new Error("tts "+r.status); return r.blob(); })
     .catch(err=>{
-      if(!canLocal) throw err;
+      if(!canLocal || BACKEND_URL===LOCAL_BACKEND_URL) throw err;
       return fetch(LOCAL_BACKEND_URL+q,opts).then(r=>{ if(!r.ok) throw new Error("tts "+r.status); return r.blob(); });
     })
     .then(b=>{ if(to) clearTimeout(to); const u=URL.createObjectURL(b); _ttsCache.set(clean,u);
@@ -2283,7 +2284,7 @@ function setTab(id){
     c.style.display=(c.dataset.tab===id)?"":"none";
   });
   if(id!=="chat" && typeof stopChatMic==="function") stopChatMic();
-  if(id==="chat"){ initChat(); warmCloudTTS(); }
+  if(id==="chat"){ initChat(); }
   if(id==="rev"){
     if(typeof renderExamPlansUI==="function") renderExamPlansUI();
     if(typeof syncCfg!=="undefined"&&syncCfg.code&&syncCfg.mode==="child"&&typeof pullCloudState==="function"){
@@ -2443,7 +2444,6 @@ function paintExercise(ex,after,timer){
   curEx=ex; exAnswered=false;
   if(typeof resetExerciseHint==="function") resetExerciseHint();
   $("exQ").textContent=ex.q; $("exFb").textContent=""; $("exFb").className="feedback";
-  prefetchTTS(ex.q);
   $("exQ").style.cursor="pointer"; $("exQ").title="Toca para escuchar a Mía"; $("exQ").onclick=()=>speak(ex.q);
   const box=$("exOpts"); box.innerHTML=""; box.className="opts";
   if(Mia && Mia.avoidText) requestAnimationFrame(()=>Mia.avoidText(520));
@@ -2455,7 +2455,6 @@ function paintExercise(ex,after,timer){
   /* embaralha as opções (exceto Verdadero/Falso): o modelo tende a pôr a certa em 1º */
   const opts=ex.opts.slice();
   if(ex.tipo!=="vf"){ for(let i=opts.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=opts[i]; opts[i]=opts[j]; opts[j]=t; } }
-  prefetchTTS("La respuesta correcta es: "+ex.a);
   opts.forEach(o=>{
     const b=document.createElement("button"); b.className="opt"; b.textContent=o;
     b.onclick=()=>{
@@ -2668,7 +2667,7 @@ function paintDis(ex,box,after){
   box.className="opts";
   const fb=$("exFb");
   fb.textContent="Pulsa 🎤 y responde en voz alta"; fb.className="feedback";
-  speak(ex.q); prefetchTTS("La respuesta correcta es: "+ex.a);
+  speak(ex.q);
   const mic=document.createElement("button"); mic.className="opt"; mic.style.cssText="text-align:center;font-size:20px"; mic.textContent="🎤 Hablar";
   const reveal=document.createElement("button"); reveal.className="opt"; reveal.style.textAlign="center"; reveal.textContent="👀 No lo sabía";
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -2715,7 +2714,7 @@ function paintEscri(ex,box,after){
   box.className="opts";
   const fb=$("exFb");
   fb.textContent="Escribe la respuesta ✏️"; fb.className="feedback";
-  speak(ex.q); prefetchTTS("La respuesta correcta es: "+ex.a);
+  speak(ex.q);
   const form=document.createElement("form"); form.style.cssText="display:flex;gap:8px;width:100%";
   const input=document.createElement("input"); input.type="text"; input.placeholder="Escribe aquí…";
   input.autocomplete="off"; input.autocapitalize="off"; input.spellcheck=false;
@@ -4275,6 +4274,7 @@ async function speakChat(reply){
 /* pide a resposta ao gato. Separado de sendChat porque o micrófono pode lanzala por adiantado,
    mentres a nena aínda está a rematar a frase (ver o bloque do micrófono). */
 async function askChat(text, signal, opts){
+  warmCloudTTS();
   const ctx=(curSubj && SUBJECTS[curSubj])?("Practicando "+SUBJECTS[curSubj].nm):(deckLabel?("Repasando "+deckLabel):"");
   const payload={text:text, name:state.name||"", context:ctx, messages:chatHist.slice(-12)};
   if(opts && opts.mode) payload.mode=opts.mode;
@@ -4349,7 +4349,7 @@ $("btnEditName").onclick=()=>{ const r=$("nameRow"); const show=r.style.display=
   if(!SR){ $("btnMic").style.display="none"; return; }
   const GAP_FINAL=800;   /* margen de silencio tras un resultado final: cierra el turno de la niña */
   const GAP_PAUSE=1700;  /* solo hay resultados interinos (sigue hablando): tope de espera */
-  const SPEC_MS=350;     /* petición adelantada: el gato piensa mientras acaba el silencio */
+  const SPEC_MS=650;     /* petición adelantada: el gato piensa mientras acaba el silencio */
   const HINT="La princesa Mía te escucha 🎤 — tómate tu tiempo, espera a que termines de hablar.";
   const btn=$("btnMic");
   let micOn=false, rec=null, recGen=0, calmPoll=0, silenceT=0, specT=0, pending="", lastInterim="", spec=null;
@@ -4491,7 +4491,7 @@ $("btnEditName").onclick=()=>{ const r=$("nameRow"); const show=r.style.display=
   }
   btn.onclick=()=>{
     if(micOn){ stopMic(false); return; }
-    micOn=true; setUI(true,"Te escucho… tómate tu tiempo 🐱");
+    micOn=true; warmCloudTTS(); setUI(true,"Te escucho… tómate tu tiempo 🐱");
     stopMiaSpeech(); listen();
   };
 })();
@@ -6133,13 +6133,14 @@ function buildLocalLesson(errors,name){
   };
 }
 let _lessonFetchId=null, _lessonFetchP=null;
-function prefetchPendingLesson(){
+function prefetchPendingLesson(withAudio=false){
   const pv=state.pendingVideo;
   if(!pv||!Array.isArray(pv.errors)||!pv.errors.length) return Promise.resolve(null);
-  warmCloudTTS();
   if(pv.lesson && pv.lesson.lessonVer===3 && Array.isArray(pv.lesson.scenes) && pv.lesson.scenes.length>=2){
-    if(pv.lesson.scenes[0]&&pv.lesson.scenes[0].narration) prefetchTTS(pv.lesson.scenes[0].narration);
-    if(pv.lesson.scenes[1]&&pv.lesson.scenes[1].narration) prefetchTTS(pv.lesson.scenes[1].narration);
+    if(withAudio===true){
+      if(pv.lesson.scenes[0]&&pv.lesson.scenes[0].narration) prefetchTTS(pv.lesson.scenes[0].narration);
+      if(pv.lesson.scenes[1]&&pv.lesson.scenes[1].narration) prefetchTTS(pv.lesson.scenes[1].narration);
+    }
     return Promise.resolve(pv.lesson);
   }
   if(_lessonFetchP && _lessonFetchId===pv.id) return _lessonFetchP;
@@ -6160,8 +6161,10 @@ function prefetchPendingLesson(){
         state.pendingVideo.lesson=l;
         save();
       }
-      if(l.scenes[0]&&l.scenes[0].narration) prefetchTTS(l.scenes[0].narration);
-      if(l.scenes[1]&&l.scenes[1].narration) prefetchTTS(l.scenes[1].narration);
+      if(withAudio===true){
+        if(l.scenes[0]&&l.scenes[0].narration) prefetchTTS(l.scenes[0].narration);
+        if(l.scenes[1]&&l.scenes[1].narration) prefetchTTS(l.scenes[1].narration);
+      }
       return l;
     }
     return null;
@@ -6230,7 +6233,7 @@ function openVideoNotice(){
   }
   m.classList.add("open");
   m.setAttribute("aria-hidden","false");
-  prefetchPendingLesson();
+  prefetchPendingLesson(true);
   return true;
 }
 function closeVideoNotice(){
@@ -6247,7 +6250,7 @@ function maybeShowPendingVideoNotice(){
     return openVideoNotice();
   }
   if(pv && !pv.watchedAt && Array.isArray(pv.errors) && pv.errors.length>0 && (!pv.lesson || pv.lesson.lessonVer!==3)){
-    prefetchPendingLesson();
+    prefetchPendingLesson(false);
   }
   return false;
 }
@@ -6808,7 +6811,7 @@ async function openVideoPlayer(){
   let lesson=pv.lesson;
   if(!lesson || lesson.lessonVer!==3 || !Array.isArray(lesson.scenes) || lesson.scenes.length<2){
     const fetched=await Promise.race([
-      prefetchPendingLesson(),
+      prefetchPendingLesson(true),
       new Promise(res=>setTimeout(()=>res(null),10000))
     ]);
     if(runId!==_vidRunId) return;

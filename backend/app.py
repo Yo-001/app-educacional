@@ -57,6 +57,16 @@ VERTEX_BUDGET_EUR = float(os.environ.get("VERTEX_BUDGET_EUR", "3.0"))
 VERTEX_BUDGET_BUCKET = os.environ.get("VERTEX_BUDGET_BUCKET", "").strip()
 SYNC_BUCKET = os.environ.get("SYNC_BUCKET", "").strip()
 SYNC_LOCAL_DIR = os.environ.get("SYNC_LOCAL_DIR", "").strip()
+TTS_UPSTREAM_URL = os.environ.get("TTS_UPSTREAM_URL", "").strip().rstrip("/")
+TTS_UPSTREAM_TOKEN = os.environ.get("TTS_UPSTREAM_TOKEN", "").strip()
+TTS_CACHE_BUCKET = os.environ.get("TTS_CACHE_BUCKET", "").strip()
+TTS_V4_REF_TEXT = os.environ.get("VOICE_REF_TEXT", "Y se pone el tutú y se pone a bailar como una bailarina.")
+TTS_V4_SPEED = float(os.environ.get("TTS_SPEED", "1.06"))
+TTS_V4_GUIDANCE = float(os.environ.get("TTS_GUIDANCE", "2.0"))
+TTS_V4_NUM_STEP = int(os.environ.get("TTS_NUM_STEP", "16"))
+TTS_WARM_COOLDOWN = 60
+_warm_lock = threading.Lock()
+_last_upstream_warm = 0.0
 USE_GEMINI = bool(GEMINI_API_KEY)
 API_KEY = GEMINI_API_KEY or OPENROUTER_API_KEY or ("vertex" if VERTEX_PROJECT else "")
 PRIMARY_URL = (
@@ -751,6 +761,131 @@ def _normalize_tts_text(text, lang="es"):
     return re.sub(r"\s+", " ", s).strip()
 
 
+def _detect_tts_lang_v4(text, default_lang="es"):
+    """Detecta idioma para OmniVoice v4 ('gl' ou 'es')."""
+    s = text or ""
+    if _GL_WORD_RE.search(s) or _GL_STEM_RE.search(s):
+        return "gl"
+    return default_lang if default_lang in ("gl", "es") else "es"
+
+
+def _normalize_tts_text_v4(text, lang="es"):
+    """Normaliza texto para síntese TTS v4 removendo emojis e expandindo símbolos."""
+    s = _EMOJI_RE.sub("", text or "")
+    s = s.replace("«", "").replace("»", "")
+    s = s.replace("×", " por ").replace("÷", " entre ").replace("=", " igual a ").replace("→", ", ")
+    plus_word = " máis " if lang == "gl" else " más "
+    s = re.sub(r"(?<=\d)\s*\+\s*(?=\d)|\s+\+\s+", plus_word, s)
+    s = re.sub(r"\s+([.!?,])", r"\1", s)
+    s = re.sub(r"([.!?,¡¿])\1+", r"\1", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _tts_cache_key_v4(norm_text, lang):
+    raw = "|".join([
+        "v4_gpu_fp16",
+        "amostra-2-entusiasmada",
+        str(lang),
+        str(TTS_V4_REF_TEXT),
+        str(TTS_V4_SPEED),
+        str(TTS_V4_GUIDANCE),
+        str(TTS_V4_NUM_STEP),
+        str(True),
+        str(True),
+        norm_text,
+    ])
+    return hashlib.sha1(raw.encode("utf-8")).hexdigest()
+
+
+def _tts_bucket():
+    return (TTS_CACHE_BUCKET or SYNC_BUCKET or VERTEX_BUDGET_BUCKET).strip()
+
+
+def _gcs_tts_load(key):
+    bucket = _tts_bucket()
+    token = _gcp_access_token()
+    if not bucket or not token:
+        return None
+    obj = urllib.parse.quote(f"mp3/{key}.mp3", safe="")
+    url = f"https://storage.googleapis.com/storage/v1/b/{bucket}/o/{obj}?alt=media"
+    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + token})
+    try:
+        with urllib.request.urlopen(req, timeout=8) as r:
+            data = r.read()
+        return data or None
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        return None
+    except Exception:
+        return None
+
+
+def _gcs_tts_save(key, mp3_bytes):
+    if not mp3_bytes:
+        return
+    bucket = _tts_bucket()
+    token = _gcp_access_token()
+    if not bucket or not token:
+        return
+    obj = urllib.parse.quote(f"mp3/{key}.mp3", safe="")
+    url = f"https://storage.googleapis.com/upload/storage/v1/b/{bucket}/o?uploadType=media&name={obj}"
+    req = urllib.request.Request(
+        url,
+        data=mp3_bytes,
+        headers={
+            "Content-Type": "audio/mpeg",
+            "Authorization": "Bearer " + token,
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15):
+            pass
+    except Exception:
+        pass
+
+
+def _fetch_tts_upstream(text):
+    if not TTS_UPSTREAM_URL:
+        raise RuntimeError("tts upstream no configurado")
+    url = f"{TTS_UPSTREAM_URL}/tts?text={urllib.parse.quote(text, safe='')}"
+    headers = {}
+    if TTS_UPSTREAM_TOKEN:
+        headers["Authorization"] = "Bearer " + TTS_UPSTREAM_TOKEN
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=180) as r:
+        data = r.read()
+    if not data:
+        raise RuntimeError("voz vacía")
+    return data
+
+
+def _trigger_tts_warm():
+    global _last_upstream_warm
+    if not TTS_UPSTREAM_URL:
+        return False
+    now = time.time()
+    with _warm_lock:
+        if now - _last_upstream_warm < TTS_WARM_COOLDOWN:
+            return False
+        _last_upstream_warm = now
+
+    def _warm():
+        headers = {}
+        if TTS_UPSTREAM_TOKEN:
+            headers["Authorization"] = "Bearer " + TTS_UPSTREAM_TOKEN
+        req = urllib.request.Request(f"{TTS_UPSTREAM_URL}/health", headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10):
+                pass
+        except Exception:
+            pass
+
+    threading.Thread(target=_warm, daemon=True).start()
+    return True
+
+
 def _norm_fx_text(text):
     s = re.sub(r"\s+", " ", (text or "").strip().lower())
     s = re.sub(r"^[.!¡?¿]+|[.!¡?¿]+$", "", s)
@@ -1424,6 +1559,7 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "POST,GET,OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Expose-Headers", "X-TTS-Cache")
         self.send_header("Access-Control-Allow-Private-Network", "true")
 
     def _json(self, code, obj):
@@ -1474,6 +1610,7 @@ class H(BaseHTTPRequestHandler):
             self._json(200, {
                 "ok": True,
                 "tts_engine": "omnivoice",
+                "tts_proxy": bool(TTS_UPSTREAM_URL),
                 "profile": "amostra-2-entusiasmada",
                 "tts_available": bool(_voicestudio_python() or _omnivoice_cli()),
                 "llm_primary": ("gemini-free" if USE_GEMINI else ("openrouter" if OPENROUTER_API_KEY else "vertex")),
@@ -1482,6 +1619,9 @@ class H(BaseHTTPRequestHandler):
                 "vertex_spent_eur": round(_vertex_spend["eur"], 4),
                 "sync_available": bool(_sync_bucket() or SYNC_LOCAL_DIR),
             })
+        elif parsed.path == "/tts/warm":
+            warmed = _trigger_tts_warm()
+            self._json(200, {"ok": True, "warmed": warmed})
         elif parsed.path == "/tts":
             self._do_tts()
         elif self._serve_static(parsed.path):
@@ -1502,10 +1642,36 @@ class H(BaseHTTPRequestHandler):
         text = clean_str((qs.get("text") or [""])[0], 400)
         if not text:
             return self._json(400, {"error": "falta el texto"})
+        if TTS_UPSTREAM_URL:
+            lang = _detect_tts_lang_v4(text)
+            norm_text = _normalize_tts_text_v4(text, lang=lang)
+            if not norm_text:
+                return self._json(400, {"error": "falta el texto"})
+            cache_key = _tts_cache_key_v4(norm_text, lang)
+            if cache_key in _tts_cache:
+                mp3_bytes, _ = _tts_cache[cache_key]
+                return self._send_audio(mp3_bytes, cache_status="mem")
+            mp3_bytes = _gcs_tts_load(cache_key)
+            if mp3_bytes:
+                if len(_tts_cache) > 400:
+                    _tts_cache.clear()
+                _tts_cache[cache_key] = (mp3_bytes, "audio/mpeg")
+                return self._send_audio(mp3_bytes, cache_status="gcs")
+            try:
+                mp3_bytes = _fetch_tts_upstream(text)
+            except Exception as e:
+                return self._json(502, {"error": "voz indisponível: " + type(e).__name__})
+            if not mp3_bytes:
+                return self._json(502, {"error": "voz vacía"})
+            if len(_tts_cache) > 400:
+                _tts_cache.clear()
+            _tts_cache[cache_key] = (mp3_bytes, "audio/mpeg")
+            threading.Thread(target=_gcs_tts_save, args=(cache_key, mp3_bytes), daemon=True).start()
+            return self._send_audio(mp3_bytes, cache_status="upstream")
         h = hashlib.sha1(("v3_clean_fp32|amostra-2-entusiasmada|" + text).encode("utf-8")).digest()
         if h in _tts_cache:
             audio, ctype = _tts_cache[h]
-            return self._send_audio(audio, ctype)
+            return self._send_audio(audio, ctype=ctype)
         try:
             audio, ctype = _synth_tts(text)
         except Exception as e:
@@ -1515,16 +1681,18 @@ class H(BaseHTTPRequestHandler):
         if len(_tts_cache) > 400:
             _tts_cache.clear()
         _tts_cache[h] = (audio, ctype)
-        self._send_audio(audio, ctype)
+        self._send_audio(audio, ctype=ctype)
 
-    def _send_audio(self, audio, ctype="audio/mpeg"):
+    def _send_audio(self, mp3_bytes, cache_status=None, ctype="audio/mpeg"):
         self.send_response(200)
         self._cors()
         self.send_header("Cache-Control", "no-cache, must-revalidate")
+        if cache_status:
+            self.send_header("X-TTS-Cache", str(cache_status))
         self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(audio)))
+        self.send_header("Content-Length", str(len(mp3_bytes)))
         self.end_headers()
-        self.wfile.write(audio)
+        self.wfile.write(mp3_bytes)
 
     def do_POST(self):
         sync_paths = ("/sync/push", "/sync/pull", "/sync/plans")

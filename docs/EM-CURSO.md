@@ -31,6 +31,7 @@ Atualizado em 2026-11-18. Base: `029ca95` + `docs/`.
 | TUT-01 | — | Modo "Dever de Casa ao Vivo" com a Mía: envio de foto do dever no chat (`POST /chat` com `mode="homework"`) e botão **"Me ajuda"** nos exercícios (`mode="hint"`, até 3 pistas progressivas faladas sem revelar o gabarito `curEx.a`), com fallback local | `backend/app.py`, `index.html`, `sw.js`, `test_homework_tutor.py` (5/5), `test_homework_front.js` (3/3), `docs/DECISOES.md` (`DEC-015`) |
 | EXM-01 | — | Plano Tranquilo até o Exame: cadastro de múltiplos exames com matéria/data, metas diárias com teto de 8 questões (~10–15 min), repetição espaçada `1/3/7/21` dias (`examSrs`) priorizando erros e prova mais próxima, e sync pai→filha via `POST /sync/plans` | `backend/app.py`, `index.html`, `sw.js`, `test_sync.py` (9/9), `test_exam_planner.js` (5/5), `docs/DECISOES.md` (`DEC-016`) |
 | EXM-02 | — | Reformulação da tela "Preparar uma prova" na aba Papás em 3 passos guiados (acessível 50–60+), botões separados para câmera/galeria com leitura acumulativa e modos flexíveis (só fotos, só matéria/temas ou ambos) | node test_exam_planner.js (6/6), suíte JS completa OK, sw.js v6 |
+| TTS-02 | — | Otimização de custos TTS: proxy/cache GCS em `estudo-exames` (`backend/app.py`), upstream sob demanda no Modal L4 (`backend-tts/modal_app.py`), notebook de pré-geração em lote no Colab (`tools/colab-tts-batch/pregenerate_tts_colab.ipynb`) e guia/Plano B (`docs/OTIMIZACAO-CUSTOS-TTS.md`) | `docs/OTIMIZACAO-CUSTOS-TTS.md`, `docs/DECISOES.md` (`DEC-017`) |
 
 ## Bloqueado
 
