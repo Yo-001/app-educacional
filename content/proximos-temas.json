@@ -7,11 +7,11 @@
     "unidad": "Situación 3 · Coñecer o noso contorno",
     "origem": "libro",
     "origemLabel": "📖 Do libro",
-    "resumo": "Diferenza entre tempo e clima, as zonas climáticas da Terra, as paisaxes naturais e humanizadas e como vive a poboación.",
+    "resumo": "Un primeiro paseo tranquilo para descubrir o tempo e o clima, as zonas da Terra, as paisaxes e a poboación. Sen présa e sen ter que memorizar nada.",
     "conceitos": [
-      "O tempo cambia cada día; o clima é o habitual durante moitos anos (zonas cálida, temperada e fría).",
-      "As paisaxes naturais só teñen natureza; as humanizadas teñen casas, estradas ou cultivos.",
-      "A poboación é o conxunto de persoas que viven nun lugar, como aldeas ou cidades."
+      "O tempo é a roupa de hoxe, como o paraugas ou as gafas; o clima é todo o teu armario do ano.",
+      "A Terra ten tres zonas: cálida de verán, fría de boneco de neve e temperada, onde vivimos nós.",
+      "As paisaxes naturais son pura natureza; as humanizadas teñen pezas de Lego feitas polas persoas, e nós somos a poboación."
     ],
     "lesson": {
       "lessonVer": 3,
@@ -19,100 +19,133 @@
       "scenes": [
         {
           "kind": "intro",
-          "badge": "Primeiro contacto",
-          "title": "Miramos o noso contorno",
-          "narration": "Hoxe imos descubrir un tema novo sen présas: que tempo fai, como é o clima do planeta e como son as paisaxes e a poboación.",
+          "badge": "Primeiro paseo",
+          "title": "Miramos pola ventá",
+          "narration": "Ola. Hoxe imos mirar pola ventá con calma, sen présa ningunha. Non tes que memorizar nada agora, só descubrir cousas curiosas sobre o noso contorno.",
           "visual": {
             "type": "hero",
             "theme": "earth",
-            "icon": "🌍",
+            "icon": "🪟",
             "beats": [
               { "emoji": "🌦️", "label": "Tempo e clima", "role": "accent" },
               { "emoji": "🏞️", "label": "Paisaxes", "role": "step" },
               { "emoji": "🏘️", "label": "Poboación", "role": "good" }
             ],
-            "highlight": "Tempo, paisaxes e persoas"
+            "highlight": "Sen présa, só descubrir"
           }
         },
         {
           "kind": "explain",
           "badge": "Idea 1",
-          "title": "Tempo hoxe vs clima",
-          "narration": "O tempo é se hoxe chove ou fai sol. O clima é o que se repite moitos anos: na Terra hai zona cálida, temperada e fría.",
+          "title": "A roupa de hoxe e o teu armario",
+          "narration": "O tempo é como a roupa que pos hoxe, un paraugas se chove ou gafas se fai sol. O clima é todo o teu armario, a roupa que usas ao longo de todo o ano.",
           "visual": {
             "type": "compare",
             "theme": "earth",
-            "icon": "☀️",
+            "icon": "🧥",
             "beats": [
-              { "emoji": "🌦️", "label": "Tempo: hoxe", "role": "accent" },
-              { "emoji": "📅", "label": "Clima: moitos anos", "role": "step" },
-              { "emoji": "🌴", "label": "Cálida", "role": "good" },
-              { "emoji": "❄️", "label": "Temperada e fría", "role": "good" }
+              { "emoji": "☂️", "label": "Tempo: paraugas hoxe", "role": "accent" },
+              { "emoji": "🕶️", "label": "Tempo: gafas de sol", "role": "step" },
+              { "emoji": "🚪", "label": "Clima: todo o armario", "role": "good" }
             ],
-            "highlight": "3 zonas: cálida, temperada, fría"
+            "highlight": "Tempo: hoxe · Clima: o armario"
           }
         },
         {
           "kind": "explain",
           "badge": "Idea 2",
-          "title": "Paisaxes e poboación",
-          "narration": "Unha paisaxe natural non ten obras humanas. Se ten casas ou estradas, é humanizada. E a poboación son as persoas que viven alí.",
+          "title": "As tres zonas da Terra",
+          "narration": "O planeta ten tres zonas. Na zona cálida fai moita calor de verán. Na fría podes facer un boneco de neve. Nós vivimos na temperada, nin frío nin calor.",
+          "visual": {
+            "type": "flow",
+            "theme": "earth",
+            "icon": "🌍",
+            "beats": [
+              { "emoji": "🌴", "label": "Cálida: calor de verán", "role": "accent" },
+              { "emoji": "⛄", "label": "Fría: boneco de neve", "role": "step" },
+              { "emoji": "🌤️", "label": "Temperada: onde vivimos", "role": "good" }
+            ],
+            "highlight": "Cálida, temperada e fría"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Idea 3",
+          "title": "Natureza pura ou pezas de Lego",
+          "narration": "Os ríos, montes e árbores forman a paisaxe natural, sen axuda nosa. Cando poñemos casas, pontes ou parques, como pezas de Lego, é paisaxe humanizada.",
           "visual": {
             "type": "compare",
             "theme": "earth",
-            "icon": "🏞️",
+            "icon": "🧱",
             "beats": [
-              { "emoji": "🌲", "label": "Natural: só natureza", "role": "good" },
-              { "emoji": "🏘️", "label": "Humanizada: casas", "role": "accent" },
-              { "emoji": "👨‍👩‍👧", "label": "Poboación: habitantes", "role": "step" }
+              { "emoji": "🌲", "label": "Natural: ríos e árbores", "role": "good" },
+              { "emoji": "🏠", "label": "Humanizada: casas", "role": "accent" },
+              { "emoji": "🌉", "label": "Pontes e parques", "role": "step" }
             ],
             "highlight": "Natural vs humanizada"
           }
         },
         {
+          "kind": "explain",
+          "badge": "Idea 4",
+          "title": "Os veciños do teu mundo",
+          "narration": "E quen vive nesas paisaxes. Ti, a túa familia, os veciños e os amigos do cole. Todas as persoas que viven nun lugar forman a poboación.",
+          "visual": {
+            "type": "diagram",
+            "theme": "earth",
+            "icon": "👨‍👩‍👧",
+            "beats": [
+              { "emoji": "🧒", "label": "Ti e a túa familia", "role": "good" },
+              { "emoji": "🎒", "label": "Amigos do cole", "role": "step" },
+              { "emoji": "🏘️", "label": "Todos: a poboación", "role": "accent" }
+            ],
+            "highlight": "Ti e os teus: a poboación"
+          }
+        },
+        {
           "kind": "outro",
-          "badge": "Listo!",
-          "title": "Xa coñeces o básico",
-          "narration": "Moi ben! Xa tes as primeiras ideas sobre tempo, clima, paisaxes e poboación. Agora toca un mini-xogo de tres preguntas moi sinxelo.",
+          "badge": "Moi ben!",
+          "title": "Xa coñeces a idea",
+          "narration": "Xenial. Non fai falla lembrar cada palabra hoxe, abonda con quedar coa idea. Agora xogamos a tres preguntas faciliñas, sen ningunha presión.",
           "visual": {
             "type": "celebrate",
             "theme": "earth",
             "icon": "🌟",
             "beats": [
-              { "emoji": "🌦️", "label": "Tempo e clima", "role": "good" },
-              { "emoji": "🏞️", "label": "Paisaxes", "role": "step" },
-              { "emoji": "🧠", "label": "Mini-quiz listo", "role": "accent" }
+              { "emoji": "🧥", "label": "Tempo e clima", "role": "good" },
+              { "emoji": "🧱", "label": "Paisaxes", "role": "step" },
+              { "emoji": "🧠", "label": "3 preguntas suaves", "role": "accent" }
             ],
-            "highlight": "Primeiro paso superado!"
+            "highlight": "Tres preguntas faciliñas"
           }
         }
       ],
       "quiz": [
         {
-          "q": "Que diferenza hai entre o tempo atmosférico e o clima?",
-          "a": "O tempo é o de hoxe e o clima é o habitual durante moitos anos",
+          "q": "Se o tempo é a roupa de hoxe, que representa todo o teu armario do ano?",
+          "a": "O clima",
           "opts": [
-            "O tempo é o de hoxe e o clima é o habitual durante moitos anos",
-            "Son exactamente a mesma cousa",
-            "O clima só dura unha tarde"
+            "O clima",
+            "Un chuvasqueiro",
+            "A paisaxe natural"
           ]
         },
         {
-          "q": "Cales son as tres grandes zonas climáticas da Terra?",
-          "a": "Cálida, temperada e fría",
+          "q": "En que zona da Terra vivimos nós, onde non fai nin moito frío nin moita calor?",
+          "a": "Na zona temperada",
           "opts": [
-            "Cálida, temperada e fría",
-            "Seca, húmida e ventosa",
-            "Natural, rural e urbana"
+            "Na zona temperada",
+            "Na zona cálida",
+            "Na zona fría"
           ]
         },
         {
-          "q": "Unha paisaxe con ponte, estradas e edificios é unha paisaxe...",
-          "a": "Humanizada",
+          "q": "Unha paisaxe con casas, pontes e parques, como pezas de Lego feitas polas persoas, é:",
+          "a": "Unha paisaxe humanizada",
           "opts": [
-            "Humanizada",
-            "Natural",
-            "Desértica"
+            "Unha paisaxe humanizada",
+            "Unha paisaxe natural",
+            "Unha nube de verán"
           ]
         }
       ]
@@ -126,11 +159,11 @@
     "unidad": "Unidades 3 e 4 · Sílabas, o nome e signos",
     "origem": "libro",
     "origemLabel": "📖 Do libro",
-    "resumo": "Separar palabras en sílabas, ortografía de c/qu e c/z, o nome (substantivo) e o uso dos signos ? e !.",
+    "resumo": "Un primeiro xogo tranquilo coas palabras galegas: palmas para as sílabas, o disfrace de C e QU, etiquetas de xoguetes e signos con emoción. Sen présa.",
     "conceitos": [
-      "As sílabas son os golpes de voz dunha palabra; usamos c con a, o, u (casa) e qu con e, i (queixo).",
-      "Co son suave escribimos c antes de e, i (ceo) e z antes de a, o, u (zapato).",
-      "O nome (substantivo) nomea persoas, animais ou cousas; os signos ? preguntan e os ! expresan emoción."
+      "As sílabas son coma palmas musicais: ga-tu-no ten tres palmas e tres sílabas.",
+      "C e QU son dous disfraces do mesmo son: C vai con a, o, u (casa) e QU con e, i (queixo).",
+      "O nome é a etiqueta dos xoguetes, e os signos ? e ! amosan curiosidade ou alegría."
     ],
     "lesson": {
       "lessonVer": 3,
@@ -138,76 +171,117 @@
       "scenes": [
         {
           "kind": "intro",
-          "badge": "Primeiro contacto",
-          "title": "Xogamos coas palabras",
-          "narration": "Benvida ás unidades tres e catro de Galego! Imos ver os golpes de voz das palabras, un par de regras sinxelas, o nome e os signos.",
+          "badge": "Primeiro xogo",
+          "title": "Xogamos devagar coas palabras",
+          "narration": "Ola. Hoxe imos xogar devagar coas palabras galegas, só para coñecelas un pouquiño. Non hai exame nin presa, só imos mirar como funcionan.",
           "visual": {
             "type": "hero",
             "theme": "words",
             "icon": "📖",
             "beats": [
-              { "emoji": "👏", "label": "Sílabas", "role": "accent" },
-              { "emoji": "✏️", "label": "c/qu e c/z", "role": "step" },
-              { "emoji": "❓", "label": "Nome e signos", "role": "good" }
+              { "emoji": "👏", "label": "Palmas musicais", "role": "accent" },
+              { "emoji": "🎭", "label": "Disfraces C e QU", "role": "step" },
+              { "emoji": "🏷️", "label": "Etiquetas e signos", "role": "good" }
             ],
-            "highlight": "Sílabas, letras e signos"
+            "highlight": "Só para coñecelas devagar"
           }
         },
         {
           "kind": "explain",
           "badge": "Idea 1",
-          "title": "Sílabas e regras c/qu e c/z",
-          "narration": "Cada golpe de voz é unha sílaba. O son forte vai con c en casa e con qu en queixo. O son suave vai con c en ceo e con z en zapato.",
+          "title": "Sílabas, palmas musicais",
+          "narration": "Cada palabra ten ritmo, coma se deses palmas musicais. Proba devagar con ga, tu, no. Tres palmas, tres sílabas. Así de sinxelo.",
           "visual": {
             "type": "flow",
             "theme": "words",
-            "icon": "🔤",
+            "icon": "👏",
             "beats": [
-              { "emoji": "🏠", "label": "casa / queixo", "role": "accent" },
-              { "emoji": "☁️", "label": "ceo (c + e/i)", "role": "step" },
-              { "emoji": "👟", "label": "zapato (z + a/o/u)", "role": "good" }
+              { "emoji": "🎵", "label": "ga (1 palma)", "role": "accent" },
+              { "emoji": "🎵", "label": "tu (2 palmas)", "role": "step" },
+              { "emoji": "🐱", "label": "no (3 palmas)", "role": "good" }
             ],
-            "highlight": "c/qu forte · c/z suave"
+            "highlight": "ga-tu-no: 3 palmas!"
           }
         },
         {
           "kind": "explain",
           "badge": "Idea 2",
-          "title": "O nome e os signos ? e !",
-          "narration": "O nome ou substantivo serve para nomear persoas, animais ou cousas, como gato ou mesa. E ao final poñemos ? para preguntar e ! para sorprender.",
+          "title": "Dous disfraces: C e QU",
+          "narration": "Un mesmo son ten dous disfraces. Coas letras a, o, u vai vestido de C, como en casa. Coas letras e, i ponse o disfrace de QU, como en queixo.",
+          "visual": {
+            "type": "compare",
+            "theme": "words",
+            "icon": "🎭",
+            "beats": [
+              { "emoji": "🏠", "label": "C con a, o, u: casa", "role": "accent" },
+              { "emoji": "🧀", "label": "QU con e, i: queixo", "role": "good" }
+            ],
+            "highlight": "casa (C) · queixo (QU)"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Idea 3",
+          "title": "Etiquetas dos xoguetes",
+          "narration": "O nome é como a etiqueta que lles poñemos ás cousas e aos xoguetes para saber como se chaman. Por exemplo, Gatuno, mochila ou parque.",
+          "visual": {
+            "type": "diagram",
+            "theme": "words",
+            "icon": "🏷️",
+            "beats": [
+              { "emoji": "🐱", "label": "Gatuno", "role": "good" },
+              { "emoji": "🎒", "label": "mochila", "role": "step" },
+              { "emoji": "🌳", "label": "parque", "role": "accent" }
+            ],
+            "highlight": "Etiquetas: Gatuno, mochila"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Idea 4",
+          "title": "Signos cheos de emoción",
+          "narration": "Ao final das frases poñemos signos con emoción. O signo ? ten cara de curiosidade, como en Merendamos? E o signo ! dá un salto de alegría, como en Que ben!",
           "visual": {
             "type": "compare",
             "theme": "words",
             "icon": "❗",
             "beats": [
-              { "emoji": "🐱", "label": "Nome: gato, mesa", "role": "good" },
-              { "emoji": "❓", "label": "? para preguntar", "role": "accent" },
-              { "emoji": "❗", "label": "! para exclamar", "role": "step" }
+              { "emoji": "🤔", "label": "Merendamos? (curiosidade)", "role": "accent" },
+              { "emoji": "🥳", "label": "Que ben! (alegría)", "role": "good" }
             ],
-            "highlight": "Nome + signos ? e !"
+            "highlight": "? curiosidade · ! alegría"
           }
         },
         {
           "kind": "outro",
-          "badge": "Listo!",
-          "title": "Moi bo primeiro contacto",
-          "narration": "Xenial! Xa coñeces as sílabas, as parellas c/qu e c/z, o substantivo e os signos. Proba agora tres preguntas moi fáciles!",
+          "badge": "Xenial!",
+          "title": "Xa demos a primeira volta",
+          "narration": "Moi ben. Non precisas lembrar ningunha regra de memoria agora. Se che apetece, imos probar con tres preguntas moi sinxelas para xogar un pouco.",
           "visual": {
             "type": "celebrate",
             "theme": "words",
             "icon": "🎉",
             "beats": [
-              { "emoji": "👏", "label": "Sílabas claras", "role": "good" },
-              { "emoji": "✏️", "label": "c/qu e c/z", "role": "step" },
-              { "emoji": "❓", "label": "Signos ? e !", "role": "accent" }
+              { "emoji": "👏", "label": "Palmas e disfraces", "role": "good" },
+              { "emoji": "🏷️", "label": "Etiquetas", "role": "step" },
+              { "emoji": "🥳", "label": "Signos ? e !", "role": "accent" }
             ],
-            "highlight": "Preparada para o mini-quiz"
+            "highlight": "Tres preguntas sinxelas"
           }
         }
       ],
       "quiz": [
         {
-          "q": "Cal destas palabras está ben escrita coa regra de c/qu?",
+          "q": "Se damos palmas coa palabra ga-tu-no, cantas sílabas ten?",
+          "a": "3 sílabas",
+          "opts": [
+            "3 sílabas",
+            "2 sílabas",
+            "5 sílabas"
+          ]
+        },
+        {
+          "q": "Que palabra leva ben posto o disfrace de QU co e ou co i?",
           "a": "queixo",
           "opts": [
             "queixo",
@@ -216,20 +290,11 @@
           ]
         },
         {
-          "q": "Cal destas palabras é un nome (substantivo)?",
-          "a": "libro",
+          "q": "Que signo poñemos ao final de Que ben! para mostrar alegría?",
+          "a": "!",
           "opts": [
-            "libro",
-            "correr",
-            "alegremente"
-          ]
-        },
-        {
-          "q": "Que signo poñemos ao final dunha oración que fai unha pregunta?",
-          "a": "?",
-          "opts": [
-            "?",
             "!",
+            "?",
             ","
           ]
         }
@@ -244,11 +309,11 @@
     "unidad": "Unidades 3 y 4 · Diminutivos, compuestas y el nombre",
     "origem": "libro",
     "origemLabel": "📖 Do libro",
-    "resumo": "Diminutivos y aumentativos, palabras compuestas, coma y dos puntos, el nombre y signos ¿? / ¡!.",
+    "resumo": "Un paseo tranquilo por palabras curiosas en castellano: tamaño mágico, puzles de palabras, etiquetas del mundo y abrazos de signos. Sin memorizar nada.",
     "conceitos": [
-      "Los diminutivos indican tamaño pequeño (casita) y los aumentativos tamaño grande (casona).",
-      "Las palabras compuestas unen dos palabras simples, como paraguas o sacapuntas.",
-      "El nombre nombra seres u objetos; usamos coma, dos puntos y signos dobles ¿? y ¡!."
+      "La varita del tamaño encoge con cariño (perrito, casita) o hace gigante (perrazo, casona).",
+      "Las palabras compuestas son un puzle de dos piezas: para + aguas = paraguas, saca + puntas = sacapuntas.",
+      "El nombre etiqueta el mundo (Mía, gato, colegio) y los signos ¿? y ¡! dan un abrazo a la frase."
     ],
     "lesson": {
       "lessonVer": 3,
@@ -256,85 +321,116 @@
       "scenes": [
         {
           "kind": "intro",
-          "badge": "Primer contacto",
-          "title": "Palabras que crecen y se unen",
-          "narration": "¡Hola! Hoy conocemos de forma sencilla los diminutivos, los aumentativos, las palabras compuestas, el nombre y los signos ¿? y ¡!.",
+          "badge": "Primer paseo",
+          "title": "Palabras curiosas sin prisa",
+          "narration": "Hola. Hoy damos un paseo tranquilo por palabras muy curiosas. No hace falta memorizar nada, solo disfrutar y ver cómo juegan las palabras.",
           "visual": {
             "type": "hero",
             "theme": "words",
             "icon": "📚",
             "beats": [
-              { "emoji": "🏡", "label": "casita / casona", "role": "accent" },
-              { "emoji": "☂️", "label": "paraguas", "role": "step" },
-              { "emoji": "❗", "label": "Coma, ¿? y ¡!", "role": "good" }
+              { "emoji": "🪄", "label": "Varita mágica", "role": "accent" },
+              { "emoji": "🧩", "label": "Puzles de palabras", "role": "step" },
+              { "emoji": "🤗", "label": "Abrazos de signos", "role": "good" }
             ],
-            "highlight": "Tamaño, unión y signos"
+            "highlight": "Paseo tranquilo, sin prisa"
           }
         },
         {
           "kind": "explain",
           "badge": "Idea 1",
-          "title": "Diminutivos, aumentativos y compuestas",
-          "narration": "Un diminutivo hace algo pequeño, como casita. Un aumentativo lo hace grande, como casona. Y una compuesta une dos palabras: para + aguas = paraguas.",
+          "title": "La varita mágica del tamaño",
+          "narration": "Con una varita mágica puedes encoger algo con cariño, como perrito o casita, que es un diminutivo. O hacerlo gigante, como perrazo o casona, un aumentativo.",
           "visual": {
             "type": "compare",
             "theme": "words",
-            "icon": "🧩",
+            "icon": "🪄",
             "beats": [
-              { "emoji": "🏠", "label": "casita (pequeño)", "role": "step" },
-              { "emoji": "🏰", "label": "casona (grande)", "role": "accent" },
-              { "emoji": "✏️", "label": "sacapuntas (unión)", "role": "good" }
+              { "emoji": "🐶", "label": "perrito, casita (pequeño)", "role": "step" },
+              { "emoji": "🦁", "label": "perrazo, casona (gigante)", "role": "accent" }
             ],
-            "highlight": "casita · casona · sacapuntas"
+            "highlight": "perrito · perrazo"
           }
         },
         {
           "kind": "explain",
           "badge": "Idea 2",
-          "title": "El nombre y los signos de puntuación",
-          "narration": "El nombre nombra personas, animales o cosas. La coma separa listas, los dos puntos anuncian algo y siempre abrimos y cerramos ¿? y ¡!.",
+          "title": "Puzle de dos piezas",
+          "narration": "Algunas palabras son como un puzle de dos piezas que se juntan. Si unes para y aguas, sale paraguas. Si unes saca y puntas, tienes sacapuntas.",
           "visual": {
             "type": "flow",
             "theme": "words",
-            "icon": "✍️",
+            "icon": "🧩",
             "beats": [
-              { "emoji": "🐶", "label": "Nombre: perro, flor", "role": "good" },
-              { "emoji": "🔹", "label": "Coma , y dos puntos :", "role": "step" },
-              { "emoji": "❔", "label": "¿? y ¡! al abrir y cerrar", "role": "accent" }
+              { "emoji": "☂️", "label": "para + aguas = paraguas", "role": "accent" },
+              { "emoji": "✏️", "label": "saca + puntas = sacapuntas", "role": "good" }
             ],
-            "highlight": "Coma, dos puntos, ¿? y ¡!"
+            "highlight": "para + aguas = paraguas"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Idea 3",
+          "title": "Etiquetas para el mundo",
+          "narration": "El nombre sirve para poner etiquetas a todo lo que vemos alrededor. Así llamamos a las personas, animales y cosas, como Mía, gato, colegio o lápiz.",
+          "visual": {
+            "type": "diagram",
+            "theme": "words",
+            "icon": "🏷️",
+            "beats": [
+              { "emoji": "👧", "label": "Mía", "role": "accent" },
+              { "emoji": "🐱", "label": "gato", "role": "step" },
+              { "emoji": "🏫", "label": "colegio y lápiz", "role": "good" }
+            ],
+            "highlight": "Mía, gato, colegio, lápiz"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Idea 4",
+          "title": "Signos que dan un abrazo",
+          "narration": "En castellano, los signos ¿? y ¡! le dan un abrazo a la frase, uno al principio y otro al final. Así escribimos ¿Jugamos? y ¡Qué bien!",
+          "visual": {
+            "type": "compare",
+            "theme": "words",
+            "icon": "🤗",
+            "beats": [
+              { "emoji": "❔", "label": "¿Jugamos?", "role": "accent" },
+              { "emoji": "❗", "label": "¡Qué bien!", "role": "good" }
+            ],
+            "highlight": "¿Jugamos? · ¡Qué bien!"
           }
         },
         {
           "kind": "outro",
-          "badge": "¡Listo!",
-          "title": "Primera vista completada",
-          "narration": "¡Genial! Ya tienes las ideas clave de las unidades tres y cuatro. Vamos a comprobarlo con tres preguntas rápidas y muy fáciles.",
+          "badge": "¡Muy bien!",
+          "title": "Solo una primera visita",
+          "narration": "Qué bien lo has hecho. Esto era solo una primera visita para conocer estas ideas. Ahora jugamos con tres preguntitas muy suaves.",
           "visual": {
             "type": "celebrate",
             "theme": "words",
             "icon": "🌟",
             "beats": [
-              { "emoji": "🏡", "label": "Diminutivo/aumentativo", "role": "good" },
-              { "emoji": "☂️", "label": "Compuestas", "role": "step" },
-              { "emoji": "❔", "label": "¿? y ¡! dobles", "role": "accent" }
+              { "emoji": "🪄", "label": "Varita y puzles", "role": "good" },
+              { "emoji": "🏷️", "label": "Etiquetas", "role": "step" },
+              { "emoji": "🤗", "label": "Signos ¿? y ¡!", "role": "accent" }
             ],
-            "highlight": "¡A por las 3 preguntas!"
+            "highlight": "Tres preguntitas suaves"
           }
         }
       ],
       "quiz": [
         {
-          "q": "¿Cuál de estas palabras es un diminutivo?",
-          "a": "casita",
+          "q": "Si usamos la varita mágica para hacer algo pequeño con cariño (diminutivo), ¿cuál elegimos?",
+          "a": "perrito",
           "opts": [
-            "casita",
-            "casona",
-            "casa"
+            "perrito",
+            "perrazo",
+            "perro"
           ]
         },
         {
-          "q": "¿Qué palabra es compuesta (formada por dos palabras)?",
+          "q": "¿Qué palabra es como un puzle formado por dos piezas (saca + puntas)?",
           "a": "sacapuntas",
           "opts": [
             "sacapuntas",
@@ -343,12 +439,12 @@
           ]
         },
         {
-          "q": "En español, ¿cómo se escriben los signos de interrogación y exclamación?",
-          "a": "Al principio y al final (¿? y ¡!)",
+          "q": "¿Cómo se colocan los signos ¿? y ¡! para abrazar una frase en castellano?",
+          "a": "Uno al principio y otro al final",
           "opts": [
-            "Al principio y al final (¿? y ¡!)",
-            "Solo al final (? y !)",
-            "Solo al principio (¿ y ¡)"
+            "Uno al principio y otro al final",
+            "Solo al final",
+            "Solo en medio"
           ]
         }
       ]
@@ -362,11 +458,11 @@
     "unidad": "Unit 3 · How does technology help us?",
     "origem": "libro",
     "origemLabel": "📖 Do libro",
-    "resumo": "Vocabulario de tecnología en inglés (tablet, screen, keyboard, mouse, headphones), acciones y cómo usar can / can't.",
+    "resumo": "Un vistazo relajado al inglés de la tecnología que ya conoces: los amigos de la pantalla y el superpoder de decir can o can't. Sin memorizar hoy.",
     "conceitos": [
-      "Objetos tech: tablet, screen (pantalla), keyboard (teclado), mouse (ratón) y headphones (auriculares).",
-      "Acciones: chat to friends, listen to music, play chess y take a photo.",
-      "Usamos can para decir lo que podemos hacer y can't para lo que no podemos."
+      "Los amigos de la pantalla: tablet, screen, keyboard, headphones y mouse (como un ratoncito).",
+      "La palabra con superpoder «can» significa que sí puedes hacer algo: She can listen to music.",
+      "«can» es luz verde (sí puede) y «can't» es luz roja (no puede, como un gato volando)."
     ],
     "lesson": {
       "lessonVer": 3,
@@ -374,100 +470,115 @@
       "scenes": [
         {
           "kind": "intro",
-          "badge": "First look",
-          "title": "Technology helps us!",
-          "narration": "¡Hola! En la Unit 3 veremos cómo nos ayuda la tecnología. Aprenderás palabras fáciles de dispositivos y a decir qué puedes hacer con can.",
+          "badge": "Primer vistazo",
+          "title": "Tecnología que ya conoces",
+          "narration": "Hola. Hoy echamos un vistazo relajado a palabras de tecnología que seguro ya conoces. No tienes que memorizarlas hoy, solo escuchar cómo suenan.",
           "visual": {
             "type": "hero",
             "theme": "stars",
             "icon": "💻",
             "beats": [
-              { "emoji": "📱", "label": "tablet & screen", "role": "accent" },
-              { "emoji": "🎧", "label": "headphones", "role": "step" },
-              { "emoji": "✅", "label": "can / can't", "role": "good" }
+              { "emoji": "📱", "label": "Amigos de la pantalla", "role": "accent" },
+              { "emoji": "⚡", "label": "Superpoder can", "role": "step" },
+              { "emoji": "🚦", "label": "Luz verde y roja", "role": "good" }
             ],
-            "highlight": "Tech words + can / can't"
+            "highlight": "Vistazo relajado, sin prisa"
           }
         },
         {
           "kind": "explain",
-          "badge": "Words",
-          "title": "Devices & tech actions",
-          "narration": "En tu mesa tienes tablet, screen, keyboard, mouse y headphones. Con ellos podemos chat to friends, listen to music, play chess o take a photo.",
+          "badge": "Amigos tech",
+          "title": "Los amigos de la pantalla",
+          "narration": "Mira estos amigos: tablet, screen que es la pantalla, keyboard el teclado, headphones los auriculares, y mouse, que se llama así como un ratoncito.",
           "visual": {
             "type": "diagram",
             "theme": "stars",
             "icon": "⌨️",
             "beats": [
-              { "emoji": "🖥️", "label": "screen & keyboard", "role": "accent" },
-              { "emoji": "🖱️", "label": "mouse & headphones", "role": "step" },
-              { "emoji": "📸", "label": "take a photo", "role": "good" },
-              { "emoji": "♟️", "label": "play chess", "role": "good" }
+              { "emoji": "📱", "label": "tablet y screen", "role": "accent" },
+              { "emoji": "⌨️", "label": "keyboard y headphones", "role": "step" },
+              { "emoji": "🐭", "label": "mouse (ratoncito)", "role": "good" }
             ],
-            "highlight": "5 objetos + 4 acciones"
+            "highlight": "tablet, screen, mouse"
           }
         },
         {
           "kind": "explain",
-          "badge": "Grammar",
-          "title": "Saying what we can or can't do",
-          "narration": "Para decir que puedes hacer algo dices I can listen to music. Si no puedes, usas can't: I can't play chess. ¡Es muy fácil!",
+          "badge": "Superpoder",
+          "title": "La palabra con superpoder «can»",
+          "narration": "Hay una palabra cortita con superpoder, «can», que significa puede. Por ejemplo, She can listen to music quiere decir que ella puede escuchar música.",
+          "visual": {
+            "type": "flow",
+            "theme": "stars",
+            "icon": "⚡",
+            "beats": [
+              { "emoji": "🎧", "label": "She can listen to music", "role": "good" },
+              { "emoji": "✨", "label": "can = puede hacerlo", "role": "accent" }
+            ],
+            "highlight": "can = puede hacerlo"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Semáforo",
+          "title": "Luz verde y luz roja",
+          "narration": "Piensa en un semáforo. «can» es luz verde, sí puede. «can't» es luz roja, no puede, como un gato volando por el cielo.",
           "visual": {
             "type": "compare",
             "theme": "stars",
-            "icon": "💬",
+            "icon": "🚦",
             "beats": [
-              { "emoji": "✅", "label": "I can chat to friends", "role": "good" },
-              { "emoji": "❌", "label": "I can't play chess", "role": "bad" },
-              { "emoji": "🎵", "label": "listen to music", "role": "accent" }
+              { "emoji": "🟢", "label": "can = luz verde (sí)", "role": "good" },
+              { "emoji": "🔴", "label": "can't = luz roja (no)", "role": "bad" },
+              { "emoji": "🐱", "label": "Un gato volando: can't", "role": "step" }
             ],
-            "highlight": "can = puedo · can't = no puedo"
+            "highlight": "can (sí) · can't (no)"
           }
         },
         {
           "kind": "outro",
-          "badge": "Great job!",
-          "title": "Ready for the mini-quiz!",
-          "narration": "¡Muy bien! Ya conoces las palabras principales de tecnología y la diferencia entre can y can't. Vamos con tres preguntas rápidas.",
+          "badge": "¡Genial!",
+          "title": "Sin memorizar hoy",
+          "narration": "¡Bravo! Hoy no hace falta memorizar nada, solo quedarte con el truco del semáforo y los amigos de la pantalla. Vamos con tres preguntitas muy fáciles.",
           "visual": {
             "type": "celebrate",
             "theme": "stars",
             "icon": "⭐",
             "beats": [
-              { "emoji": "📱", "label": "tablet & screen", "role": "good" },
-              { "emoji": "🎧", "label": "listen to music", "role": "step" },
-              { "emoji": "🚀", "label": "can / can't", "role": "accent" }
+              { "emoji": "🐭", "label": "Amigos tech", "role": "good" },
+              { "emoji": "🚦", "label": "Luz verde y roja", "role": "step" },
+              { "emoji": "🚀", "label": "3 preguntitas", "role": "accent" }
             ],
-            "highlight": "You can do it!"
+            "highlight": "Tres preguntitas fáciles"
           }
         }
       ],
       "quiz": [
         {
-          "q": "¿Qué significa 'headphones' en español?",
-          "a": "Auriculares",
+          "q": "¿Cuál de estos amigos de la pantalla se llama igual que un ratoncito en inglés?",
+          "a": "mouse",
           "opts": [
-            "Auriculares",
-            "Teclado",
-            "Pantalla"
+            "mouse",
+            "keyboard",
+            "headphones"
           ]
         },
         {
-          "q": "Si quieres decir 'sacar una foto' en inglés, eliges...",
-          "a": "take a photo",
+          "q": "En el semáforo del inglés, ¿qué significa la luz verde «can»?",
+          "a": "Que sí puede hacer algo",
           "opts": [
-            "take a photo",
-            "play chess",
-            "chat to friends"
+            "Que sí puede hacer algo",
+            "Que no puede hacer nada",
+            "Que está apagado"
           ]
         },
         {
-          "q": "Completa la frase: 'I ___ listen to music with my tablet' (Sí puedo).",
-          "a": "can",
+          "q": "Un gato volando por el cielo no puede volar. ¿Qué luz usamos en inglés?",
+          "a": "can't (luz roja)",
           "opts": [
-            "can",
-            "can't",
-            "am not"
+            "can't (luz roja)",
+            "can (luz verde)",
+            "screen"
           ]
         }
       ]
@@ -481,11 +592,11 @@
     "unidad": "Próximo paso · Introdución á multiplicación",
     "origem": "estimado",
     "origemLabel": "🔮 Estimado (sen índice)",
-    "resumo": "Entender a multiplicación como suma de grupos iguais, os termos factores e produto, e os primeiros exemplos do 2 e do 5.",
+    "resumo": "Un segredo divertido para coñecer a multiplicación con calma: un atallo con cestas de mazás, ingredientes dun bolo e saltos de ra. Sen memorizar táboas.",
     "conceitos": [
-      "Multiplicar é sumar varias veces o mesmo número: 3 × 4 é o mesmo que 4 + 4 + 4 = 12.",
-      "Os números que se multiplican chámanse factores e o resultado chámase produto.",
-      "Xa podemos intuír as primeiras táboas: multiplicar por 2 é o dobre e por 5 vai de 5 en 5."
+      "3 cestas con 4 mazás son 4 + 4 + 4 = 12, que se escribe co atallo máxico 3 × 4 = 12.",
+      "Coma nun bolo: os ingredientes que multiplicamos son os factores (3 e 4) e o bolo listo é o produto (12).",
+      "Con saltos de ra: multiplicar por 2 é dobrar e por 5 é contar cos dedos dunha man: 5, 10, 15."
     ],
     "lesson": {
       "lessonVer": 3,
@@ -493,100 +604,116 @@
       "scenes": [
         {
           "kind": "intro",
-          "badge": "Primeiro contacto",
-          "title": "Un atallo para sumar",
-          "narration": "Hoxe descubrimos un truco xenial de Matemáticas: multiplicar! Non é nada difícil, é só sumar grupos iguais máis rápido.",
+          "badge": "Segredo máxico",
+          "title": "Un atallo divertido",
+          "narration": "Ola. Hoxe contámosche un segredo divertido, un atallo máxico para sumar rápido sen cansar. Non hai que aprender táboas de memoria, só mirar o truco.",
           "visual": {
             "type": "hero",
             "theme": "math",
             "icon": "✖️",
             "beats": [
-              { "emoji": "🧺", "label": "Grupos iguais", "role": "accent" },
-              { "emoji": "➕", "label": "Suma rápida", "role": "step" },
-              { "emoji": "🎯", "label": "Produto final", "role": "good" }
+              { "emoji": "🧺", "label": "Cestas de mazás", "role": "accent" },
+              { "emoji": "🎂", "label": "Receita do bolo", "role": "step" },
+              { "emoji": "🐸", "label": "Saltos de ra", "role": "good" }
             ],
-            "highlight": "Sumar grupos iguais"
+            "highlight": "Atallo máxico para sumar"
           }
         },
         {
           "kind": "explain",
           "badge": "Idea 1",
-          "title": "Grupos iguais, factores e produto",
-          "narration": "Se tes 3 caixas con 4 mazás cada unha, fas 4 + 4 + 4 = 12. Escríbese 3 × 4 = 12. O 3 e o 4 son os factores, e o 12 é o produto.",
+          "title": "As cestas de mazás",
+          "narration": "Imaxina 3 cestas con 4 mazás cada unha. Sumarías 4 máis 4 máis 4, que dá 12. Co atallo da multiplicación escríbelo nun segundo: 3 × 4 = 12.",
           "visual": {
             "type": "math_blocks",
             "theme": "math",
             "icon": "🍎",
             "formula": "3 × 4 = 12",
             "beats": [
-              { "emoji": "🧺", "label": "4 + 4 + 4 = 12", "role": "step" },
-              { "emoji": "🔢", "label": "3 e 4: factores", "role": "accent" },
-              { "emoji": "✨", "label": "12: produto", "role": "good" }
+              { "emoji": "🧺", "label": "3 cestas con 4 mazás", "role": "accent" },
+              { "emoji": "➕", "label": "4 + 4 + 4 = 12", "role": "step" },
+              { "emoji": "✨", "label": "Atallo: 3 × 4 = 12", "role": "good" }
             ],
-            "highlight": "3 × 4 = 4 + 4 + 4 = 12"
+            "highlight": "3 cestas de 4 mazás = 12"
           }
         },
         {
           "kind": "explain",
           "badge": "Idea 2",
-          "title": "Primeiros pasos co 2 e co 5",
-          "narration": "Multiplicar por 2 é facer o dobre: 2 × 4 = 4 + 4 = 8. E multiplicar por 5 é contar de 5 en 5: 5, 10, 15, como en 3 × 5 = 15!",
+          "title": "Facer un bolo de números",
+          "narration": "É coma facer un bolo. Os ingredientes que mesturas chámanse factores, que son o 3 e o 4. E o bolo listo que sae do forno é o produto, o 12.",
           "visual": {
             "type": "flow",
             "theme": "math",
-            "icon": "🖐️",
+            "icon": "🎂",
             "beats": [
-              { "emoji": "✌️", "label": "Por 2: o dobre (2×4=8)", "role": "accent" },
-              { "emoji": "🖐️", "label": "Por 5: 5, 10, 15...", "role": "step" },
-              { "emoji": "🌟", "label": "3 × 5 = 15", "role": "good" }
+              { "emoji": "🥚", "label": "Factores: 3 e 4 (ingredientes)", "role": "accent" },
+              { "emoji": "🎂", "label": "Produto: 12 (bolo listo)", "role": "good" }
             ],
-            "highlight": "Dobre (×2) e de 5 en 5 (×5)"
+            "highlight": "Factores = ingredientes · Produto"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Idea 3",
+          "title": "Saltos de ra moi fáciles",
+          "narration": "Damos saltos de ra. Multiplicar por 2 é dobrar, coma 2 + 2. E multiplicar por 5 é contar cos dedos dunha man, dando saltos: 5, 10, 15.",
+          "visual": {
+            "type": "flow",
+            "theme": "math",
+            "icon": "🐸",
+            "beats": [
+              { "emoji": "✌️", "label": "Por 2: dobrar", "role": "accent" },
+              { "emoji": "🖐️", "label": "Por 5: dedos da man", "role": "step" },
+              { "emoji": "🌟", "label": "Saltos: 5, 10, 15", "role": "good" }
+            ],
+            "highlight": "Por 2: dobre · Por 5: 5, 10, 15"
           }
         },
         {
           "kind": "outro",
-          "badge": "Listo!",
-          "title": "Xa sabes que é multiplicar",
-          "narration": "Fantástico! Agora xa entendes que multiplicar é sumar grupos iguais. Imos facer tres preguntas suaves para fixar a idea.",
+          "badge": "Moi ben!",
+          "title": "Xa coñeces o atallo",
+          "narration": "Fantástico. Hoxe era só para coñecer este atallo máxico das cestas e os saltos. Agora proba con tres preguntas moi fáciles para rematar.",
           "visual": {
             "type": "celebrate",
             "theme": "math",
             "icon": "🏆",
             "beats": [
-              { "emoji": "✖️", "label": "Grupos iguais", "role": "good" },
-              { "emoji": "🔢", "label": "Factores e produto", "role": "step" },
-              { "emoji": "🖐️", "label": "Exemplos do 2 e 5", "role": "accent" }
+              { "emoji": "🍎", "label": "Cestas de mazás", "role": "good" },
+              { "emoji": "🎂", "label": "Factores e produto", "role": "step" },
+              { "emoji": "🐸", "label": "3 preguntas fáciles", "role": "accent" }
             ],
-            "highlight": "Mini-quiz de multiplicación"
+            "highlight": "Tres preguntas moi fáciles"
           }
         }
       ],
       "quiz": [
         {
-          "q": "Que suma é igual á multiplicación 3 × 4?",
-          "a": "4 + 4 + 4",
+          "q": "Se tes 3 cestas con 4 mazás cada unha (4 + 4 + 4), como se escribe co atallo?",
+          "a": "3 × 4 = 12",
           "opts": [
-            "4 + 4 + 4",
-            "3 + 4",
-            "4 + 3 + 1"
+            "3 × 4 = 12",
+            "3 + 4 = 7",
+            "4 × 4 = 16"
           ]
         },
         {
-          "q": "En 3 × 4 = 12, como se chama o resultado (12)?",
-          "a": "Produto",
+          "q": "Na receita do bolo de multiplicar 3 × 4 = 12, cal é o bolo listo (o produto)?",
+          "a": "12",
           "opts": [
-            "Produto",
-            "Factor",
-            "Diferenza"
+            "12",
+            "3",
+            "4"
           ]
         },
         {
-          "q": "Se contas de 5 en 5 tres veces (3 × 5), canto dá?",
+          "q": "Se dás saltos de ra contando polos dedos dunha man de 5 en 5 (3 × 5), a onde chegas?",
           "a": "15",
           "opts": [
             "15",
             "8",
-            "20"
+            "12"
           ]
         }
       ]
@@ -600,11 +727,11 @@
     "unidad": "Próximo paso · Animais vertebrados",
     "origem": "estimado",
     "origemLabel": "🔮 Estimado (sen índice)",
-    "resumo": "Que é un animal vertebrado (esqueleto interno e columna vertebral) e os cinco grupos: mamíferos, aves, réptiles, anfibios e peixes.",
+    "resumo": "Coñecemos con moita calma os curmáns dos invertebrados: a columna vertebral nas túas costas, os 5 equipos do parque e o traxe de cada un.",
     "conceitos": [
-      "Os animais vertebrados teñen un esqueleto interno formado por ósos e unha columna vertebral.",
-      "Divídense en 5 grupos: mamíferos, aves, réptiles, anfibios e peixes.",
-      "Cada grupo ten a pel adaptada: pelo, plumas, escamas ou pel húmida."
+      "Se tocas as túas costas notas unha fila de ósos: é a columna vertebral, a marca dos vertebrados.",
+      "Os 5 equipos do parque son: mamíferos (Gatuno), aves, peixes, réptiles (tartaruga) e anfibios (ra).",
+      "Cada equipo leva o seu traxe: pelo, plumas, escamas na auga ou na terra, e pel húmida."
     ],
     "lesson": {
       "lessonVer": 3,
@@ -612,99 +739,116 @@
       "scenes": [
         {
           "kind": "intro",
-          "badge": "Primeiro contacto",
-          "title": "O mundo dos vertebrados",
-          "narration": "Imos coñecer os animais vertebrados! Descobrirás que teñen en común un can, un paxaro, unha ra ou un peixe baixo a súa pel.",
+          "badge": "Con calma",
+          "title": "Os curmáns dos invertebrados",
+          "narration": "Ola. Hoxe imos coñecer con moita calma os curmáns dos invertebrados. Non fai falla memorizar nomes difíciles, só observar os animais.",
           "visual": {
             "type": "hero",
             "theme": "animals",
             "icon": "🦴",
             "beats": [
-              { "emoji": "🦴", "label": "Esqueleto interno", "role": "accent" },
-              { "emoji": "🐾", "label": "5 grupos", "role": "step" },
-              { "emoji": "🌍", "label": "Terra e auga", "role": "good" }
+              { "emoji": "🦴", "label": "Columna nas costas", "role": "accent" },
+              { "emoji": "🐾", "label": "5 equipos do parque", "role": "step" },
+              { "emoji": "🧥", "label": "O seu traxe", "role": "good" }
             ],
-            "highlight": "Columna vertebral e 5 grupos"
+            "highlight": "Só observar os animais"
           }
         },
         {
           "kind": "explain",
           "badge": "Idea 1",
-          "title": "Esqueleto e columna vertebral",
-          "narration": "Os vertebrados teñen un esqueleto interno de ósos que sostén o corpo. A peza central é a columna vertebral, como a que notas nas costas.",
+          "title": "Toca as túas costas",
+          "narration": "Fai unha proba suave e toca o centro das túas costas. Notas esa fila de ósos. É a columna vertebral. Todos os animais que a teñen son vertebrados.",
           "visual": {
             "type": "diagram",
             "theme": "animals",
             "icon": "🦴",
             "beats": [
-              { "emoji": "🦴", "label": "Ósos por dentro", "role": "accent" },
-              { "emoji": "〰️", "label": "Columna vertebral", "role": "good" },
-              { "emoji": "🛡️", "label": "Sostén e protexe", "role": "step" }
+              { "emoji": "✋", "label": "Toca as costas", "role": "step" },
+              { "emoji": "〰️", "label": "Fila de ósos", "role": "accent" },
+              { "emoji": "✅", "label": "É vertebrado!", "role": "good" }
             ],
-            "highlight": "Esqueleto interno con columna"
+            "highlight": "Fila de ósos: columna vertebral"
           }
         },
         {
           "kind": "explain",
           "badge": "Idea 2",
-          "title": "Os 5 grupos de vertebrados",
-          "narration": "Hai cinco grupos: mamíferos con pelo, aves con plumas, réptiles con escamas duras, anfibios de pel húmida e peixes que viven na auga.",
+          "title": "Os 5 equipos do parque",
+          "narration": "No parque hai cinco equipos de vertebrados: os mamíferos coma Gatuno, as aves que voan, os peixes na auga, os réptiles coma a tartaruga e os anfibios coma a ra.",
           "visual": {
             "type": "flow",
             "theme": "animals",
             "icon": "🐾",
             "beats": [
-              { "emoji": "🐶", "label": "Mamíferos e aves", "role": "good" },
-              { "emoji": "🦎", "label": "Réptiles e anfibios", "role": "accent" },
-              { "emoji": "🐟", "label": "Peixes na auga", "role": "step" }
+              { "emoji": "🐱", "label": "Mamíferos e aves", "role": "good" },
+              { "emoji": "🐟", "label": "Peixes na auga", "role": "step" },
+              { "emoji": "🐢", "label": "Réptiles e anfibios", "role": "accent" }
             ],
-            "highlight": "Os 5 grupos de vertebrados"
+            "highlight": "5 equipos de animais"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Idea 3",
+          "title": "O traxe de cada equipo",
+          "narration": "Cada equipo viste un traxe distinto. Os mamíferos levan pelo, as aves teñen plumas, os peixes e réptiles levan escamas, e os anfibios teñen pel húmida.",
+          "visual": {
+            "type": "compare",
+            "theme": "animals",
+            "icon": "🪶",
+            "beats": [
+              { "emoji": "🐶", "label": "Pelo e plumas", "role": "good" },
+              { "emoji": "🐠", "label": "Escamas na auga e terra", "role": "accent" },
+              { "emoji": "🐸", "label": "Pel húmida", "role": "step" }
+            ],
+            "highlight": "Pelo, plumas, escamas, pel"
           }
         },
         {
           "kind": "outro",
-          "badge": "Listo!",
-          "title": "Xa identificas os vertebrados",
-          "narration": "Moi ben! Xa sabes que todos teñen columna vertebral e cales son os cinco grupos. Compróbao agora con tres preguntas moi sinxelas!",
+          "badge": "Xenial!",
+          "title": "Os 5 equipos presentados",
+          "narration": "Moi ben. Hoxe só queriamos presentar os cinco equipos e os seus traxes. Agora xogamos a tres preguntas moi sinxelas, sen ningunha présa.",
           "visual": {
             "type": "celebrate",
             "theme": "animals",
             "icon": "🦁",
             "beats": [
               { "emoji": "🦴", "label": "Columna vertebral", "role": "good" },
-              { "emoji": "🐾", "label": "5 grupos claros", "role": "step" },
-              { "emoji": "🧠", "label": "Mini-quiz listo", "role": "accent" }
+              { "emoji": "🐾", "label": "5 equipos", "role": "step" },
+              { "emoji": "🧠", "label": "3 preguntas sinxelas", "role": "accent" }
             ],
-            "highlight": "Listo para o mini-quiz!"
+            "highlight": "Tres preguntas moi sinxelas"
           }
         }
       ],
       "quiz": [
         {
-          "q": "Que teñen por dentro todos os animais vertebrados?",
-          "a": "Esqueleto interno con columna vertebral",
+          "q": "Que fila de ósos notas ao tocar o centro das túas costas?",
+          "a": "A columna vertebral",
           "opts": [
-            "Esqueleto interno con columna vertebral",
-            "Plumas de cores",
-            "Aletas para nadar"
+            "A columna vertebral",
+            "Unha pluma",
+            "Unha aleta"
           ]
         },
         {
-          "q": "Cantos grupos de animais vertebrados existen?",
-          "a": "5 (mamíferos, aves, réptiles, anfibios e peixes)",
+          "q": "No parque dos 5 equipos, en que equipo está o gato Gatuno co seu traxe de pelo?",
+          "a": "Mamíferos",
           "opts": [
-            "5 (mamíferos, aves, réptiles, anfibios e peixes)",
-            "2 (grandes e pequenos)",
-            "3 (terra, mar e ceo)"
-          ]
-        },
-        {
-          "q": "A que grupo pertence unha ra, que ten a pel húmida?",
-          "a": "Anfibios",
-          "opts": [
-            "Anfibios",
+            "Mamíferos",
             "Aves",
             "Peixes"
+          ]
+        },
+        {
+          "q": "Cal destes animais leva un traxe de pel húmida porque é un anfibio?",
+          "a": "A ra",
+          "opts": [
+            "A ra",
+            "A tartaruga",
+            "O paxaro"
           ]
         }
       ]

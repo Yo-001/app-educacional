@@ -2552,7 +2552,7 @@ function renderIntroLessons(list){
     box.appendChild(card);
   });
 }
-fetch("content/proximos-temas.json?v=1",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{ if(Array.isArray(d)) renderIntroLessons(d); }).catch(()=>{});
+fetch("content/proximos-temas.json?v=2",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{ if(Array.isArray(d)) renderIntroLessons(d); }).catch(()=>{});
 let curSubj=null, curEx=null, exId=0, exAnswered=false, exToken=0; /* exToken: incrementa a cada exercício pintado; avanços adiados só disparam se ainda for o exercício atual */
 function startExercise(id){
   curSubj=id; exId++; exAnswered=false;
@@ -6468,6 +6468,7 @@ function startPendingVideoNow(){
 }
 
 let _vidRunId=0, _vidAudio=null, _vidTimer=null, _vidTimerIv=null, _vidLesson=null, _vidSceneIdx=0, _vidPaused=false, _vidInQuiz=false, _vidContext={kind:"pending"};
+const INTRO_PLAYBACK_RATE=0.86, INTRO_PRE_SPEECH_MS=450, INTRO_SCENE_PAUSE_MS=2200;
 let _vidMiaInit=false, _vidMiaCanAnim=false, _vidPetInit=false, _vidPetTimer=null, _vidBeatStep=-1, _vidBeatMeta=[];
 function playVidSfx(type){
   try{
@@ -6764,7 +6765,8 @@ function updateVidControls(){
 }
 function vidReadingMs(text){
   const len=String(text||"").length;
-  return Math.min(Math.max(4000,len*85),11000);
+  const isIntro=!!(_vidContext&&_vidContext.kind==="intro");
+  return isIntro?Math.min(Math.max(6000,len*125),16000):Math.min(Math.max(4000,len*85),11000);
 }
 function scheduleVidAdvance(runId,ms){
   stopVidTimers();
@@ -6790,6 +6792,7 @@ function advanceVidScene(runId){
 }
 function playVidScene(idx){
   if(!_vidLesson || !Array.isArray(_vidLesson.scenes) || !_vidLesson.scenes.length) return;
+  const isIntro=!!(_vidContext&&_vidContext.kind==="intro");
   const runId=++_vidRunId;
   stopVidMedia();
   _vidInQuiz=false;
@@ -6816,6 +6819,8 @@ function playVidScene(idx){
     if(runId!==_vidRunId || _vidInQuiz) return;
     const src=url.startsWith("content/audio/")&&!url.includes("?")?url+"?v=clean4":url;
     const audio=new Audio(src);
+    const applyRate=()=>{ if(!isIntro) return; try{ audio.preservesPitch=true; audio.mozPreservesPitch=true; audio.webkitPreservesPitch=true; audio.playbackRate=INTRO_PLAYBACK_RATE; }catch(e){} };
+    applyRate();
     _vidAudio=audio;
     let ended=false;
     const finish=()=>{
@@ -6823,9 +6828,16 @@ function playVidScene(idx){
       ended=true;
       setVidSegProgress(100);
       setVidMiaTalking(false);
-      if(!_vidPaused) advanceVidScene(runId);
+      if(!_vidPaused){
+        if(isIntro){
+          stopVidTimers();
+          _vidTimer=setTimeout(()=>{ if(runId===_vidRunId && !_vidPaused && !_vidInQuiz) advanceVidScene(runId); }, INTRO_SCENE_PAUSE_MS);
+        }else{
+          advanceVidScene(runId);
+        }
+      }
     };
-    audio.onplaying=()=>{ if(runId===_vidRunId && !_vidPaused) setVidMiaTalking(true); };
+    audio.onplaying=()=>{ if(runId===_vidRunId && !_vidPaused){ applyRate(); setVidMiaTalking(true); } };
     audio.ontimeupdate=()=>{
       if(runId!==_vidRunId || _vidInQuiz) return;
       if(audio.duration>0 && isFinite(audio.duration)) setVidSegProgress((audio.currentTime/audio.duration)*100);
@@ -6837,12 +6849,22 @@ function playVidScene(idx){
       if(!_vidPaused) scheduleVidAdvance(runId,fallbackMs);
     };
     if(!_vidPaused){
-      const p=audio.play();
-      if(p && p.catch) p.catch(()=>{
-        if(runId!==_vidRunId || ended) return;
-        setVidMiaTalking(false);
-        if(!_vidPaused) scheduleVidAdvance(runId,fallbackMs);
-      });
+      const startAudio=()=>{
+        if(runId!==_vidRunId || _vidPaused || _vidInQuiz || ended) return;
+        applyRate();
+        const p=audio.play();
+        if(p && p.catch) p.catch(()=>{
+          if(runId!==_vidRunId || ended) return;
+          setVidMiaTalking(false);
+          if(!_vidPaused) scheduleVidAdvance(runId,fallbackMs);
+        });
+      };
+      if(isIntro){
+        stopVidTimers();
+        _vidTimer=setTimeout(startAudio, INTRO_PRE_SPEECH_MS);
+      }else{
+        startAudio();
+      }
     }
   }).catch(()=>{
     if(runId!==_vidRunId || _vidInQuiz) return;
@@ -7111,7 +7133,14 @@ if($("btnVidPlay")) $("btnVidPlay").onclick=()=>{
     if(_vidAudio){ try{ _vidAudio.pause(); }catch(e){} }
     setVidMiaTalking(false);
   }else{
-    if(_vidAudio && !_vidAudio.ended){
+    const isIntro=!!(_vidContext&&_vidContext.kind==="intro");
+    if(isIntro && _vidAudio && _vidAudio.ended){
+      stopVidTimers();
+      _vidTimer=setTimeout(()=>{ if(!_vidPaused&&!_vidInQuiz) advanceVidScene(_vidRunId); }, 900);
+    }else if(_vidAudio && !_vidAudio.ended){
+      if(isIntro){
+        try{ _vidAudio.preservesPitch=true; _vidAudio.mozPreservesPitch=true; _vidAudio.webkitPreservesPitch=true; _vidAudio.playbackRate=INTRO_PLAYBACK_RATE; }catch(e){}
+      }
       const p=_vidAudio.play();
       if(p && p.catch) p.catch(()=>scheduleVidAdvance(_vidRunId,3500));
     }else{

@@ -30,13 +30,21 @@ for (const t of topics) {
   );
   assert(t.lesson && t.lesson.lessonVer === 3, `${t.id}: lessonVer deve ser 3`);
   assert(
-    Array.isArray(t.lesson.scenes) && t.lesson.scenes.length >= 3,
-    `${t.id}: scenes deve ter >= 3 cenas`
+    Array.isArray(t.lesson.scenes) && t.lesson.scenes.length >= 5 && t.lesson.scenes.length <= 6,
+    `${t.id}: scenes deve ter entre 5 e 6 cenas`
   );
   for (const sc of t.lesson.scenes) {
     assert(
       sc.visual && VID_THEMES.includes(sc.visual.theme),
       `${t.id}: theme inválido '${sc.visual && sc.visual.theme}'`
+    );
+    assert(
+      typeof sc.narration === "string" && sc.narration.length <= 210,
+      `${t.id}: narration deve ter <= 210 caracteres`
+    );
+    assert(
+      !sc.narration.includes("..."),
+      `${t.id}: narration não pode conter "..."`
     );
   }
   assert(
@@ -239,4 +247,72 @@ assert.strictEqual(earnCalls.length, 1, "earn NÃO deve ser chamado na 2ª concl
 assert.deepStrictEqual(ctx.state.pendingVideo, pendingSnap, "state.pendingVideo deve seguir preservado");
 assert(saveCalls >= 2, "save() deve ter sido chamado");
 
-console.log("OK");
+// 3d. vidReadingMs deve ser maior no modo intro que no modo pending
+vm.runInNewContext('_vidContext = { kind: "pending" };', ctx);
+const msPending = ctx.vidReadingMs("texto de teste");
+vm.runInNewContext('_vidContext = { kind: "intro" };', ctx);
+const msIntro = ctx.vidReadingMs("texto de teste");
+assert(msIntro > msPending, `vidReadingMs intro (${msIntro}) deve ser > pending (${msPending})`);
+
+// 3e. Cadência intro em playVidScene(0): 450ms pre-fala, playbackRate 0.86, preservesPitch true, 2200ms pós-fala
+(async () => {
+  const timers = [];
+  let nextTimerId = 1;
+  ctx.setTimeout = (fn, ms) => {
+    const id = nextTimerId++;
+    timers.push({ id, fn, ms, cleared: false });
+    return id;
+  };
+  ctx.clearTimeout = (id) => {
+    const t = timers.find(x => x.id === id);
+    if (t) t.cleared = true;
+  };
+  const createdAudios = [];
+  ctx.Audio = function MockAudio(src) {
+    const a = {
+      src,
+      playbackRate: 1,
+      preservesPitch: false,
+      mozPreservesPitch: false,
+      webkitPreservesPitch: false,
+      duration: 2,
+      currentTime: 0,
+      ended: false,
+      playCalls: 0,
+      play() { this.playCalls++; return Promise.resolve(); },
+      pause() {}
+    };
+    createdAudios.push(a);
+    return a;
+  };
+  ctx.ttsURL = () => Promise.resolve("blob:fake");
+
+  vm.runInNewContext('_vidContext = { kind: "intro", topicId: "soc-s3" }; _vidInQuiz = false; _vidPaused = false;', ctx);
+  ctx.playVidScene(0);
+
+  await new Promise(resolve => setImmediate(resolve));
+
+  assert.strictEqual(createdAudios.length, 1, "Deve criar 1 instância de Audio");
+  const audio = createdAudios[0];
+  const preTimer = timers.filter(t => !t.cleared).pop();
+  assert(preTimer && preTimer.ms === 450, `Deve agendar 450ms antes da fala (obtido: ${preTimer && preTimer.ms})`);
+  assert.strictEqual(audio.playCalls, 0, "Audio.play() não deve rodar antes dos 450ms");
+
+  preTimer.fn();
+  assert.strictEqual(audio.playCalls, 1, "Audio.play() deve ser chamado após 450ms");
+  assert.strictEqual(audio.playbackRate, 0.86, "playbackRate deve ser 0.86 no modo intro");
+  assert.strictEqual(audio.preservesPitch, true, "preservesPitch deve ser true no modo intro");
+
+  audio.onended();
+  assert.strictEqual(vm.runInNewContext("_vidSceneIdx", ctx), 0, "_vidSceneIdx deve permanecer 0 antes da pausa de 2200ms");
+  const pauseTimer = timers.filter(t => !t.cleared).pop();
+  assert(pauseTimer && pauseTimer.ms === 2200, `Deve agendar 2200ms após onended (obtido: ${pauseTimer && pauseTimer.ms})`);
+
+  pauseTimer.fn();
+  assert.strictEqual(vm.runInNewContext("_vidSceneIdx", ctx), 1, "_vidSceneIdx deve avançar para 1 após os 2200ms");
+
+  console.log("OK");
+})().catch(err => {
+  console.error(err);
+  process.exit(1);
+});
