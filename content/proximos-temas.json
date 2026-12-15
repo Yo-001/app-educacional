@@ -1,0 +1,713 @@
+[
+  {
+    "id": "soc-s3",
+    "subject": "soc",
+    "materia": "Ciencias Sociais",
+    "em": "🗺️",
+    "unidad": "Situación 3 · Coñecer o noso contorno",
+    "origem": "libro",
+    "origemLabel": "📖 Do libro",
+    "resumo": "Diferenza entre tempo e clima, as zonas climáticas da Terra, as paisaxes naturais e humanizadas e como vive a poboación.",
+    "conceitos": [
+      "O tempo cambia cada día; o clima é o habitual durante moitos anos (zonas cálida, temperada e fría).",
+      "As paisaxes naturais só teñen natureza; as humanizadas teñen casas, estradas ou cultivos.",
+      "A poboación é o conxunto de persoas que viven nun lugar, como aldeas ou cidades."
+    ],
+    "lesson": {
+      "lessonVer": 3,
+      "title": "Coñecer o noso contorno",
+      "scenes": [
+        {
+          "kind": "intro",
+          "badge": "Primeiro contacto",
+          "title": "Miramos o noso contorno",
+          "narration": "Hoxe imos descubrir un tema novo sen présas: que tempo fai, como é o clima do planeta e como son as paisaxes e a poboación.",
+          "visual": {
+            "type": "hero",
+            "theme": "earth",
+            "icon": "🌍",
+            "beats": [
+              { "emoji": "🌦️", "label": "Tempo e clima", "role": "accent" },
+              { "emoji": "🏞️", "label": "Paisaxes", "role": "step" },
+              { "emoji": "🏘️", "label": "Poboación", "role": "good" }
+            ],
+            "highlight": "Tempo, paisaxes e persoas"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Idea 1",
+          "title": "Tempo hoxe vs clima",
+          "narration": "O tempo é se hoxe chove ou fai sol. O clima é o que se repite moitos anos: na Terra hai zona cálida, temperada e fría.",
+          "visual": {
+            "type": "compare",
+            "theme": "earth",
+            "icon": "☀️",
+            "beats": [
+              { "emoji": "🌦️", "label": "Tempo: hoxe", "role": "accent" },
+              { "emoji": "📅", "label": "Clima: moitos anos", "role": "step" },
+              { "emoji": "🌴", "label": "Cálida", "role": "good" },
+              { "emoji": "❄️", "label": "Temperada e fría", "role": "good" }
+            ],
+            "highlight": "3 zonas: cálida, temperada, fría"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Idea 2",
+          "title": "Paisaxes e poboación",
+          "narration": "Unha paisaxe natural non ten obras humanas. Se ten casas ou estradas, é humanizada. E a poboación son as persoas que viven alí.",
+          "visual": {
+            "type": "compare",
+            "theme": "earth",
+            "icon": "🏞️",
+            "beats": [
+              { "emoji": "🌲", "label": "Natural: só natureza", "role": "good" },
+              { "emoji": "🏘️", "label": "Humanizada: casas", "role": "accent" },
+              { "emoji": "👨‍👩‍👧", "label": "Poboación: habitantes", "role": "step" }
+            ],
+            "highlight": "Natural vs humanizada"
+          }
+        },
+        {
+          "kind": "outro",
+          "badge": "Listo!",
+          "title": "Xa coñeces o básico",
+          "narration": "Moi ben! Xa tes as primeiras ideas sobre tempo, clima, paisaxes e poboación. Agora toca un mini-xogo de tres preguntas moi sinxelo.",
+          "visual": {
+            "type": "celebrate",
+            "theme": "earth",
+            "icon": "🌟",
+            "beats": [
+              { "emoji": "🌦️", "label": "Tempo e clima", "role": "good" },
+              { "emoji": "🏞️", "label": "Paisaxes", "role": "step" },
+              { "emoji": "🧠", "label": "Mini-quiz listo", "role": "accent" }
+            ],
+            "highlight": "Primeiro paso superado!"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": "Que diferenza hai entre o tempo atmosférico e o clima?",
+          "a": "O tempo é o de hoxe e o clima é o habitual durante moitos anos",
+          "opts": [
+            "O tempo é o de hoxe e o clima é o habitual durante moitos anos",
+            "Son exactamente a mesma cousa",
+            "O clima só dura unha tarde"
+          ]
+        },
+        {
+          "q": "Cales son as tres grandes zonas climáticas da Terra?",
+          "a": "Cálida, temperada e fría",
+          "opts": [
+            "Cálida, temperada e fría",
+            "Seca, húmida e ventosa",
+            "Natural, rural e urbana"
+          ]
+        },
+        {
+          "q": "Unha paisaxe con ponte, estradas e edificios é unha paisaxe...",
+          "a": "Humanizada",
+          "opts": [
+            "Humanizada",
+            "Natural",
+            "Desértica"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "gal-u34",
+    "subject": "gal",
+    "materia": "Lingua Galega",
+    "em": "🟨",
+    "unidad": "Unidades 3 e 4 · Sílabas, o nome e signos",
+    "origem": "libro",
+    "origemLabel": "📖 Do libro",
+    "resumo": "Separar palabras en sílabas, ortografía de c/qu e c/z, o nome (substantivo) e o uso dos signos ? e !.",
+    "conceitos": [
+      "As sílabas son os golpes de voz dunha palabra; usamos c con a, o, u (casa) e qu con e, i (queixo).",
+      "Co son suave escribimos c antes de e, i (ceo) e z antes de a, o, u (zapato).",
+      "O nome (substantivo) nomea persoas, animais ou cousas; os signos ? preguntan e os ! expresan emoción."
+    ],
+    "lesson": {
+      "lessonVer": 3,
+      "title": "Sílabas, o nome e signos",
+      "scenes": [
+        {
+          "kind": "intro",
+          "badge": "Primeiro contacto",
+          "title": "Xogamos coas palabras",
+          "narration": "Benvida ás unidades tres e catro de Galego! Imos ver os golpes de voz das palabras, un par de regras sinxelas, o nome e os signos.",
+          "visual": {
+            "type": "hero",
+            "theme": "words",
+            "icon": "📖",
+            "beats": [
+              { "emoji": "👏", "label": "Sílabas", "role": "accent" },
+              { "emoji": "✏️", "label": "c/qu e c/z", "role": "step" },
+              { "emoji": "❓", "label": "Nome e signos", "role": "good" }
+            ],
+            "highlight": "Sílabas, letras e signos"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Idea 1",
+          "title": "Sílabas e regras c/qu e c/z",
+          "narration": "Cada golpe de voz é unha sílaba. O son forte vai con c en casa e con qu en queixo. O son suave vai con c en ceo e con z en zapato.",
+          "visual": {
+            "type": "flow",
+            "theme": "words",
+            "icon": "🔤",
+            "beats": [
+              { "emoji": "🏠", "label": "casa / queixo", "role": "accent" },
+              { "emoji": "☁️", "label": "ceo (c + e/i)", "role": "step" },
+              { "emoji": "👟", "label": "zapato (z + a/o/u)", "role": "good" }
+            ],
+            "highlight": "c/qu forte · c/z suave"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Idea 2",
+          "title": "O nome e os signos ? e !",
+          "narration": "O nome ou substantivo serve para nomear persoas, animais ou cousas, como gato ou mesa. E ao final poñemos ? para preguntar e ! para sorprender.",
+          "visual": {
+            "type": "compare",
+            "theme": "words",
+            "icon": "❗",
+            "beats": [
+              { "emoji": "🐱", "label": "Nome: gato, mesa", "role": "good" },
+              { "emoji": "❓", "label": "? para preguntar", "role": "accent" },
+              { "emoji": "❗", "label": "! para exclamar", "role": "step" }
+            ],
+            "highlight": "Nome + signos ? e !"
+          }
+        },
+        {
+          "kind": "outro",
+          "badge": "Listo!",
+          "title": "Moi bo primeiro contacto",
+          "narration": "Xenial! Xa coñeces as sílabas, as parellas c/qu e c/z, o substantivo e os signos. Proba agora tres preguntas moi fáciles!",
+          "visual": {
+            "type": "celebrate",
+            "theme": "words",
+            "icon": "🎉",
+            "beats": [
+              { "emoji": "👏", "label": "Sílabas claras", "role": "good" },
+              { "emoji": "✏️", "label": "c/qu e c/z", "role": "step" },
+              { "emoji": "❓", "label": "Signos ? e !", "role": "accent" }
+            ],
+            "highlight": "Preparada para o mini-quiz"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": "Cal destas palabras está ben escrita coa regra de c/qu?",
+          "a": "queixo",
+          "opts": [
+            "queixo",
+            "ceixo",
+            "quasa"
+          ]
+        },
+        {
+          "q": "Cal destas palabras é un nome (substantivo)?",
+          "a": "libro",
+          "opts": [
+            "libro",
+            "correr",
+            "alegremente"
+          ]
+        },
+        {
+          "q": "Que signo poñemos ao final dunha oración que fai unha pregunta?",
+          "a": "?",
+          "opts": [
+            "?",
+            "!",
+            ","
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "cast-u34",
+    "subject": "cast",
+    "materia": "Lingua Castelá",
+    "em": "🟥",
+    "unidad": "Unidades 3 y 4 · Diminutivos, compuestas y el nombre",
+    "origem": "libro",
+    "origemLabel": "📖 Do libro",
+    "resumo": "Diminutivos y aumentativos, palabras compuestas, coma y dos puntos, el nombre y signos ¿? / ¡!.",
+    "conceitos": [
+      "Los diminutivos indican tamaño pequeño (casita) y los aumentativos tamaño grande (casona).",
+      "Las palabras compuestas unen dos palabras simples, como paraguas o sacapuntas.",
+      "El nombre nombra seres u objetos; usamos coma, dos puntos y signos dobles ¿? y ¡!."
+    ],
+    "lesson": {
+      "lessonVer": 3,
+      "title": "Diminutivos, compuestas y el nombre",
+      "scenes": [
+        {
+          "kind": "intro",
+          "badge": "Primer contacto",
+          "title": "Palabras que crecen y se unen",
+          "narration": "¡Hola! Hoy conocemos de forma sencilla los diminutivos, los aumentativos, las palabras compuestas, el nombre y los signos ¿? y ¡!.",
+          "visual": {
+            "type": "hero",
+            "theme": "words",
+            "icon": "📚",
+            "beats": [
+              { "emoji": "🏡", "label": "casita / casona", "role": "accent" },
+              { "emoji": "☂️", "label": "paraguas", "role": "step" },
+              { "emoji": "❗", "label": "Coma, ¿? y ¡!", "role": "good" }
+            ],
+            "highlight": "Tamaño, unión y signos"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Idea 1",
+          "title": "Diminutivos, aumentativos y compuestas",
+          "narration": "Un diminutivo hace algo pequeño, como casita. Un aumentativo lo hace grande, como casona. Y una compuesta une dos palabras: para + aguas = paraguas.",
+          "visual": {
+            "type": "compare",
+            "theme": "words",
+            "icon": "🧩",
+            "beats": [
+              { "emoji": "🏠", "label": "casita (pequeño)", "role": "step" },
+              { "emoji": "🏰", "label": "casona (grande)", "role": "accent" },
+              { "emoji": "✏️", "label": "sacapuntas (unión)", "role": "good" }
+            ],
+            "highlight": "casita · casona · sacapuntas"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Idea 2",
+          "title": "El nombre y los signos de puntuación",
+          "narration": "El nombre nombra personas, animales o cosas. La coma separa listas, los dos puntos anuncian algo y siempre abrimos y cerramos ¿? y ¡!.",
+          "visual": {
+            "type": "flow",
+            "theme": "words",
+            "icon": "✍️",
+            "beats": [
+              { "emoji": "🐶", "label": "Nombre: perro, flor", "role": "good" },
+              { "emoji": "🔹", "label": "Coma , y dos puntos :", "role": "step" },
+              { "emoji": "❔", "label": "¿? y ¡! al abrir y cerrar", "role": "accent" }
+            ],
+            "highlight": "Coma, dos puntos, ¿? y ¡!"
+          }
+        },
+        {
+          "kind": "outro",
+          "badge": "¡Listo!",
+          "title": "Primera vista completada",
+          "narration": "¡Genial! Ya tienes las ideas clave de las unidades tres y cuatro. Vamos a comprobarlo con tres preguntas rápidas y muy fáciles.",
+          "visual": {
+            "type": "celebrate",
+            "theme": "words",
+            "icon": "🌟",
+            "beats": [
+              { "emoji": "🏡", "label": "Diminutivo/aumentativo", "role": "good" },
+              { "emoji": "☂️", "label": "Compuestas", "role": "step" },
+              { "emoji": "❔", "label": "¿? y ¡! dobles", "role": "accent" }
+            ],
+            "highlight": "¡A por las 3 preguntas!"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": "¿Cuál de estas palabras es un diminutivo?",
+          "a": "casita",
+          "opts": [
+            "casita",
+            "casona",
+            "casa"
+          ]
+        },
+        {
+          "q": "¿Qué palabra es compuesta (formada por dos palabras)?",
+          "a": "sacapuntas",
+          "opts": [
+            "sacapuntas",
+            "lápiz",
+            "goma"
+          ]
+        },
+        {
+          "q": "En español, ¿cómo se escriben los signos de interrogación y exclamación?",
+          "a": "Al principio y al final (¿? y ¡!)",
+          "opts": [
+            "Al principio y al final (¿? y ¡!)",
+            "Solo al final (? y !)",
+            "Solo al principio (¿ y ¡)"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "eng-u3",
+    "subject": "ingles",
+    "materia": "Inglés",
+    "em": "🇬🇧",
+    "unidad": "Unit 3 · How does technology help us?",
+    "origem": "libro",
+    "origemLabel": "📖 Do libro",
+    "resumo": "Vocabulario de tecnología en inglés (tablet, screen, keyboard, mouse, headphones), acciones y cómo usar can / can't.",
+    "conceitos": [
+      "Objetos tech: tablet, screen (pantalla), keyboard (teclado), mouse (ratón) y headphones (auriculares).",
+      "Acciones: chat to friends, listen to music, play chess y take a photo.",
+      "Usamos can para decir lo que podemos hacer y can't para lo que no podemos."
+    ],
+    "lesson": {
+      "lessonVer": 3,
+      "title": "How does technology help us?",
+      "scenes": [
+        {
+          "kind": "intro",
+          "badge": "First look",
+          "title": "Technology helps us!",
+          "narration": "¡Hola! En la Unit 3 veremos cómo nos ayuda la tecnología. Aprenderás palabras fáciles de dispositivos y a decir qué puedes hacer con can.",
+          "visual": {
+            "type": "hero",
+            "theme": "stars",
+            "icon": "💻",
+            "beats": [
+              { "emoji": "📱", "label": "tablet & screen", "role": "accent" },
+              { "emoji": "🎧", "label": "headphones", "role": "step" },
+              { "emoji": "✅", "label": "can / can't", "role": "good" }
+            ],
+            "highlight": "Tech words + can / can't"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Words",
+          "title": "Devices & tech actions",
+          "narration": "En tu mesa tienes tablet, screen, keyboard, mouse y headphones. Con ellos podemos chat to friends, listen to music, play chess o take a photo.",
+          "visual": {
+            "type": "diagram",
+            "theme": "stars",
+            "icon": "⌨️",
+            "beats": [
+              { "emoji": "🖥️", "label": "screen & keyboard", "role": "accent" },
+              { "emoji": "🖱️", "label": "mouse & headphones", "role": "step" },
+              { "emoji": "📸", "label": "take a photo", "role": "good" },
+              { "emoji": "♟️", "label": "play chess", "role": "good" }
+            ],
+            "highlight": "5 objetos + 4 acciones"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Grammar",
+          "title": "Saying what we can or can't do",
+          "narration": "Para decir que puedes hacer algo dices I can listen to music. Si no puedes, usas can't: I can't play chess. ¡Es muy fácil!",
+          "visual": {
+            "type": "compare",
+            "theme": "stars",
+            "icon": "💬",
+            "beats": [
+              { "emoji": "✅", "label": "I can chat to friends", "role": "good" },
+              { "emoji": "❌", "label": "I can't play chess", "role": "bad" },
+              { "emoji": "🎵", "label": "listen to music", "role": "accent" }
+            ],
+            "highlight": "can = puedo · can't = no puedo"
+          }
+        },
+        {
+          "kind": "outro",
+          "badge": "Great job!",
+          "title": "Ready for the mini-quiz!",
+          "narration": "¡Muy bien! Ya conoces las palabras principales de tecnología y la diferencia entre can y can't. Vamos con tres preguntas rápidas.",
+          "visual": {
+            "type": "celebrate",
+            "theme": "stars",
+            "icon": "⭐",
+            "beats": [
+              { "emoji": "📱", "label": "tablet & screen", "role": "good" },
+              { "emoji": "🎧", "label": "listen to music", "role": "step" },
+              { "emoji": "🚀", "label": "can / can't", "role": "accent" }
+            ],
+            "highlight": "You can do it!"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": "¿Qué significa 'headphones' en español?",
+          "a": "Auriculares",
+          "opts": [
+            "Auriculares",
+            "Teclado",
+            "Pantalla"
+          ]
+        },
+        {
+          "q": "Si quieres decir 'sacar una foto' en inglés, eliges...",
+          "a": "take a photo",
+          "opts": [
+            "take a photo",
+            "play chess",
+            "chat to friends"
+          ]
+        },
+        {
+          "q": "Completa la frase: 'I ___ listen to music with my tablet' (Sí puedo).",
+          "a": "can",
+          "opts": [
+            "can",
+            "can't",
+            "am not"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "mat-mult",
+    "subject": "mat",
+    "materia": "Matemáticas",
+    "em": "➕",
+    "unidad": "Próximo paso · Introdución á multiplicación",
+    "origem": "estimado",
+    "origemLabel": "🔮 Estimado (sen índice)",
+    "resumo": "Entender a multiplicación como suma de grupos iguais, os termos factores e produto, e os primeiros exemplos do 2 e do 5.",
+    "conceitos": [
+      "Multiplicar é sumar varias veces o mesmo número: 3 × 4 é o mesmo que 4 + 4 + 4 = 12.",
+      "Os números que se multiplican chámanse factores e o resultado chámase produto.",
+      "Xa podemos intuír as primeiras táboas: multiplicar por 2 é o dobre e por 5 vai de 5 en 5."
+    ],
+    "lesson": {
+      "lessonVer": 3,
+      "title": "Introdución á multiplicación",
+      "scenes": [
+        {
+          "kind": "intro",
+          "badge": "Primeiro contacto",
+          "title": "Un atallo para sumar",
+          "narration": "Hoxe descubrimos un truco xenial de Matemáticas: multiplicar! Non é nada difícil, é só sumar grupos iguais máis rápido.",
+          "visual": {
+            "type": "hero",
+            "theme": "math",
+            "icon": "✖️",
+            "beats": [
+              { "emoji": "🧺", "label": "Grupos iguais", "role": "accent" },
+              { "emoji": "➕", "label": "Suma rápida", "role": "step" },
+              { "emoji": "🎯", "label": "Produto final", "role": "good" }
+            ],
+            "highlight": "Sumar grupos iguais"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Idea 1",
+          "title": "Grupos iguais, factores e produto",
+          "narration": "Se tes 3 caixas con 4 mazás cada unha, fas 4 + 4 + 4 = 12. Escríbese 3 × 4 = 12. O 3 e o 4 son os factores, e o 12 é o produto.",
+          "visual": {
+            "type": "math_blocks",
+            "theme": "math",
+            "icon": "🍎",
+            "formula": "3 × 4 = 12",
+            "beats": [
+              { "emoji": "🧺", "label": "4 + 4 + 4 = 12", "role": "step" },
+              { "emoji": "🔢", "label": "3 e 4: factores", "role": "accent" },
+              { "emoji": "✨", "label": "12: produto", "role": "good" }
+            ],
+            "highlight": "3 × 4 = 4 + 4 + 4 = 12"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Idea 2",
+          "title": "Primeiros pasos co 2 e co 5",
+          "narration": "Multiplicar por 2 é facer o dobre: 2 × 4 = 4 + 4 = 8. E multiplicar por 5 é contar de 5 en 5: 5, 10, 15, como en 3 × 5 = 15!",
+          "visual": {
+            "type": "flow",
+            "theme": "math",
+            "icon": "🖐️",
+            "beats": [
+              { "emoji": "✌️", "label": "Por 2: o dobre (2×4=8)", "role": "accent" },
+              { "emoji": "🖐️", "label": "Por 5: 5, 10, 15...", "role": "step" },
+              { "emoji": "🌟", "label": "3 × 5 = 15", "role": "good" }
+            ],
+            "highlight": "Dobre (×2) e de 5 en 5 (×5)"
+          }
+        },
+        {
+          "kind": "outro",
+          "badge": "Listo!",
+          "title": "Xa sabes que é multiplicar",
+          "narration": "Fantástico! Agora xa entendes que multiplicar é sumar grupos iguais. Imos facer tres preguntas suaves para fixar a idea.",
+          "visual": {
+            "type": "celebrate",
+            "theme": "math",
+            "icon": "🏆",
+            "beats": [
+              { "emoji": "✖️", "label": "Grupos iguais", "role": "good" },
+              { "emoji": "🔢", "label": "Factores e produto", "role": "step" },
+              { "emoji": "🖐️", "label": "Exemplos do 2 e 5", "role": "accent" }
+            ],
+            "highlight": "Mini-quiz de multiplicación"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": "Que suma é igual á multiplicación 3 × 4?",
+          "a": "4 + 4 + 4",
+          "opts": [
+            "4 + 4 + 4",
+            "3 + 4",
+            "4 + 3 + 1"
+          ]
+        },
+        {
+          "q": "En 3 × 4 = 12, como se chama o resultado (12)?",
+          "a": "Produto",
+          "opts": [
+            "Produto",
+            "Factor",
+            "Diferenza"
+          ]
+        },
+        {
+          "q": "Se contas de 5 en 5 tres veces (3 × 5), canto dá?",
+          "a": "15",
+          "opts": [
+            "15",
+            "8",
+            "20"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "nat-vert",
+    "subject": "nat",
+    "materia": "Ciencias da Natureza",
+    "em": "🌿",
+    "unidad": "Próximo paso · Animais vertebrados",
+    "origem": "estimado",
+    "origemLabel": "🔮 Estimado (sen índice)",
+    "resumo": "Que é un animal vertebrado (esqueleto interno e columna vertebral) e os cinco grupos: mamíferos, aves, réptiles, anfibios e peixes.",
+    "conceitos": [
+      "Os animais vertebrados teñen un esqueleto interno formado por ósos e unha columna vertebral.",
+      "Divídense en 5 grupos: mamíferos, aves, réptiles, anfibios e peixes.",
+      "Cada grupo ten a pel adaptada: pelo, plumas, escamas ou pel húmida."
+    ],
+    "lesson": {
+      "lessonVer": 3,
+      "title": "Animais vertebrados",
+      "scenes": [
+        {
+          "kind": "intro",
+          "badge": "Primeiro contacto",
+          "title": "O mundo dos vertebrados",
+          "narration": "Imos coñecer os animais vertebrados! Descobrirás que teñen en común un can, un paxaro, unha ra ou un peixe baixo a súa pel.",
+          "visual": {
+            "type": "hero",
+            "theme": "animals",
+            "icon": "🦴",
+            "beats": [
+              { "emoji": "🦴", "label": "Esqueleto interno", "role": "accent" },
+              { "emoji": "🐾", "label": "5 grupos", "role": "step" },
+              { "emoji": "🌍", "label": "Terra e auga", "role": "good" }
+            ],
+            "highlight": "Columna vertebral e 5 grupos"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Idea 1",
+          "title": "Esqueleto e columna vertebral",
+          "narration": "Os vertebrados teñen un esqueleto interno de ósos que sostén o corpo. A peza central é a columna vertebral, como a que notas nas costas.",
+          "visual": {
+            "type": "diagram",
+            "theme": "animals",
+            "icon": "🦴",
+            "beats": [
+              { "emoji": "🦴", "label": "Ósos por dentro", "role": "accent" },
+              { "emoji": "〰️", "label": "Columna vertebral", "role": "good" },
+              { "emoji": "🛡️", "label": "Sostén e protexe", "role": "step" }
+            ],
+            "highlight": "Esqueleto interno con columna"
+          }
+        },
+        {
+          "kind": "explain",
+          "badge": "Idea 2",
+          "title": "Os 5 grupos de vertebrados",
+          "narration": "Hai cinco grupos: mamíferos con pelo, aves con plumas, réptiles con escamas duras, anfibios de pel húmida e peixes que viven na auga.",
+          "visual": {
+            "type": "flow",
+            "theme": "animals",
+            "icon": "🐾",
+            "beats": [
+              { "emoji": "🐶", "label": "Mamíferos e aves", "role": "good" },
+              { "emoji": "🦎", "label": "Réptiles e anfibios", "role": "accent" },
+              { "emoji": "🐟", "label": "Peixes na auga", "role": "step" }
+            ],
+            "highlight": "Os 5 grupos de vertebrados"
+          }
+        },
+        {
+          "kind": "outro",
+          "badge": "Listo!",
+          "title": "Xa identificas os vertebrados",
+          "narration": "Moi ben! Xa sabes que todos teñen columna vertebral e cales son os cinco grupos. Compróbao agora con tres preguntas moi sinxelas!",
+          "visual": {
+            "type": "celebrate",
+            "theme": "animals",
+            "icon": "🦁",
+            "beats": [
+              { "emoji": "🦴", "label": "Columna vertebral", "role": "good" },
+              { "emoji": "🐾", "label": "5 grupos claros", "role": "step" },
+              { "emoji": "🧠", "label": "Mini-quiz listo", "role": "accent" }
+            ],
+            "highlight": "Listo para o mini-quiz!"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": "Que teñen por dentro todos os animais vertebrados?",
+          "a": "Esqueleto interno con columna vertebral",
+          "opts": [
+            "Esqueleto interno con columna vertebral",
+            "Plumas de cores",
+            "Aletas para nadar"
+          ]
+        },
+        {
+          "q": "Cantos grupos de animais vertebrados existen?",
+          "a": "5 (mamíferos, aves, réptiles, anfibios e peixes)",
+          "opts": [
+            "5 (mamíferos, aves, réptiles, anfibios e peixes)",
+            "2 (grandes e pequenos)",
+            "3 (terra, mar e ceo)"
+          ]
+        },
+        {
+          "q": "A que grupo pertence unha ra, que ten a pel húmida?",
+          "a": "Anfibios",
+          "opts": [
+            "Anfibios",
+            "Aves",
+            "Peixes"
+          ]
+        }
+      ]
+    }
+  }
+]

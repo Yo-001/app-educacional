@@ -337,6 +337,22 @@ h2,h1{font-family:var(--font-display);letter-spacing:-.01em}
 .exam-rev-btn:active{transform:scale(.97)}
 .exam-rev-part{font-weight:800;font-size:14px;line-height:1.2}
 .exam-rev-cnt{font-size:12px;font-weight:700;color:var(--muted)}
+/* --- explorar próximos temas --- */
+.intro-list{display:flex;flex-direction:column;gap:12px}
+.intro-card{display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r3)}
+.intro-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.intro-title{display:flex;align-items:center;gap:8px;min-width:0}
+.intro-em{font-size:22px;line-height:1;flex:0 0 auto}
+.intro-mat{font-weight:800;font-size:15px;line-height:1.2;color:var(--ink)}
+.intro-unit{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.25}
+.intro-badges{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;flex:0 0 auto}
+.intro-badge{font-size:11px;font-weight:800;padding:2px 8px;border-radius:var(--pill);background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.intro-badge.est{background:var(--gold-soft);color:var(--gold-ink)}
+.intro-badge.done{background:var(--good-soft);color:var(--good-ink)}
+.intro-desc{font-size:13.5px;line-height:1.4;color:var(--ink)}
+.intro-concepts{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.35;color:var(--muted)}
+.intro-play-btn{width:100%;padding:10px 12px;border-radius:var(--r2);background:var(--surface);border:1.5px solid var(--accent);color:var(--accent);font-weight:800;font-size:14px;text-align:center}
+.intro-play-btn:active{transform:scale(.98)}
 .papel-box{padding:12px 14px;border-radius:var(--r2);background:var(--paper-2);border:2px dashed var(--line);color:var(--ink);font-size:15px;font-weight:700;line-height:1.45}
 .papel-sol{white-space:pre-line;padding:14px;border-radius:var(--r2);background:var(--surface);border:2px solid var(--line);color:var(--ink);font-size:16px;font-weight:700;line-height:1.5}
 .ditado-card{padding:14px 16px;border-radius:var(--r2);background:var(--accent-soft);border:2px solid #f6c9d2;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
@@ -670,6 +686,7 @@ body.vid-open #mia{display:none!important}
   <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 9 12l5.5 6"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.4 20.5 4l-6.2 16.5-2.6-6.4z"/><path d="M11.7 14.1 20.5 4"/></symbol>
   <symbol id="i-dumbbell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5"/><path d="M7 7v10"/><path d="M17 7v10"/><path d="M20 9.5v5"/><path d="M7 12h10"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 3v4M17 5h4"/></symbol>
 </svg>
 <div class="app" id="app">
 
@@ -911,6 +928,7 @@ body.vid-open #mia{display:none!important}
   <!-- BARRA DE NAVEGACIÓN (abas) -->
   <nav id="nav" aria-label="Secciones">
     <button data-tab="ex" class="on"><svg><use href="#i-dumbbell"/></svg>Ejercicios</button>
+    <button data-tab="new"><svg><use href="#i-spark"/></svg>Explorar</button>
     <button data-tab="rev"><svg><use href="#i-book"/></svg>Repaso</button>
     <button data-tab="chat"><svg><use href="#i-send"/></svg>Mía</button>
     <button data-tab="shop"><svg><use href="#i-bag"/></svg>Tienda</button>
@@ -998,6 +1016,13 @@ body.vid-open #mia{display:none!important}
     <div class="row" style="margin-top:8px">
       <button class="ghost" id="btnGenFoto" style="flex:1">✨ Generar ejercicios</button>
     </div>
+  </div>
+
+  <!-- EXPLORAR PRÓXIMOS TEMAS -->
+  <div class="card" id="card-new" data-tab="new" style="display:none">
+    <h2>🌱 Próximos temas</h2>
+    <div class="mut" style="font-size:14px;margin-bottom:12px">Primer contacto sin presión: descubre lo que viene con un mini-vídeo de Mía y un quiz ligerito al final.</div>
+    <div id="introTopicsList" class="intro-list" aria-label="Próximos temas para explorar"></div>
   </div>
 
   <!-- REVISIÓN -->
@@ -1368,7 +1393,7 @@ function defaultState(){
   return {v:LS_VER, coins:0, totalEarned:0, totalSpent:0, exDone:0, exRight:0,
     streakDay:"", streak:0, bestStreak:0, lastDay:"", name:"Maitê", owned:[], wornHat:null, worn:{}, board:[], lastUnlockedAt:null, custom:[], examen:[], examen1:[], examen2:[], examenMateria:"",
     examPlans:[], examSrs:{}, examDailyDone:{date:"",count:0},
-    subjectStats:{}, curDif:1, difStreak:0, activeSession:null, sessionLog:[], pendingVideo:null};
+    subjectStats:{}, curDif:1, difStreak:0, activeSession:null, sessionLog:[], pendingVideo:null, introDone:{}};
 }
 /* Exercises generated by the assistant from the homework photos (Ciencias
    Naturales, 2026-11-13). Reinforcement based on the material, not copies
@@ -1510,6 +1535,7 @@ function normalizeState(raw){
     if(typeof st.examDailyDone.date!=="string") st.examDailyDone.date="";
     if(typeof st.examDailyDone.count!=="number"||!Number.isFinite(st.examDailyDone.count)) st.examDailyDone.count=0;
   }
+  if(!st.introDone||typeof st.introDone!=="object"||Array.isArray(st.introDone)) st.introDone={};
   return withFoto(st);
 }
 function load(){
@@ -2322,6 +2348,7 @@ function setTab(id){
   });
   if(id!=="chat" && typeof stopChatMic==="function") stopChatMic();
   if(id==="chat"){ initChat(); }
+  if(id==="new"&&typeof renderIntroLessons==="function") renderIntroLessons();
   if(id==="rev"){
     if(typeof renderExamPlansUI==="function") renderExamPlansUI();
     if(typeof syncCfg!=="undefined"&&syncCfg.code&&syncCfg.mode==="child"&&typeof pullCloudState==="function"){
@@ -2449,6 +2476,83 @@ fetch("content/revisoes-provas.json?v=3",{cache:"no-cache"}).then(r=>r.ok?r.json
   }
   renderExamReviews(list);
 }).catch(()=>{});
+/* ============== EXPLORAR PRÓXIMOS TEMAS (primeiro contacto) ============== */
+let INTRO_TOPICS=[];
+function renderIntroLessons(list){
+  if(Array.isArray(list)) INTRO_TOPICS=list;
+  const box=$("introTopicsList");
+  if(!box) return;
+  box.replaceChildren();
+  if(!Array.isArray(INTRO_TOPICS)||!INTRO_TOPICS.length){
+    const empty=document.createElement("div");
+    empty.className="mut";
+    empty.style.fontSize="13.5px";
+    empty.textContent="Cargando próximos temas…";
+    box.appendChild(empty);
+    return;
+  }
+  INTRO_TOPICS.forEach(t=>{
+    if(!t||typeof t!=="object") return;
+    const card=document.createElement("div");
+    card.className="intro-card";
+    if(t.id) card.dataset.id=t.id;
+    const top=document.createElement("div");
+    top.className="intro-top";
+    const title=document.createElement("div");
+    title.className="intro-title";
+    const em=document.createElement("span");
+    em.className="intro-em";
+    em.textContent=t.em||"🌱";
+    const meta=document.createElement("div");
+    const mat=document.createElement("div");
+    mat.className="intro-mat";
+    mat.textContent=t.materia||"";
+    const unit=document.createElement("div");
+    unit.className="intro-unit";
+    unit.textContent=t.unidad||"";
+    meta.append(mat,unit);
+    title.append(em,meta);
+    const badges=document.createElement("div");
+    badges.className="intro-badges";
+    if(t.origemLabel||t.origem){
+      const bOrig=document.createElement("span");
+      bOrig.className="intro-badge"+(t.origem==="estimado"?" est":"");
+      bOrig.textContent=t.origemLabel||(t.origem==="estimado"?"Estimado":"Libro");
+      badges.appendChild(bOrig);
+    }
+    const isDone=!!(state&&state.introDone&&t.id&&state.introDone[t.id]);
+    const bStat=document.createElement("span");
+    bStat.className="intro-badge"+(isDone?" done":"");
+    bStat.textContent=isDone?"✅ Visto":"✨ Nuevo";
+    badges.appendChild(bStat);
+    top.append(title,badges);
+    card.appendChild(top);
+    if(t.resumo){
+      const desc=document.createElement("div");
+      desc.className="intro-desc";
+      desc.textContent=t.resumo;
+      card.appendChild(desc);
+    }
+    if(Array.isArray(t.conceitos)&&t.conceitos.length){
+      const ul=document.createElement("ul");
+      ul.className="intro-concepts";
+      t.conceitos.forEach(c=>{
+        const li=document.createElement("li");
+        li.textContent=String(c);
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+    }
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="intro-play-btn";
+    btn.textContent=isDone?"🔁 Repetir vídeo y Mini-Quiz":"🎬 Ver vídeo con Mía + Mini-Quiz (3)";
+    btn.onclick=()=>openIntroVideo(t);
+    card.appendChild(btn);
+    box.appendChild(card);
+  });
+}
+fetch("content/proximos-temas.json?v=1",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{ if(Array.isArray(d)) renderIntroLessons(d); }).catch(()=>{});
 let curSubj=null, curEx=null, exId=0, exAnswered=false, exToken=0; /* exToken: incrementa a cada exercício pintado; avanços adiados só disparam se ainda for o exercício atual */
 function startExercise(id){
   curSubj=id; exId++; exAnswered=false;
@@ -6363,7 +6467,7 @@ function startPendingVideoNow(){
   openVideoPlayer();
 }
 
-let _vidRunId=0, _vidAudio=null, _vidTimer=null, _vidTimerIv=null, _vidLesson=null, _vidSceneIdx=0, _vidPaused=false, _vidInQuiz=false;
+let _vidRunId=0, _vidAudio=null, _vidTimer=null, _vidTimerIv=null, _vidLesson=null, _vidSceneIdx=0, _vidPaused=false, _vidInQuiz=false, _vidContext={kind:"pending"};
 let _vidMiaInit=false, _vidMiaCanAnim=false, _vidPetInit=false, _vidPetTimer=null, _vidBeatStep=-1, _vidBeatMeta=[];
 function playVidSfx(type){
   try{
@@ -6564,7 +6668,7 @@ function renderSceneBoard(scene){
   const story=$("vidStory"), speech=$("vidSpeech");
   if(!story) return;
   story.replaceChildren();
-  const pvErrs=state.pendingVideo&&Array.isArray(state.pendingVideo.errors)?state.pendingVideo.errors:null;
+  const pvErrs=(!_vidContext||_vidContext.kind==="pending")&&state.pendingVideo&&Array.isArray(state.pendingVideo.errors)?state.pendingVideo.errors:null;
   const vis=inferSceneVisual(scene,pvErrs);
   setVidWorldTheme(vis.theme);
   const pill=document.createElement("div");
@@ -6747,7 +6851,8 @@ function playVidScene(idx){
   });
 }
 function startVidMiniQuiz(){
-  const pv=state.pendingVideo;
+  const isIntro=!!(_vidContext&&_vidContext.kind==="intro");
+  const pv=isIntro?null:state.pendingVideo;
   const runId=++_vidRunId;
   stopVidMedia();
   _vidInQuiz=true;
@@ -6755,11 +6860,11 @@ function startVidMiniQuiz(){
   updateVidControls();
   const cast=$("vidCast"), sub=$("vidPlayerSub"), speech=$("vidSpeech");
   if(cast) cast.dataset.pose="quiz";
-  if(sub) sub.textContent="Mini-Quiz da Mía · ¡+10 🪙 al terminar!";
+  if(sub) sub.textContent=isIntro?"Mini-Quiz inicial · ¡sin presión!":"Mini-Quiz da Mía · ¡+10 🪙 al terminar!";
   if(speech) speech.textContent="";
   setVidWorldTheme("stars");
   const rawQuiz=_vidLesson && Array.isArray(_vidLesson.quiz) ? _vidLesson.quiz.filter(q=>q&&q.q&&q.a&&Array.isArray(q.opts)&&q.opts.length>=2&&q.opts.includes(q.a)) : [];
-  const items=rawQuiz.length ? rawQuiz.slice(0,3) : buildQuizFromErrors(pv?pv.errors:[]);
+  const items=rawQuiz.length ? rawQuiz.slice(0,3) : (isIntro?[]:buildQuizFromErrors(pv?pv.errors:[]));
   if(!items.length){
     finishVidMiniQuiz(0,0);
     return;
@@ -6828,14 +6933,28 @@ function startVidMiniQuiz(){
   paintQuizQ();
 }
 function finishVidMiniQuiz(score,total){
-  const pv=state.pendingVideo;
-  if(pv){
-    pv.watchedAt=Date.now();
-    if(!pv.rewarded){
-      pv.rewarded=true;
-      earn(10,"vídeo y quiz de Mía",true);
+  const isIntro=!!(_vidContext&&_vidContext.kind==="intro");
+  let firstTime=false;
+  if(isIntro){
+    if(!state.introDone||typeof state.introDone!=="object"||Array.isArray(state.introDone)) state.introDone={};
+    const tid=_vidContext.topicId||"";
+    if(tid){
+      firstTime=!state.introDone[tid];
+      state.introDone[tid]={watchedAt:Date.now(),score,total};
     }
+    if(firstTime) earn(10,"primer contacto: "+(_vidContext.title||tid),true);
     save();
+    if(typeof renderIntroLessons==="function") renderIntroLessons();
+  }else{
+    const pv=state.pendingVideo;
+    if(pv){
+      pv.watchedAt=Date.now();
+      if(!pv.rewarded){
+        pv.rewarded=true;
+        earn(10,"vídeo y quiz de Mía",true);
+      }
+      save();
+    }
   }
   confetti();
   playVidSfx("cheer");
@@ -6843,7 +6962,7 @@ function finishVidMiniQuiz(score,total){
   renderVideoBanner();
   const story=$("vidStory"), sub=$("vidPlayerSub"), cast=$("vidCast"), speech=$("vidSpeech");
   if(cast) cast.dataset.pose="outro";
-  if(sub) sub.textContent="¡Repaso completado!";
+  if(sub) sub.textContent=isIntro?"¡Primer contacto completado!":"¡Repaso completado!";
   if(speech) speech.textContent="";
   if(!story) return;
   story.replaceChildren();
@@ -6857,14 +6976,14 @@ function finishVidMiniQuiz(score,total){
   title.textContent=total>0?("Acertaste "+score+" de "+total+" ⭐"):"¡Has visto todo el repaso! ⭐";
   const tip=document.createElement("div");
   tip.className="vid-quiz-fb";
-  tip.textContent="🪙 +10 monedas por completar el vídeo y el quiz de Mía";
+  tip.textContent=isIntro?(firstTime?"🪙 +10 monedas por descubrir este tema nuevo":"🌟 ¡Genial! Puedes repetir este vídeo cuando quieras"):"🪙 +10 monedas por completar el vídeo y el quiz de Mía";
   const actions=document.createElement("div");
   actions.className="vid-done-actions";
   const btnDone=document.createElement("button");
   btnDone.type="button";
   btnDone.className="btn-primary";
   btnDone.style.marginTop="0";
-  btnDone.textContent="✅ ¡Listo! Volver a estudiar";
+  btnDone.textContent=isIntro?"✅ ¡Listo! Ver más temas":"✅ ¡Listo! Volver a estudiar";
   btnDone.onclick=closeVideoPlayer;
   const btnAgain=document.createElement("button");
   btnAgain.type="button";
@@ -6883,6 +7002,9 @@ function finishVidMiniQuiz(score,total){
 async function openVideoPlayer(){
   const m=$("vidPlayerModal"), pv=state.pendingVideo;
   if(!m||!pv||!Array.isArray(pv.errors)||!pv.errors.length) return;
+  _vidContext={kind:"pending"};
+  const pt=$("vidPlayerTitle");
+  if(pt) pt.textContent="🎬 Mía Studio";
   const runId=++_vidRunId;
   stopVidMedia();
   _vidInQuiz=false;
@@ -6916,6 +7038,27 @@ async function openVideoPlayer(){
   }
   if(runId!==_vidRunId) return;
   _vidLesson=lesson;
+  playVidScene(0);
+}
+function openIntroVideo(topic){
+  const m=$("vidPlayerModal");
+  if(!m||!topic||!topic.lesson||!Array.isArray(topic.lesson.scenes)||topic.lesson.scenes.length<2) return;
+  _vidContext={kind:"intro",topicId:topic.id||"",title:topic.unidad||topic.materia||""};
+  ++_vidRunId;
+  stopVidMedia();
+  _vidInQuiz=false;
+  _vidPaused=false;
+  initVidMia();
+  initVidPet();
+  m.classList.add("open");
+  m.setAttribute("aria-hidden","false");
+  document.body.classList.add("vid-open");
+  const pt=$("vidPlayerTitle");
+  if(pt) pt.textContent="🎬 "+(topic.em?topic.em+" ":"")+(topic.materia||"Mía Studio");
+  const card=typeof m.querySelector==="function"?m.querySelector(".vid-player-card"):null;
+  if(card) card.classList.add("show-cc");
+  if($("btnVidCC")) $("btnVidCC").setAttribute("aria-pressed","true");
+  _vidLesson=topic.lesson;
   playVidScene(0);
 }
 function closeVideoPlayer(){
