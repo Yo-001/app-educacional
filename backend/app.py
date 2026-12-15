@@ -705,6 +705,8 @@ def call_chat(messages, name, text, context="", mode="", image="", exercise=None
 TTS_CACHE_DIR = os.environ.get("TTS_CACHE_DIR", os.path.join(BASE_DIR, "tts_cache"))
 _tts_cache = {}
 _tts_lock = threading.Lock()
+_tts_inflight = {}
+_tts_inflight_lock = threading.Lock()
 _omni_proc = None
 
 _GL_WORD_RE = re.compile(
@@ -1648,26 +1650,63 @@ class H(BaseHTTPRequestHandler):
             if not norm_text:
                 return self._json(400, {"error": "falta el texto"})
             cache_key = _tts_cache_key_v4(norm_text, lang)
-            if cache_key in _tts_cache:
-                mp3_bytes, _ = _tts_cache[cache_key]
-                return self._send_audio(mp3_bytes, cache_status="mem")
+            with _tts_lock:
+                cached_hit = _tts_cache.get(cache_key)
+            if cached_hit is not None:
+                return self._send_audio(cached_hit[0], cache_status="mem")
             mp3_bytes = _gcs_tts_load(cache_key)
             if mp3_bytes:
-                if len(_tts_cache) > 400:
-                    _tts_cache.clear()
-                _tts_cache[cache_key] = (mp3_bytes, "audio/mpeg")
+                with _tts_lock:
+                    if len(_tts_cache) > 400:
+                        _tts_cache.clear()
+                    _tts_cache[cache_key] = (mp3_bytes, "audio/mpeg")
                 return self._send_audio(mp3_bytes, cache_status="gcs")
+            inflight_ev = None
+            cached_hit = None
+            with _tts_inflight_lock:
+                inflight_ev = _tts_inflight.get(cache_key)
+                with _tts_lock:
+                    cached_hit = _tts_cache.get(cache_key)
+                if cached_hit is None:
+                    if inflight_ev is None:
+                        inflight_ev = threading.Event()
+                        _tts_inflight[cache_key] = inflight_ev
+                        is_leader = True
+                    else:
+                        is_leader = False
+            if cached_hit is not None:
+                return self._send_audio(cached_hit[0], cache_status="mem")
+            if not is_leader:
+                finished = inflight_ev.wait(timeout=185)
+                with _tts_lock:
+                    val = _tts_cache.get(cache_key)
+                if val:
+                    mp3_bytes, _ = val
+                    return self._send_audio(mp3_bytes, cache_status="mem")
+                else:
+                    return self._json(502, {"error": "deduplicação falhou"})
             try:
                 mp3_bytes = _fetch_tts_upstream(text)
+                if not mp3_bytes:
+                    return self._json(502, {"error": "voz vacía"})
+                with _tts_lock:
+                    if len(_tts_cache) > 400:
+                        _tts_cache.clear()
+                    _tts_cache[cache_key] = (mp3_bytes, "audio/mpeg")
+                with _tts_inflight_lock:
+                    ev = _tts_inflight.pop(cache_key, None)
+                    if ev:
+                        ev.set()
+                threading.Thread(target=_gcs_tts_save, args=(cache_key, mp3_bytes), daemon=True).start()
+                return self._send_audio(mp3_bytes, cache_status="upstream")
             except Exception as e:
                 return self._json(502, {"error": "voz indisponível: " + type(e).__name__})
-            if not mp3_bytes:
-                return self._json(502, {"error": "voz vacía"})
-            if len(_tts_cache) > 400:
-                _tts_cache.clear()
-            _tts_cache[cache_key] = (mp3_bytes, "audio/mpeg")
-            threading.Thread(target=_gcs_tts_save, args=(cache_key, mp3_bytes), daemon=True).start()
-            return self._send_audio(mp3_bytes, cache_status="upstream")
+            finally:
+                with _tts_inflight_lock:
+                    ev = _tts_inflight.pop(cache_key, None)
+                    if ev:
+                        ev.set()
+
         h = hashlib.sha1(("v3_clean_fp32|amostra-2-entusiasmada|" + text).encode("utf-8")).digest()
         if h in _tts_cache:
             audio, ctype = _tts_cache[h]

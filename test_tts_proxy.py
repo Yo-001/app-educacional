@@ -242,6 +242,54 @@ class TtsProxyHandlerTests(unittest.TestCase):
         self.assertTrue(data2.get("ok"))
         self.assertFalse(data2.get("warmed"))
 
+    def test_tts_concurrent_inflight_deduplication(self):
+        upstream_calls = []
+        entered = threading.Event()
+        release = threading.Event()
+        upstream_audio = b"ID3-CONCURRENT-MP3"
+
+        def fake_gcs_load(key):
+            return None
+
+        def fake_fetch_upstream(text):
+            upstream_calls.append(text)
+            entered.set()
+            release.wait(timeout=3.0)
+            return upstream_audio
+
+        app._gcs_tts_load = fake_gcs_load
+        app._gcs_tts_save = lambda k, b: None
+        app._fetch_tts_upstream = fake_fetch_upstream
+
+        results = []
+        errors = []
+
+        def worker(ip):
+            try:
+                results.append(self._get("/tts?text=Prueba%20concurrencia", ip=ip))
+            except Exception as exc:
+                errors.append(exc)
+
+        t1 = threading.Thread(target=worker, args=("10.0.0.24",))
+        t2 = threading.Thread(target=worker, args=("10.0.0.25",))
+        t1.start()
+        self.assertTrue(entered.wait(timeout=2.0), "leader did not enter _fetch_tts_upstream")
+        t2.start()
+        # Give follower time to register on the inflight event before releasing upstream
+        threading.Event().wait(0.15)
+        release.set()
+        t1.join(timeout=5.0)
+        t2.join(timeout=5.0)
+
+        self.assertEqual(errors, [])
+        self.assertEqual(len(results), 2)
+        self.assertEqual(len(upstream_calls), 1)
+        for st, _, body in results:
+            self.assertEqual(st, 200)
+            self.assertEqual(body, upstream_audio)
+        cache_headers = sorted(hdrs.get("x-tts-cache") for _, hdrs, _ in results)
+        self.assertEqual(cache_headers, ["mem", "upstream"])
+
 
 class ExtractStaticPhrasesTests(unittest.TestCase):
     def test_extract_real_content_files(self):

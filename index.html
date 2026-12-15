@@ -1864,7 +1864,7 @@ function matchFxFallback(line){
 }
 let speechTimer=null;
 /* Voz de Mía: perfil Amostra 2 (MP3 locales en fx/ + OmniVoice en /tts) */
-let _aud=null, _spSeq=0, _spResolve=null, _spStop=null, _audioOK=false, _pendingGreet=null;
+let _aud=null, _sharedAud=null, _spSeq=0, _spResolve=null, _spStop=null, _audioOK=false, _pendingGreet=null;
 /* desbloqueia a reprodução de áudio no tablet: o play() chamado após o
    fetch do MP3 costuma cair na política de autoplay (NotAllowedError) e o
    gato fica mudo; no 1º toque libera o canal e toca a saudação Amostra 2 */
@@ -1882,11 +1882,7 @@ function unlockAudio(){
   if(_sfxCtx&&_sfxCtx.state==="suspended") _sfxCtx.resume().catch(()=>{});
   if(_audioOK) return;
   getSfxCtx();
-  if(_pendingGreet){
-    const g=_pendingGreet; _pendingGreet=null;
-    _audioOK=true;
-    if(_spSeq<=1 && g.directUrl){ speak(g.line,g.directUrl); return; }
-  }
+  const a=_sharedAud||new Audio();
   try{
     const n=2205, sr=22050, dv=new DataView(new ArrayBuffer(44+n*2));
     const w=(o,s)=>{ for(let i=0;i<s.length;i++) dv.setUint8(o+i,s.charCodeAt(i)); };
@@ -1894,14 +1890,16 @@ function unlockAudio(){
     dv.setUint16(20,1,true); dv.setUint16(22,1,true); dv.setUint32(24,sr,true);
     dv.setUint32(28,sr*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true);
     w(36,"data"); dv.setUint32(40,n*2,true);
-    const a=new Audio(URL.createObjectURL(new Blob([dv.buffer],{type:"audio/wav"})));
-    a.volume=0; const p=a.play();
+    a.src = URL.createObjectURL(new Blob([dv.buffer],{type:"audio/wav"}));
+    a.volume=0;
+    const p=a.play();
     if(p&&p.then) p.then(()=>{
-      _audioOK=true;
+      _audioOK=true; _sharedAud=a;
       if(_pendingGreet){ const g=_pendingGreet; _pendingGreet=null; if(_spSeq<=1) speak(g.line,g.directUrl); }
     }).catch(()=>{});
   }catch(e){}
 }
+
 document.addEventListener("pointerdown",unlockAudio);
 document.addEventListener("keydown",unlockAudio);
 function stopAudio(){
@@ -2172,6 +2170,17 @@ const Mia=(()=>{
 let speechPlaying=0; /* >0 mientras suena la voz del gato (evita que el micro se escuche a sí mismo) */
 let catQuietUntil=0; /* ms absolutas: hasta cuándo se descarta lo que oye el micro (cola de eco tras hablar el gato) */
 let miaSpeaking=0, lastMiaSpeechEnd=0, onMiaBusy=null, stopChatMic=null;
+function _prepAudio(audioSrc){
+  if(typeof _sharedAud!=="undefined" && _sharedAud){
+    const audio=_sharedAud;
+    audio.onplaying=audio.onended=audio.onerror=audio.onloadedmetadata=null;
+    try{audio.pause();}catch(e){}
+    audio.volume=1;
+    audio.src=audioSrc;
+    return audio;
+  }
+  return new Audio(audioSrc);
+}
 function speak(line,directUrl,exactOnly){
   if(window.Gato){Gato.colo(true);clearTimeout(window.__gatoT);window.__gatoT=setTimeout(function(){Gato.colo(false);},2400);}
   return new Promise(resolve=>{
@@ -2191,11 +2200,13 @@ function speak(line,directUrl,exactOnly){
   if(typeof onMiaBusy==="function") onMiaBusy();
   stopAudio(); clearTimeout(speechTimer);
   speechTimer=setTimeout(stop, 95000);
+  let fellBack=false;
+  const doFallback=()=>{ if(fellBack || stopped || seq!==_spSeq) return; fellBack=true; fallbackSpeak(sayLine,stop,seq,exactOnly); };
   const urlP=directUrl ? Promise.resolve(directUrl) : ttsURL(sayLine);
   urlP.then(url=>{
     if(seq!==_spSeq || stopped) return; // si hay otra habla, gana la nueva
     const audioSrc=url.startsWith("content/audio/")&&!url.includes("?")?url+"?v=clean4":url;
-    const audio=new Audio(audioSrc);
+    const audio=_prepAudio(audioSrc);
     _aud=audio;
     let started=false;
     const onStart=()=>{
@@ -2215,18 +2226,18 @@ function speak(line,directUrl,exactOnly){
     };
     audio.onplaying=onStart;
     audio.onended=()=>{ if(seq===_spSeq) stop(); };
-    audio.onerror=()=>{ if(seq===_spSeq) fallbackSpeak(sayLine,stop,seq,exactOnly); };
+    audio.onerror=doFallback;
     const p=audio.play();
     if(p&&p.then) p.then(onStart).catch(err=>{
-      if(seq!==_spSeq) return;
+      if(seq!==_spSeq || stopped) return;
       if(err && err.name==="NotAllowedError"){
         if(!_audioOK && seq===1){ _pendingGreet={line,directUrl:url}; }
         stop();
         return;
       }
-      fallbackSpeak(sayLine,stop,seq,exactOnly);
+      doFallback();
     });
-  }).catch(()=>{ if(seq===_spSeq) fallbackSpeak(sayLine,stop,seq,exactOnly); });
+  }).catch(doFallback);
   });
 }
 function fallbackSpeak(line,stop,seq,exactOnly){
@@ -2234,7 +2245,7 @@ function fallbackSpeak(line,stop,seq,exactOnly){
   if(fxSrc){
     try{
       const audioSrc=fxSrc.startsWith("content/audio/")&&!fxSrc.includes("?")?fxSrc+"?v=clean4":fxSrc;
-      const audio=new Audio(audioSrc);
+      const audio=_prepAudio(audioSrc);
       _aud=audio;
       let started=false;
       const onStart=()=>{
@@ -2825,6 +2836,28 @@ function interleaveDis(list){
     return out;
   });
 }
+let _deckPrefetchTok=0;
+function prefetchDeckAudio(list){
+  const tok=++_deckPrefetchTok;
+  if(!Array.isArray(list)||list.length<=1) return;
+  const snap=list.slice(0,15);
+  setTimeout(async ()=>{
+    if(tok!==_deckPrefetchTok) return;
+    for(let i=1;i<snap.length;i++){
+      if(tok!==_deckPrefetchTok) return;
+      const ex=snap[i];
+      if(!ex) continue;
+      let txt="";
+      if(ex.tipo==="papel"){
+        const c=ex.ditado?(ex.adultoAviso||ex.q):ex.q;
+        if(c && String(c).length<200) txt=c;
+      }else if(ex.q){
+        txt=ex.q;
+      }
+      if(txt) await ttsURL(txt).catch(()=>{});
+    }
+  },150);
+}
 function startDeck(list,label,bonus,timer,keepTypes){
   curSubj=null;
   deckQ=((timer||keepTypes)?list.slice():interleaveDis(list)).map(e=>withDif(e)); deckN=deckQ.length; deckLabel=label; deckBonus=bonus; deckTimer=timer||0;
@@ -2832,10 +2865,12 @@ function startDeck(list,label,bonus,timer,keepTypes){
   $("subjects").style.display="none"; $("exercise").style.display="";
   $("btnNew").style.display="none";
   setTab("ex"); $("exercise").scrollIntoView({behavior:"smooth",block:"start"});
+  prefetchDeckAudio(deckQ);
   nextInDeck();
 }
 function nextInDeck(){
   if(!deckQ.length){
+    _deckPrefetchTok++;
     const ei=document.getElementById("exIntro"); if(ei) ei.style.display="";
     $("exercise").style.display="none"; $("subjects").style.display="";
     $("btnNew").style.display="";
@@ -4800,7 +4835,7 @@ $("btnNextEx").onclick=()=>{
   if(!advGo||advTk!==exToken) return; /* outro exercício xa pintou: ignora o toque atrasado */
   const go=advGo; hideNext(); go();
 };
-$("btnBack").onclick=()=>{ curSubj=null; deckQ=[]; stopExTimer(); const ei=document.getElementById("exIntro"); if(ei) ei.style.display=""; $("btnNew").style.display=""; $("exercise").style.display="none"; $("subjects").style.display=""; syncTutor(); };
+$("btnBack").onclick=()=>{ _deckPrefetchTok++; curSubj=null; deckQ=[]; stopExTimer(); const ei=document.getElementById("exIntro"); if(ei) ei.style.display=""; $("btnNew").style.display=""; $("exercise").style.display="none"; $("subjects").style.display=""; syncTutor(); };
 $("btnReset").onclick=()=>{
   if(confirm("¿Empezar de nuevo? Borra monedas y desbloqueos.")){
     clearTimeout(_syncPushTimer); _syncPushTimer=null; _syncPushPending=false;
