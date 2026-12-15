@@ -1932,9 +1932,10 @@ function getSfxCtx(){
 }
 function unlockAudio(){
   if(_sfxCtx&&_sfxCtx.state==="suspended") _sfxCtx.resume().catch(()=>{});
-  if(_audioOK) return;
+  if(_audioOK && _sharedAud) return;
   getSfxCtx();
   const a=_sharedAud||new Audio();
+  _sharedAud=a;
   try{
     const n=2205, sr=22050, dv=new DataView(new ArrayBuffer(44+n*2));
     const w=(o,s)=>{ for(let i=0;i<s.length;i++) dv.setUint8(o+i,s.charCodeAt(i)); };
@@ -2225,8 +2226,9 @@ let miaSpeaking=0, lastMiaSpeechEnd=0, onMiaBusy=null, stopChatMic=null;
 function _prepAudio(audioSrc){
   if(typeof _sharedAud!=="undefined" && _sharedAud){
     const audio=_sharedAud;
-    audio.onplaying=audio.onended=audio.onerror=audio.onloadedmetadata=null;
+    audio.onplaying=audio.onended=audio.onerror=audio.onloadedmetadata=audio.ontimeupdate=null;
     try{audio.pause();}catch(e){}
+    try{audio.playbackRate=1;}catch(e){}
     audio.volume=1;
     audio.src=audioSrc;
     return audio;
@@ -6461,13 +6463,14 @@ function startPendingVideoNow(){
   pv.openedAt=Date.now();
   save();
   _pendingGreet=null;
+  if(typeof unlockAudio==="function") unlockAudio();
   _audioOK=true;
   stopAllSpeech();
   closeVideoNotice();
   openVideoPlayer();
 }
 
-let _vidRunId=0, _vidAudio=null, _vidTimer=null, _vidTimerIv=null, _vidLesson=null, _vidSceneIdx=0, _vidPaused=false, _vidInQuiz=false, _vidContext={kind:"pending"};
+let _vidRunId=0, _vidAudio=null, _vidTimer=null, _vidTimerIv=null, _vidLoadT=null, _vidRetryT=null, _vidLesson=null, _vidSceneIdx=0, _vidPaused=false, _vidInQuiz=false, _vidContext={kind:"pending"};
 const INTRO_PLAYBACK_RATE=0.86, INTRO_PRE_SPEECH_MS=450, INTRO_SCENE_PAUSE_MS=2200;
 let _vidMiaInit=false, _vidMiaCanAnim=false, _vidPetInit=false, _vidPetTimer=null, _vidBeatStep=-1, _vidBeatMeta=[];
 function playVidSfx(type){
@@ -6549,6 +6552,8 @@ function setVidMiaTalking(on){
 function stopVidTimers(){
   clearTimeout(_vidTimer); _vidTimer=null;
   clearInterval(_vidTimerIv); _vidTimerIv=null;
+  clearTimeout(_vidLoadT); _vidLoadT=null;
+  clearTimeout(_vidRetryT); _vidRetryT=null;
 }
 function stopVidMedia(){
   stopVidTimers();
@@ -6800,7 +6805,12 @@ function playVidScene(idx){
   _vidSceneIdx=Math.max(0,Math.min(idx,_vidLesson.scenes.length-1));
   const scene=_vidLesson.scenes[_vidSceneIdx];
   const sub=$("vidPlayerSub"), cast=$("vidCast");
-  if(sub) sub.textContent=(_vidLesson.title||"Mía Studio")+" · Escena "+(_vidSceneIdx+1)+"/"+_vidLesson.scenes.length;
+  const baseSub=(_vidLesson.title||"Mía Studio")+" · Escena "+(_vidSceneIdx+1)+"/"+_vidLesson.scenes.length;
+  const t0=Date.now();
+  if(sub){
+    sub.textContent=baseSub;
+    _vidLoadT=setTimeout(()=>{ if(runId===_vidRunId && !_vidInQuiz && sub) sub.textContent=baseSub+" · 🎙️ Cargando voz…"; }, 300);
+  }
   if(cast) cast.dataset.pose=scene.kind||"explain";
   renderVidProgress(_vidLesson.scenes.length,_vidSceneIdx,false);
   renderSceneBoard(scene);
@@ -6808,18 +6818,30 @@ function playVidScene(idx){
   cheerVidPet();
   updateVidControls();
   const nextSc=_vidLesson.scenes[_vidSceneIdx+1];
-  if(nextSc && nextSc.narration) prefetchTTS(nextSc.narration);
   const narr=String(scene.narration||"").trim();
   if(!narr){
     scheduleVidAdvance(runId,4000);
     return;
   }
   const fallbackMs=vidReadingMs(narr);
-  ttsURL(narr).then(url=>{
-    if(runId!==_vidRunId || _vidInQuiz) return;
+  const clearLoad=()=>{ clearTimeout(_vidLoadT); _vidLoadT=null; if(runId===_vidRunId && !_vidInQuiz && sub) sub.textContent=baseSub; };
+  const fetchNarr=(attempt)=>ttsURL(narr).catch(err=>{
+    if(attempt===0 && runId===_vidRunId && !_vidInQuiz){
+      return new Promise((res,rej)=>{
+        _vidRetryT=setTimeout(()=>{
+          if(runId!==_vidRunId || _vidInQuiz) return rej(err);
+          ttsURL(narr).then(res,rej);
+        }, 800);
+      });
+    }
+    throw err;
+  });
+  fetchNarr(0).then(url=>{
+    if(runId!==_vidRunId || _vidInQuiz){ clearLoad(); return; }
+    clearLoad();
     const src=url.startsWith("content/audio/")&&!url.includes("?")?url+"?v=clean4":url;
-    const audio=new Audio(src);
-    const applyRate=()=>{ if(!isIntro) return; try{ audio.preservesPitch=true; audio.mozPreservesPitch=true; audio.webkitPreservesPitch=true; audio.playbackRate=INTRO_PLAYBACK_RATE; }catch(e){} };
+    const audio=typeof _prepAudio==="function"?_prepAudio(src):new Audio(src);
+    const applyRate=()=>{ try{ audio.preservesPitch=true; audio.mozPreservesPitch=true; audio.webkitPreservesPitch=true; audio.playbackRate=isIntro?INTRO_PLAYBACK_RATE:1; }catch(e){} };
     applyRate();
     _vidAudio=audio;
     let ended=false;
@@ -6859,14 +6881,17 @@ function playVidScene(idx){
           if(!_vidPaused) scheduleVidAdvance(runId,fallbackMs);
         });
       };
-      if(isIntro){
+      const preWait=isIntro?Math.max(0, INTRO_PRE_SPEECH_MS-(Date.now()-t0)):0;
+      if(preWait>0){
         stopVidTimers();
-        _vidTimer=setTimeout(startAudio, INTRO_PRE_SPEECH_MS);
+        _vidTimer=setTimeout(startAudio, preWait);
       }else{
         startAudio();
       }
     }
+    if(nextSc && nextSc.narration) prefetchTTS(nextSc.narration);
   }).catch(()=>{
+    clearLoad();
     if(runId!==_vidRunId || _vidInQuiz) return;
     setVidMiaTalking(false);
     if(!_vidPaused) scheduleVidAdvance(runId,fallbackMs);
@@ -7065,6 +7090,10 @@ async function openVideoPlayer(){
 function openIntroVideo(topic){
   const m=$("vidPlayerModal");
   if(!m||!topic||!topic.lesson||!Array.isArray(topic.lesson.scenes)||topic.lesson.scenes.length<2) return;
+  if(typeof unlockAudio==="function") unlockAudio();
+  if(typeof _pendingGreet!=="undefined") _pendingGreet=null;
+  if(typeof _audioOK!=="undefined") _audioOK=true;
+  if(typeof stopAllSpeech==="function") stopAllSpeech();
   _vidContext={kind:"intro",topicId:topic.id||"",title:topic.unidad||topic.materia||""};
   ++_vidRunId;
   stopVidMedia();

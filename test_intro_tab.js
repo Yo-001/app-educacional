@@ -106,6 +106,32 @@ const vidSnippet = sliceBetween(
   "const VID_THEMES=",
   "function closeVideoPlayer("
 );
+const prepAudioSnippet = sliceBetween(
+  script,
+  "function _prepAudio(",
+  "function speak("
+);
+assert(
+  /audio\.ontimeupdate\s*=\s*null/.test(prepAudioSnippet),
+  "_prepAudio deve limpar audio.ontimeupdate"
+);
+assert(
+  /audio\.playbackRate\s*=\s*1\b/.test(prepAudioSnippet),
+  "_prepAudio deve resetar audio.playbackRate = 1"
+);
+const openIntroSnippet = sliceBetween(
+  vidSnippet,
+  "function openIntroVideo(",
+  "\n}"
+);
+assert(
+  /unlockAudio\s*\(\s*\)/.test(openIntroSnippet),
+  "openIntroVideo deve chamar unlockAudio()"
+);
+assert(
+  /stopAllSpeech\s*\(\s*\)/.test(openIntroSnippet),
+  "openIntroVideo deve chamar stopAllSpeech()"
+);
 
 function makeClassList() {
   const set = new Set();
@@ -175,8 +201,12 @@ const pendingSnap = {
 
 const earnCalls = [];
 let saveCalls = 0;
+let fakeNow = 10000;
+let unlockCalls = 0;
+let stopSpeechCalls = 0;
 
 const ctx = {
+  Date: { now: () => fakeNow },
   document: {
     body: { classList: makeClassList(), dataset: {} },
     createElement: makeEl,
@@ -195,6 +225,8 @@ const ctx = {
   requestAnimationFrame: () => 0,
   confetti: () => {},
   getSfxCtx: () => null,
+  unlockAudio: () => { unlockCalls++; },
+  stopAllSpeech: () => { stopSpeechCalls++; },
   prefetchTTS: () => {},
   ttsURL: () => Promise.reject(new Error("offline")),
   renderVideoBanner: () => {},
@@ -225,6 +257,8 @@ assert.strictEqual(listBox.children[0].dataset.id, "soc-s3", "Primeiro card deve
 
 // 3b. openIntroVideo(topics[0]) abre modal com show-cc, cena 0 e _vidContext.kind === "intro"
 ctx.openIntroVideo(topics[0]);
+assert(unlockCalls >= 1, "openIntroVideo deve acionar unlockAudio()");
+assert(stopSpeechCalls >= 1, "openIntroVideo deve acionar stopAllSpeech()");
 assert(modalEl.classList.contains("open"), "vidPlayerModal deve estar aberto");
 assert(modalCardEl.classList.contains("show-cc"), "vid-player-card deve iniciar com show-cc");
 assert.strictEqual(vm.runInNewContext("_vidSceneIdx", ctx), 0, "Cena inicial deve ser 0");
@@ -254,7 +288,7 @@ vm.runInNewContext('_vidContext = { kind: "intro" };', ctx);
 const msIntro = ctx.vidReadingMs("texto de teste");
 assert(msIntro > msPending, `vidReadingMs intro (${msIntro}) deve ser > pending (${msPending})`);
 
-// 3e. Cadência intro em playVidScene(0): 450ms pre-fala, playbackRate 0.86, preservesPitch true, 2200ms pós-fala
+// 3e. Cadência intro em playVidScene(0): _prepAudio, ordem de prefetchTTS, 450ms pre-fala, >=450ms imediato e retry 800ms
 (async () => {
   const timers = [];
   let nextTimerId = 1;
@@ -267,33 +301,48 @@ assert(msIntro > msPending, `vidReadingMs intro (${msIntro}) deve ser > pending 
     const t = timers.find(x => x.id === id);
     if (t) t.cleared = true;
   };
-  const createdAudios = [];
+  let newAudioCalls = 0;
+  const prepAudioCalls = [];
+  const makeMockAudio = (src) => ({
+    src,
+    playbackRate: 1,
+    preservesPitch: false,
+    mozPreservesPitch: false,
+    webkitPreservesPitch: false,
+    duration: 2,
+    currentTime: 0,
+    ended: false,
+    playCalls: 0,
+    play() { this.playCalls++; return Promise.resolve(); },
+    pause() {}
+  });
   ctx.Audio = function MockAudio(src) {
-    const a = {
-      src,
-      playbackRate: 1,
-      preservesPitch: false,
-      mozPreservesPitch: false,
-      webkitPreservesPitch: false,
-      duration: 2,
-      currentTime: 0,
-      ended: false,
-      playCalls: 0,
-      play() { this.playCalls++; return Promise.resolve(); },
-      pause() {}
-    };
-    createdAudios.push(a);
+    newAudioCalls++;
+    return makeMockAudio(src);
+  };
+  ctx._prepAudio = (src) => {
+    const a = makeMockAudio(src);
+    prepAudioCalls.push(a);
     return a;
   };
-  ctx.ttsURL = () => Promise.resolve("blob:fake");
+  const prefetchCalls = [];
+  ctx.prefetchTTS = (txt) => { prefetchCalls.push(txt); };
 
+  let resolveTts;
+  ctx.ttsURL = () => new Promise(res => { resolveTts = res; });
+
+  fakeNow = 10000;
   vm.runInNewContext('_vidContext = { kind: "intro", topicId: "soc-s3" }; _vidInQuiz = false; _vidPaused = false;', ctx);
   ctx.playVidScene(0);
+  assert.strictEqual(prefetchCalls.length, 0, "prefetchTTS não pode rodar antes de ttsURL da cena atual resolver");
 
+  resolveTts("blob:fake");
   await new Promise(resolve => setImmediate(resolve));
 
-  assert.strictEqual(createdAudios.length, 1, "Deve criar 1 instância de Audio");
-  const audio = createdAudios[0];
+  assert.strictEqual(newAudioCalls, 0, "Com _prepAudio presente, não deve chamar new Audio");
+  assert.strictEqual(prepAudioCalls.length, 1, "Deve reutilizar áudio via _prepAudio");
+  assert.strictEqual(prefetchCalls.length, 1, "prefetchTTS deve rodar após resolver ttsURL da cena atual");
+  const audio = prepAudioCalls[0];
   const preTimer = timers.filter(t => !t.cleared).pop();
   assert(preTimer && preTimer.ms === 450, `Deve agendar 450ms antes da fala (obtido: ${preTimer && preTimer.ms})`);
   assert.strictEqual(audio.playCalls, 0, "Audio.play() não deve rodar antes dos 450ms");
@@ -310,6 +359,54 @@ assert(msIntro > msPending, `vidReadingMs intro (${msIntro}) deve ser > pending 
 
   pauseTimer.fn();
   assert.strictEqual(vm.runInNewContext("_vidSceneIdx", ctx), 1, "_vidSceneIdx deve avançar para 1 após os 2200ms");
+
+  // 3f. Quando ttsURL demora >= 450ms, audio.play() dispara imediatamente sem timer de 450ms
+  timers.length = 0;
+  prepAudioCalls.length = 0;
+  newAudioCalls = 0;
+  prefetchCalls.length = 0;
+  fakeNow = 20000;
+  let resolveSlowTts;
+  ctx.ttsURL = () => new Promise(res => { resolveSlowTts = res; });
+  vm.runInNewContext('_vidContext = { kind: "intro", topicId: "soc-s3" }; _vidInQuiz = false; _vidPaused = false;', ctx);
+  ctx.playVidScene(0);
+  fakeNow += 600;
+  resolveSlowTts("blob:slow");
+  await new Promise(resolve => setImmediate(resolve));
+
+  assert.strictEqual(prepAudioCalls.length, 1, "Deve preparar áudio após ttsURL lento");
+  assert.strictEqual(prepAudioCalls[0].playCalls, 1, "audio.play() deve disparar imediatamente quando ttsURL demorou >= 450ms");
+  assert(!timers.some(t => !t.cleared && t.ms === 450), "Não deve agendar outro timer de 450ms quando ttsURL >= 450ms");
+
+  // 3g. Quando ttsURL falha na 1ª tentativa e resolve na 2ª após retry de 800ms, o áudio toca normalmente
+  timers.length = 0;
+  prepAudioCalls.length = 0;
+  newAudioCalls = 0;
+  prefetchCalls.length = 0;
+  fakeNow = 30000;
+  let ttsAttempt = 0;
+  ctx.ttsURL = () => {
+    ttsAttempt++;
+    if (ttsAttempt === 1) return Promise.reject(new Error("cold start"));
+    return Promise.resolve("blob:retry-ok");
+  };
+  vm.runInNewContext('_vidContext = { kind: "intro", topicId: "soc-s3" }; _vidInQuiz = false; _vidPaused = false;', ctx);
+  ctx.playVidScene(0);
+  await new Promise(resolve => setImmediate(resolve));
+
+  assert.strictEqual(ttsAttempt, 1, "Deve tentar ttsURL 1 vez antes do retry");
+  const retryTimer = timers.find(t => !t.cleared && t.ms === 800);
+  assert(retryTimer, "Deve agendar retry de 800ms na falha da 1ª tentativa");
+  retryTimer.fn();
+  await new Promise(resolve => setImmediate(resolve));
+
+  assert.strictEqual(ttsAttempt, 2, "Deve chamar ttsURL pela 2ª vez após 800ms");
+  assert.strictEqual(prepAudioCalls.length, 1, "Deve preparar áudio na 2ª tentativa bem-sucedida");
+  assert.strictEqual(prepAudioCalls[0].src, "blob:retry-ok");
+  const retryPreTimer = timers.find(t => !t.cleared && t.ms === 450);
+  assert(retryPreTimer, "Deve agendar pre-fala de 450ms se tempo decorrido < 450ms");
+  retryPreTimer.fn();
+  assert.strictEqual(prepAudioCalls[0].playCalls, 1, "Áudio deve tocar normalmente após retry de 800ms");
 
   console.log("OK");
 })().catch(err => {
