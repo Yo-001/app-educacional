@@ -780,6 +780,166 @@
     "kaminaba",
     "camynaba"
    ]
+  },
+  {
+   "q": "¿Qué oración usa bien la mayúscula, las comas y el punto?",
+   "tipo": "mc",
+   "a": "En mi estuche tengo lápices, gomas y regla.",
+   "opts": [
+    "En mi estuche tengo lápices, gomas y regla.",
+    "en mi estuche tengo lápices, gomas y regla.",
+    "En mi estuche tengo lápices gomas y regla",
+    "En mi estuche, tengo, lápices, gomas, y, regla."
+   ],
+   "tema": "cast",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "Toda oración debe empezar con letra mayúscula y terminar con un punto.",
+   "tipo": "vf",
+   "a": "Verdadero",
+   "opts": [
+    "Verdadero",
+    "Falso"
+   ],
+   "tema": "cast",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "En un cuento, el inicio presenta a los personajes y el lugar donde empieza la historia.",
+   "tipo": "vf",
+   "a": "Verdadero",
+   "opts": [
+    "Verdadero",
+    "Falso"
+   ],
+   "tema": "cast",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "Ordena las tres partes de un cuento desde el principio hasta el final:",
+   "tipo": "ordenar",
+   "pasos": [
+    "Inicio",
+    "Nudo",
+    "Desenlace"
+   ],
+   "a": "Inicio → Nudo → Desenlace",
+   "tema": "cast",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "Añade el prefijo des- a la palabra «ordenar» para formar su contraria (una sola palabra):",
+   "tipo": "escri",
+   "a": "desordenar",
+   "tema": "cast",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "En la palabra «deshacer», «des-» es un sufijo porque se añade al final de la palabra.",
+   "tipo": "vf",
+   "a": "Falso",
+   "opts": [
+    "Verdadero",
+    "Falso"
+   ],
+   "tema": "cast",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "¿Qué palabra se forma añadiendo el prefijo in- a «visible»?",
+   "tipo": "mc",
+   "a": "invisible",
+   "opts": [
+    "invisible",
+    "visibilidad",
+    "visiblemente",
+    "revisible"
+   ],
+   "tema": "cast",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "¿Qué prefijo añadimos a «leer» para formar «releer» (volver a leer)?",
+   "a": "re-",
+   "opts": [
+    "re-",
+    "des-",
+    "in-",
+    "-ero"
+   ],
+   "tema": "cast",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "¿Cuál de estas palabras está formada con el sufijo -ero para indicar un oficio?",
+   "tipo": "mc",
+   "a": "panadero",
+   "opts": [
+    "panadero",
+    "panecillo",
+    "empanar",
+    "pan"
+   ],
+   "tema": "cast",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "¿Cuál de estas es la palabra derivada de «pan» que indica la tienda donde se vende?",
+   "tipo": "mc",
+   "a": "panadería",
+   "opts": [
+    "panadería",
+    "panadero",
+    "panecillo",
+    "panera"
+   ],
+   "tema": "cast",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "Une cada palabra derivada con su prefijo o sufijo:",
+   "tipo": "parejas",
+   "pares": [
+    [
+     "desordenar",
+     "Prefijo des-"
+    ],
+    [
+     "invisible",
+     "Prefijo in-"
+    ],
+    [
+     "florero",
+     "Sufijo -ero"
+    ],
+    [
+     "perrito",
+     "Sufijo -ito"
+    ]
+   ],
+   "a": "desordenar-invisible-florero-perrito",
+   "tema": "cast",
+   "dif": 3,
+   "recente": true
+  },
+  {
+   "q": "¿Cuál es la palabra primitiva de la que deriva «marinero» (escribe una sola palabra)?",
+   "tipo": "escri",
+   "a": "mar",
+   "tema": "cast",
+   "dif": 3,
+   "recente": true
   }
  ],
  "gal": [
@@ -1360,6 +1520,164 @@
     "animals",
     "animás"
    ]
+  },
+  {
+   "q": "Cal destas oracións usa ben os dous puntos (:) e as comas (,)?",
+   "tipo": "mc",
+   "a": "Levo isto: lapis, gomas e regras.",
+   "opts": [
+    "Levo isto: lapis, gomas e regras.",
+    "Levo isto lapis: gomas e regras.",
+    "Levo, isto, lapis, gomas, e regras.",
+    "Levo: isto lapis gomas e: regras."
+   ],
+   "tema": "gal",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "Antes dunha enumeración escrita adoitan colocarse dous puntos (:) e os elementos sepáranse con comas (,).",
+   "tipo": "vf",
+   "a": "Verdadeiro",
+   "opts": [
+    "Verdadeiro",
+    "Falso"
+   ],
+   "tema": "gal",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "Para que serven os puntos suspensivos (...) nunha oración?",
+   "tipo": "mc",
+   "a": "Para indicar que segue ou dar suspense.",
+   "opts": [
+    "Para indicar que segue ou dar suspense.",
+    "Para separar as sílabas dunha palabra.",
+    "Para empezar sempre unha oración nova.",
+    "Para indicar que acabou unha pregunta."
+   ],
+   "tema": "gal",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "Os puntos suspensivos escríbense sempre con catro puntos seguidos (....).",
+   "tipo": "vf",
+   "a": "Falso",
+   "opts": [
+    "Verdadeiro",
+    "Falso"
+   ],
+   "tema": "gal",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "No desenlace dun conto explícase como se resolve o problema da historia e como remata.",
+   "tipo": "vf",
+   "a": "Verdadeiro",
+   "opts": [
+    "Verdadeiro",
+    "Falso"
+   ],
+   "tema": "gal",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "Ordena as tres partes dun conto desde o comezo ata o final:",
+   "tipo": "ordenar",
+   "pasos": [
+    "Inicio",
+    "Nó",
+    "Desenlace"
+   ],
+   "a": "Inicio → Nó → Desenlace",
+   "tema": "gal",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "Cal destas palabras é sinónima de «rápido»?",
+   "tipo": "mc",
+   "a": "veloz",
+   "opts": [
+    "veloz",
+    "lento",
+    "pequeno",
+    "triste"
+   ],
+   "tema": "gal",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "Une cada palabra co seu sinónimo en galego:",
+   "tipo": "parejas",
+   "pares": [
+    [
+     "rápido",
+     "veloz"
+    ],
+    [
+     "fermoso",
+     "bonito"
+    ],
+    [
+     "contento",
+     "alegre"
+    ],
+    [
+     "grande",
+     "enorme"
+    ]
+   ],
+   "a": "rápido-fermoso-contento-grande",
+   "tema": "gal",
+   "dif": 3,
+   "recente": true
+  },
+  {
+   "q": "Unha oración sempre comeza con letra minúscula e non necesita ter sentido completo.",
+   "tipo": "vf",
+   "a": "Falso",
+   "opts": [
+    "Verdadeiro",
+    "Falso"
+   ],
+   "tema": "gal",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "Como se chama cada golpe de voz no que se divide unha palabra, como «ca» en «casa»?",
+   "a": "Sílaba",
+   "opts": [
+    "Sílaba",
+    "Letra",
+    "Oración",
+    "Texto"
+   ],
+   "tema": "gal",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "Cantas sílabas ten a palabra «camariña»? Escribe só o número:",
+   "tipo": "escri",
+   "a": "4",
+   "tema": "gal",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "Cantas sílabas ten a palabra «bolboreta»? Escribe só o número:",
+   "tipo": "escri",
+   "a": "4",
+   "tema": "gal",
+   "dif": 3,
+   "recente": true
   }
  ],
  "ingles": [
@@ -3041,6 +3359,165 @@
     "2.050 g",
     "5.000 g"
    ]
+  },
+  {
+   "q": "O número 4.680 aproximado á unidade de millar máis próxima é 5.000.",
+   "tipo": "vf",
+   "a": "Verdadeiro",
+   "opts": [
+    "Verdadeiro",
+    "Falso"
+   ],
+   "tema": "mat",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "Cal é a aproximación do número 3.240 á unidade de millar máis próxima?",
+   "a": "3.000",
+   "opts": [
+    "3.000",
+    "4.000",
+    "3.200",
+    "3.300"
+   ],
+   "tema": "mat",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "Aproxima o número 6.890 á unidade de millar máis próxima (escribe só o número sen punto):",
+   "tipo": "escri",
+   "a": "7000",
+   "tema": "mat",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "Ordena estes números de menor a maior:",
+   "tipo": "ordenar",
+   "pasos": [
+    "4.206",
+    "4.260",
+    "4.602",
+    "4.620"
+   ],
+   "a": "4.206 → 4.260 → 4.602 → 4.620",
+   "tema": "mat",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "Calcula esta suma con levadas: 1.478 + 2.365 = ?",
+   "a": "3.843",
+   "opts": [
+    "3.843",
+    "3.743",
+    "3.833",
+    "3.943"
+   ],
+   "tema": "mat",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "Cantos son 487 + 365?",
+   "a": "852",
+   "opts": [
+    "852",
+    "752",
+    "842",
+    "862"
+   ],
+   "tema": "mat",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "Calcula esta resta con levadas: 4.325 - 1.678 = ? (escribe só o resultado sen punto):",
+   "tipo": "escri",
+   "a": "2647",
+   "tema": "mat",
+   "dif": 3,
+   "recente": true
+  },
+  {
+   "q": "Cal é o resultado desta resta con levadas: 634 - 278 = ?",
+   "a": "356",
+   "opts": [
+    "356",
+    "366",
+    "456",
+    "346"
+   ],
+   "tema": "mat",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "Na proba da resta, se sumamos o minuendo máis o subtraendo obtemos a diferenza.",
+   "tipo": "vf",
+   "a": "Falso",
+   "opts": [
+    "Verdadeiro",
+    "Falso"
+   ],
+   "tema": "mat",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "Une cada termo ou regra da resta co seu significado:",
+   "tipo": "parejas",
+   "pares": [
+    [
+     "Minuendo",
+     "Número maior ao que se lle quita"
+    ],
+    [
+     "Subtraendo",
+     "Número que se quita ou resta"
+    ],
+    [
+     "Diferenza",
+     "Resultado da resta"
+    ],
+    [
+     "Proba da resta",
+     "Subtraendo + diferenza = minuendo"
+    ]
+   ],
+   "a": "Minuendo-Subtraendo-Diferenza-Proba da resta",
+   "tema": "mat",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "Na biblioteca había 1.250 libros, chegaron 385 novos e prestáronse 140. Cantos libros quedan agora?",
+   "a": "1.495 libros",
+   "opts": [
+    "1.495 libros",
+    "1.635 libros",
+    "1.775 libros",
+    "1.005 libros"
+   ],
+   "tema": "mat",
+   "dif": 3,
+   "recente": true
+  },
+  {
+   "q": "Cal destas comparacións entre números é verdadeira?",
+   "tipo": "mc",
+   "a": "4.260 < 4.602",
+   "opts": [
+    "4.260 < 4.602",
+    "4.602 < 4.260",
+    "4.620 < 4.206",
+    "4.206 > 4.620"
+   ],
+   "tema": "mat",
+   "dif": 2,
+   "recente": true
   }
  ],
  "nat": [
@@ -3586,6 +4063,164 @@
     "lavadora",
     "automóbil"
    ]
+  },
+  {
+   "q": "Os animais invertebrados non teñen esqueleto interno con columna vertebral.",
+   "tipo": "vf",
+   "a": "Verdadeiro",
+   "opts": [
+    "Verdadeiro",
+    "Falso"
+   ],
+   "tema": "nat",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "En cantos grandes grupos se clasifican os animais invertebrados?",
+   "a": "6",
+   "opts": [
+    "6",
+    "4",
+    "5",
+    "8"
+   ],
+   "tema": "nat",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "Une cada animal invertebrado co seu grupo:",
+   "tipo": "parejas",
+   "pares": [
+    [
+     "Esponxa de mar",
+     "Esponxas"
+    ],
+    [
+     "Medusa",
+     "Cnidarios"
+    ],
+    [
+     "Miñoca",
+     "Anélidos"
+    ],
+    [
+     "Estrela de mar",
+     "Equinodermos"
+    ]
+   ],
+   "a": "Esponxa de mar-Medusa-Miñoca-Estrela de mar",
+   "tema": "nat",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "A que grupo de moluscos pertence o polbo, que ten tentáculos na cabeza?",
+   "a": "Cefalópodos",
+   "opts": [
+    "Cefalópodos",
+    "Bivalvos",
+    "Gasterópodos",
+    "Equinodermos"
+   ],
+   "tema": "nat",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "A que grupo de moluscos pertence o mexillón, que ten dúas cunchas?",
+   "a": "Bivalvos",
+   "opts": [
+    "Bivalvos",
+    "Cefalópodos",
+    "Gasterópodos",
+    "Anélidos"
+   ],
+   "tema": "nat",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "A que grupo de moluscos pertence o caracol?",
+   "a": "Gasterópodos",
+   "opts": [
+    "Gasterópodos",
+    "Bivalvos",
+    "Cefalópodos",
+    "Cnidarios"
+   ],
+   "tema": "nat",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "As arañas son insectos porque teñen 6 patas e 2 antenas.",
+   "tipo": "vf",
+   "a": "Falso",
+   "opts": [
+    "Verdadeiro",
+    "Falso"
+   ],
+   "tema": "nat",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "Cantas patas teñen os arácnidos, como a araña ou o escorpión?",
+   "a": "8 patas",
+   "opts": [
+    "8 patas",
+    "6 patas",
+    "10 patas",
+    "12 patas"
+   ],
+   "tema": "nat",
+   "dif": 3,
+   "recente": true
+  },
+  {
+   "q": "Ordena as catro fases da metamorfose da bolboreta desde o comezo:",
+   "tipo": "ordenar",
+   "pasos": [
+    "Ovo",
+    "Eiruga",
+    "Crisálide",
+    "Bolboreta"
+   ],
+   "a": "Ovo → Eiruga → Crisálide → Bolboreta",
+   "tema": "nat",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "Como se chama a fase da metamorfose na que a eiruga se envolve nun casulo antes de saír convertida en bolboreta?",
+   "tipo": "escri",
+   "a": "crisálide",
+   "tema": "nat",
+   "dif": 3,
+   "recente": true
+  },
+  {
+   "q": "Como se chama o animal que come tanto plantas como outros animais (por exemplo, o oso)? Escribe unha palabra:",
+   "tipo": "escri",
+   "a": "omnívoro",
+   "tema": "nat",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "Que función vital permite aos animais percibir información do medio cos sentidos e responder?",
+   "a": "Función de relación",
+   "opts": [
+    "Función de relación",
+    "Función de nutrición",
+    "Función de reprodución",
+    "Metamorfose"
+   ],
+   "tema": "nat",
+   "dif": 1,
+   "recente": true
   }
  ],
  "soc": [
@@ -4126,6 +4761,164 @@
     "Xeosfera",
     "Litosfera"
    ]
+  },
+  {
+   "q": "Cal é a mellor representación da Terra porque ten forma de esfera e non a deforma?",
+   "a": "Globo terráqueo",
+   "opts": [
+    "Globo terráqueo",
+    "Mapa físico",
+    "Mapa político",
+    "Plano"
+   ],
+   "tema": "soc",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "O planeta Terra ten forma plana e non ten forma de esfera.",
+   "tipo": "vf",
+   "a": "Falso",
+   "opts": [
+    "Verdadeiro",
+    "Falso"
+   ],
+   "tema": "soc",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "Cantos continentes hai na Terra? Escribe só o número:",
+   "tipo": "escri",
+   "a": "6",
+   "tema": "soc",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "Cantos océanos hai na Terra? Escribe só o número:",
+   "tipo": "escri",
+   "a": "5",
+   "tema": "soc",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "Cal destes é un dos cinco océanos da Terra?",
+   "tipo": "mc",
+   "a": "Océano Atlántico",
+   "opts": [
+    "Océano Atlántico",
+    "Océano Europeo",
+    "Océano Mediterráneo",
+    "Océano Himalaia"
+   ],
+   "tema": "soc",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "En que continente está situada Galicia?",
+   "a": "Europa",
+   "opts": [
+    "Europa",
+    "América",
+    "África",
+    "Asia"
+   ],
+   "tema": "soc",
+   "dif": 1,
+   "recente": true
+  },
+  {
+   "q": "O movemento de rotación da Terra sobre si mesma dura 24 horas e dá lugar ao día e á noite.",
+   "tipo": "vf",
+   "a": "Verdadeiro",
+   "opts": [
+    "Verdadeiro",
+    "Falso"
+   ],
+   "tema": "soc",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "O movemento de traslación da Terra arredor do Sol dura 24 horas e produce o día e a noite.",
+   "tipo": "vf",
+   "a": "Falso",
+   "opts": [
+    "Verdadeiro",
+    "Falso"
+   ],
+   "tema": "soc",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "Canto dura o movemento de traslación da Terra arredor do Sol e que produce?",
+   "a": "365 días e as estacións do ano",
+   "opts": [
+    "365 días e as estacións do ano",
+    "24 horas e o día e a noite",
+    "30 días e as mareas do mar",
+    "7 días e os días da semana"
+   ],
+   "tema": "soc",
+   "dif": 3,
+   "recente": true
+  },
+  {
+   "q": "Une cada elemento dos mapas e planos coa súa función:",
+   "tipo": "parejas",
+   "pares": [
+    [
+     "Mapa físico",
+     "Mostra ríos, montañas e relevo"
+    ],
+    [
+     "Mapa político",
+     "Mostra países, fronteiras e cidades"
+    ],
+    [
+     "Rosa dos ventos",
+     "Indica os puntos cardinais"
+    ],
+    [
+     "Lenda",
+     "Explica o significado dos símbolos"
+    ]
+   ],
+   "a": "Mapa físico-Mapa político-Rosa dos ventos-Lenda",
+   "tema": "soc",
+   "dif": 2,
+   "recente": true
+  },
+  {
+   "q": "Se miras cara ao Leste (por onde sae o Sol), que punto cardinal tes á túa esquerda?",
+   "a": "Norte",
+   "opts": [
+    "Norte",
+    "Sur",
+    "Oeste",
+    "Leste"
+   ],
+   "tema": "soc",
+   "dif": 3,
+   "recente": true
+  },
+  {
+   "q": "Ordena de menor a maior tamaño territorial:",
+   "tipo": "ordenar",
+   "pasos": [
+    "Galicia",
+    "España",
+    "Europa",
+    "Planeta Terra"
+   ],
+   "a": "Galicia → España → Europa → Planeta Terra",
+   "tema": "soc",
+   "dif": 2,
+   "recente": true
   }
  ]
 }

@@ -926,7 +926,7 @@ body.vid-open #mia{display:none!important}
       <div id="vidBanner" class="vid-banner" style="display:none" role="region" aria-label="Vídeo de repaso de Mía"></div>
       <div class="grid-subj" id="subjects"></div>
       <div class="utils">
-        <button class="util" id="btnPractice"><svg><use href="#i-repeat"/></svg><span>Práctica<b>tus fotos · 24</b></span></button>
+        <button class="util" id="btnPractice"><svg><use href="#i-repeat"/></svg><span>Práctica<b>últimos temas · 24</b></span></button>
         <button class="util" id="btnBlitz"><svg><use href="#i-bolt"/></svg><span>Relámpago<b>12 preguntas</b></span></button>
         <button class="util" id="btnColor"><svg><use href="#i-palette"/></svg><span>Colorear<b>tu cuaderno</b></span></button>
       </div>
@@ -1570,6 +1570,7 @@ const PRACTICE_N=24;
    para a prática não perder variedade nem quebrar quando não há rede. */
 const BOOK={};
 const bookTurn={};
+let EXAM_REV_INTERACTIVE=[];
 function curDifVal(){ return [1,2,3].includes(Number(state.curDif))?Number(state.curDif):1; }
 function withDif(ex,fallbackDif){
   if(!ex||typeof ex!=="object") return ex;
@@ -1581,12 +1582,37 @@ function bookPick(k,targetDif){
   const a=BOOK[k];
   if(!a||!a.length) return null;
   const dif=[1,2,3].includes(Number(targetDif))?Number(targetDif):curDifVal();
-  const matched=a.filter(e=>Number(e.dif)===dif);
-  const pool=matched.length?matched:a;
-  const picked=pool[Math.floor(Math.random()*pool.length)];
-  return withDif(picked,dif);
+  const recent=a.filter(e=>e&&e.recente&&e.tipo!=="papel");
+  bookTurn[k]=(bookTurn[k]||0)+1;
+  const base=(recent.length>0&&(bookTurn[k]%4!==0))?recent:a;
+  const matched=base.filter(e=>Number(e.dif)===dif);
+  let pool=matched.length?matched:base;
+  if(typeof curEx!=="undefined"&&curEx&&curEx.q&&pool.length>1){
+    const noRep=pool.filter(e=>e.q!==curEx.q);
+    if(noRep.length) pool=noRep;
+  }
+  return withDif(pool[Math.floor(Math.random()*pool.length)],dif);
 }
-fetch("content/ejercicios-libro.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{
+function recentPracticePool(blitzOnly){
+  let pool=[];
+  Object.keys(BOOK).forEach(k=>{
+    const arr=BOOK[k];
+    if(!Array.isArray(arr)) return;
+    arr.forEach(e=>{
+      if(e&&e.recente&&e.tipo!=="papel"){
+        pool.push(e.tema?e:Object.assign({},e,{tema:k}));
+      }
+    });
+  });
+  if(!pool.length&&EXAM_REV_INTERACTIVE.length){
+    pool=EXAM_REV_INTERACTIVE.filter(e=>e&&e.tipo!=="papel");
+  }
+  if(blitzOnly){
+    pool=pool.filter(e=>(!e.tipo||e.tipo==="mc"||e.tipo==="vf")&&Array.isArray(e.opts)&&e.opts.length>=2&&e.opts.every(o=>String(o).length<=60));
+  }
+  return pool;
+}
+fetch("content/ejercicios-libro.json?v=2",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{
   if(!d) return;
   Object.keys(d).forEach(k=>{ if(SUBJECTS[k]&&d[k]&&d[k].length) BOOK[k]=d[k]; });
   Object.keys(SUBJECTS).forEach(k=>{
@@ -2411,7 +2437,18 @@ function renderExamReviews(list){
   box.appendChild(grid);
   box.style.display="";
 }
-fetch("content/revisoes-provas.json?v=3",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(renderExamReviews).catch(()=>{});
+fetch("content/revisoes-provas.json?v=3",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(list=>{
+  if(Array.isArray(list)){
+    const out=[];
+    list.forEach(m=>{
+      (m&&Array.isArray(m.exercicios)?m.exercicios:[]).forEach(e=>{
+        if(e&&e.tipo!=="papel") out.push(Object.assign({},e,{tema:(m&&m.id)||e.tema||"",recente:true}));
+      });
+    });
+    EXAM_REV_INTERACTIVE=out;
+  }
+  renderExamReviews(list);
+}).catch(()=>{});
 let curSubj=null, curEx=null, exId=0, exAnswered=false, exToken=0; /* exToken: incrementa a cada exercício pintado; avanços adiados só disparam se ainda for o exercício atual */
 function startExercise(id){
   curSubj=id; exId++; exAnswered=false;
@@ -2883,6 +2920,25 @@ function nextInDeck(){
   paintExercise(ex,()=>showNext(nextInDeck),deckTimer||0);
 }
 function buildPractice(){
+  const recent=recentPracticePool(false);
+  if(recent.length){
+    const shuf=arr=>{ const b=arr.slice(); for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=b[i];b[i]=b[j];b[j]=t;} return b; };
+    const groups={};
+    recent.forEach(e=>{ const k=e.tema||"mix"; (groups[k]=groups[k]||[]).push(e); });
+    const keys=shuf(Object.keys(groups));
+    const queues={}; keys.forEach(k=>{ queues[k]=shuf(groups[k]); });
+    const list=[];
+    while(list.length<PRACTICE_N){
+      let added=false;
+      for(let i=0;i<keys.length&&list.length<PRACTICE_N;i++){
+        const k=keys[i];
+        if(!queues[k].length&&recent.length<PRACTICE_N) queues[k]=shuf(groups[k]);
+        if(queues[k].length){ list.push(queues[k].pop()); added=true; }
+      }
+      if(!added) break;
+    }
+    return list;
+  }
   const fotos=(state.custom||[]).filter(e=>e.tema==="da foto 📷");
   const pool=fotos.length?fotos:FOTO_EX;
   const list=[]; let bag=[];
@@ -5259,9 +5315,15 @@ $("btnGenFoto").onclick=async()=>{
 };
 $("btnPractice").onclick=()=>startDeck(buildPractice(),"Práctica",20);
 /* ======= ⚡ Quiz relámpago (12 preguntas sin repetir, 8 segundos cada una) ======= */
+function buildBlitzPool(){
+  const recent=recentPracticePool(true);
+  if(recent.length>=12) return recent;
+  const seen=new Set(recent.map(e=>e.q));
+  const fb=((state.custom&&state.custom.length)?state.custom:FOTO_EX).filter(e=>(!e.tipo||e.tipo==="mc"||e.tipo==="vf")&&!seen.has(e.q));
+  return recent.concat(fb);
+}
 $("btnBlitz").onclick=()=>{
-  const pool=(state.custom&&state.custom.length)?state.custom:FOTO_EX;
-  const bag=pool.slice(); for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=bag[i];bag[i]=bag[j];bag[j]=t;}
+  const bag=buildBlitzPool().slice(); for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=bag[i];bag[i]=bag[j];bag[j]=t;}
   startDeck(bag.slice(0,12),"⚡ Relámpago",20,8);
 };
 /* ============== DEVER DE CASA AO VIVO (TUT-01) ============== */
