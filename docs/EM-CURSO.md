@@ -32,6 +32,7 @@ Atualizado em 2026-11-18. Base: `029ca95` + `docs/`.
 | EXM-01 | — | Plano Tranquilo até o Exame: cadastro de múltiplos exames com matéria/data, metas diárias com teto de 8 questões (~10–15 min), repetição espaçada `1/3/7/21` dias (`examSrs`) priorizando erros e prova mais próxima, e sync pai→filha via `POST /sync/plans` | `backend/app.py`, `index.html`, `sw.js`, `test_sync.py` (9/9), `test_exam_planner.js` (5/5), `docs/DECISOES.md` (`DEC-016`) |
 | EXM-02 | — | Reformulação da tela "Preparar uma prova" na aba Papás em 3 passos guiados (acessível 50–60+), botões separados para câmera/galeria com leitura acumulativa e modos flexíveis (só fotos, só matéria/temas ou ambos) | node test_exam_planner.js (6/6), suíte JS completa OK, sw.js v6 |
 | TTS-02 | — | Otimização de custos TTS: proxy/cache GCS em `estudo-exames` (`backend/app.py`), upstream sob demanda no Modal L4 (`backend-tts/modal_app.py`), notebook de pré-geração em lote no Colab (`tools/colab-tts-batch/pregenerate_tts_colab.ipynb`) e guia/Plano B (`docs/OTIMIZACAO-CUSTOS-TTS.md`) | `docs/OTIMIZACAO-CUSTOS-TTS.md`, `docs/DECISOES.md` (`DEC-017`) |
+| LAB-01 | — | Versão de teste isolada Buddy Lab (`?lab=buddy` / `teste-buddy.html`): 5 ajustes reversíveis com chaves independentes (`antiStall`, `clozeOpts`, `energyBar`, `gatunoTrio`, `highFiveBridge`) em `lab/buddy-lab.js` + `lab/buddy-lab.css` e `sw.js` v13, sem alterar `backend/app.py` nem a experiência padrão de `index.html` | `node test_buddy_lab.js`, `node test_pwa.js`, `docs/DECISOES.md` (`DEC-018`) |
 
 ## Bloqueado
 

@@ -7410,5 +7410,13 @@ if(!_openedVidNotice){
   };
 })();
 </script>
+<script>
+(function(){
+  if(!/(?:^|[?&#])lab=buddy(?:&|$)/i.test((location.search||"")+(location.hash||""))) return;
+  var v="20261217a";
+  var l=document.createElement("link"); l.rel="stylesheet"; l.href="lab/buddy-lab.css?v="+v; document.head.appendChild(l);
+  var s=document.createElement("script"); s.src="lab/buddy-lab.js?v="+v; document.body.appendChild(s);
+})();
+</script>
 </body>
 </html>

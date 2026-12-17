@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🧪 Modo Prueba Buddy</title>
+</head>
+<body style="font-family:system-ui,sans-serif;padding:24px;text-align:center;background:#fbf6ec;color:#2b1d2e">
+<p>Abriendo versión de prueba Buddy…</p>
+<p><a id="buddyFallback" href="./index.html?lab=buddy#lab=buddy">Toca aquí si no redirige automáticamente</a></p>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search || "");
+  var out = new URLSearchParams();
+  out.set("lab", "buddy");
+  params.forEach(function (val, key) {
+    if (key.toLowerCase() !== "lab") out.append(key, val);
+  });
+  var target = "./index.html?" + out.toString() + "#lab=buddy";
+  var link = document.getElementById("buddyFallback");
+  if (link) link.href = target;
+  location.replace(target);
+})();
+</script>
+</body>
+</html>
