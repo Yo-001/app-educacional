@@ -26,6 +26,7 @@ Estado só conta se estiver escrito. Trabalho não registrado = trabalho que nã
 - `PLANO-TUTORA-PAIS.md` — diário com PIN, acompanhamento à distância por código da família, dever ao vivo e plano de exames (`PAI`, `TUT`, `EXM`).
 - `PLANO-ANDROID.md` — transição para APK instalável (Capacitor, distribuição privada, sem modo offline).
   Registado a 18/11/2026; **não executar sem o Leonardo pedir**.
+- `PLANO-MOTOR-JOGO.md` — Plano A em Godot 4 (Mía + Gatuno 3D/2.5D estilo Buddy.ai, reuso de `estudo-exames`); **agendado para 21/12/2026**.
 - `BACKLOG.md` — todas as tarefas com ID, dono, prioridade e estado.
 - `EM-CURSO.md` — quadro do agora: em processo, bloqueado, próximo.
 - `DECISOES.md` — decisões fechadas, com motivo e data.

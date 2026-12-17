@@ -47,6 +47,16 @@ Toda tarefa `feito` registra o commit. Prioridade: `P0` (destrava o produto) →
 | TUT-01 | Modo "Dever de Casa ao Vivo" com a Mía (foto do dever no chat + botão "Me ajuda" com pistas por voz sem entregar a resposta) | P1 | — | feito | `backend/app.py`, `index.html`, `sw.js`, `test_homework_tutor.py` (5/5), `test_homework_front.js` (3/3) |
 | EXM-01 | Plano Tranquilo até o Exame (vários exames com data, metas diárias de 10–15 min e repetição espaçada nos erros, alinhado a `NIV-03`) | P1 | — | feito | `backend/app.py`, `index.html`, `sw.js`, `test_sync.py` 9/9, `test_exam_planner.js` 5/5 |
 
+## Frente Motor de Jogo — Godot 4 (PLANO-MOTOR-JOGO.md)
+
+| ID | Tarefa | Pri | Dono | Estado | Evidência |
+|---|---|---|---|---|---|
+| GOD-00 | Setup Godot 4 (`godot-app/`), Export Templates Android, viewport 16:9, cliente HTTP `estudo-exames` e reprodutor MP3 | P1 | — | planejado | agendado 21/12/2026 (10:00 Europe/Madrid) |
+| GOD-01 | Castelo 3D/2.5D + Mía & Gatuno (`idle`/`talking`/`cheer`/`wait`), lip-sync por amplitude, HUD cartoon com mola e sons locais | P1 | — | planejado | agendado 21/12 (depende de GOD-00) |
+| GOD-02 | Chat ao vivo estilo Buddy.ai: microfone/STT Android + 5 padrões (anti-trava, 2 cartões, bateria 6 blocos, trio com Gatuno, High Five + falas-ponte) | P1 | — | planejado | agendado 21/12 (depende de GOD-01) |
+| GOD-03 | Exercícios (`ejercicios-libro.json`, `revisoes-provas.json`), SRS `1/3/7/21`, câmera/galeria `/ocr` e `/exam`, moedas/estrelas | P1 | — | planejado | agendado 21/12 (depende de GOD-02) |
+| GOD-04 | Sync `FAM-XXXX-XXXX` (área dos pais na Web `?familia=...`), exportação de APK assinado e teste real no Xiaomi com a Maitê | P1 | — | planejado | agendado 21/12 (depende de GOD-03) |
+
 ## Regras de dono
 
 - **Um implementador por vez no `index.html`** — duas frentes na mesma sessão de arquivo é

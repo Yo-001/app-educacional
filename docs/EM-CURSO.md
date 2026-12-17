@@ -44,10 +44,11 @@ Atualizado em 2026-11-18. Base: `029ca95` + `docs/`.
 
 ## Próximo na fila (ordem decidida)
 
-1. **NIV-00** fecha → revisão do mapa → **NIV-01** (JSON piloto + loader + validador).
-2. **PRC-02/03** em paralelo a NIV-01 (não tocam o mesmo trecho: estados da personagem vs. loader de conteúdo) — só depois de PRC-01 fechar, porque as duas mexem em `index.html`.
-3. **OSA-05** (testes de estado) antes de NIV-02, para o desbloqueio não virar regressão silenciosa.
-4. **VID-02** (poses/clipes VP9 alpha extras da Mía apresentadora) — aguardando validação do teste dos vídeos Opções 1/2/3 (`VID-01`).
+1. **GOD-00 (Plano A — Godot 4)** **agendado para 21/12/2026 às 10:00** (`Europe/Madrid`), após renovação integral dos créditos (20/12 às 11:10) — ver `docs/PLANO-MOTOR-JOGO.md`.
+2. **NIV-00** fecha → revisão do mapa → **NIV-01** (JSON piloto + loader + validador).
+3. **PRC-02/03** em paralelo a NIV-01 (não tocam o mesmo trecho: estados da personagem vs. loader de conteúdo) — só depois de PRC-01 fechar, porque as duas mexem em `index.html`.
+4. **OSA-05** (testes de estado) antes de NIV-02, para o desbloqueio não virar regressão silenciosa.
+5. **VID-02** (poses/clipes VP9 alpha extras da Mía apresentadora) — aguardando validação do teste dos vídeos Opções 1/2/3 (`VID-01`).
 
 ## Não começar sem decisão do Leonardo
 
