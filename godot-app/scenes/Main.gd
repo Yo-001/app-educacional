@@ -14,6 +14,8 @@ const PILL_BG := Color(0.16, 0.12, 0.28, 0.88)
 
 @onready var mia: MiaCharacter = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/MiaCharacter
 @onready var gatuno: GatunoCharacter = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoCharacter
+@onready var gatuno_bubble: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoBubble
+@onready var gatuno_bubble_label: Label = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoBubble/BubbleLabel
 @onready var choice_card_1: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/ChoiceCards/ChoiceCard1
 @onready var choice_card_2: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/ChoiceCards/ChoiceCard2
 
@@ -22,6 +24,8 @@ const PILL_BG := Color(0.16, 0.12, 0.28, 0.88)
 @onready var energy_bar: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar
 @onready var energy_blocks_box: HBoxContainer = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar/EnergyBlocks
 @onready var mic_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/MicButton
+@onready var high_five_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions/HighFiveButton
+@onready var type_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions/TypeButton
 
 @onready var diag_overlay: ColorRect = $DiagOverlay
 @onready var diag_panel: PanelContainer = $DiagOverlay/DiagCenter/DiagPanel
@@ -31,21 +35,48 @@ const PILL_BG := Color(0.16, 0.12, 0.28, 0.88)
 @onready var status_label: Label = $DiagOverlay/DiagCenter/DiagPanel/DiagVBox/StatusLabel
 @onready var close_diag_button: CartoonButton = $DiagOverlay/DiagCenter/DiagPanel/DiagVBox/CloseDiagButton
 
+@onready var high_five_overlay: ColorRect = $HighFiveOverlay
+@onready var high_five_panel: PanelContainer = $HighFiveOverlay/HighFiveCenter/HighFivePanel
+@onready var high_five_title: Label = $HighFiveOverlay/HighFiveCenter/HighFivePanel/HighFiveVBox/HighFiveTitle
+@onready var high_five_hand_button: CartoonButton = $HighFiveOverlay/HighFiveCenter/HighFivePanel/HighFiveVBox/HighFiveHandButton
+@onready var close_high_five_button: CartoonButton = $HighFiveOverlay/HighFiveCenter/HighFivePanel/HighFiveVBox/CloseHighFiveButton
+
+@onready var rest_overlay: ColorRect = $RestOverlay
+@onready var rest_panel: PanelContainer = $RestOverlay/RestCenter/RestPanel
+@onready var rest_summary_label: Label = $RestOverlay/RestCenter/RestPanel/RestVBox/RestSummaryLabel
+@onready var rest_high_five_button: CartoonButton = $RestOverlay/RestCenter/RestPanel/RestVBox/RestHighFiveButton
+@onready var recharge_button: CartoonButton = $RestOverlay/RestCenter/RestPanel/RestVBox/RechargeButton
+
+@onready var text_input_overlay: ColorRect = $TextInputOverlay
+@onready var text_input_panel: PanelContainer = $TextInputOverlay/TextInputCenter/TextInputPanel
+@onready var chat_line_edit: LineEdit = $TextInputOverlay/TextInputCenter/TextInputPanel/TextInputVBox/ChatLineEdit
+@onready var send_text_button: CartoonButton = $TextInputOverlay/TextInputCenter/TextInputPanel/TextInputVBox/TextInputButtons/SendTextButton
+@onready var cancel_text_button: CartoonButton = $TextInputOverlay/TextInputCenter/TextInputPanel/TextInputVBox/TextInputButtons/CancelTextButton
+
 var _stars: int = 0
 var _coins: int = 0
-var _energy: int = 6
-var _listening: bool = false
+var _energy: int = ChatSessionController.ENERGY_MAX
+var _choice_1_value: String = "Un mapa"
+var _choice_2_value: String = "Una estrella"
+var _bubble_seq: int = 0
 var _celebration_seq: int = 0
+
+var stt_bridge: SttBridge
+var chat_controller: ChatSessionController
+var _stall_timer: Timer
 
 
 func _ready() -> void:
 	_ensure_background_texture()
 	_apply_hud_styles()
+	_setup_chat_runtime()
 	_refresh_hud()
 
 	choice_card_1.pressed.connect(_on_choice_1_pressed)
 	choice_card_2.pressed.connect(_on_choice_2_pressed)
 	mic_button.pressed.connect(_on_mic_pressed)
+	high_five_button.pressed.connect(_on_quick_high_five_pressed)
+	type_button.pressed.connect(_on_type_button_pressed)
 	gatuno.petted.connect(_on_gatuno_petted)
 
 	diag_button.pressed.connect(_on_diag_toggle)
@@ -54,9 +85,50 @@ func _ready() -> void:
 	local_fx_button.pressed.connect(_on_local_fx_pressed)
 	tts_button.pressed.connect(_on_tts_pressed)
 
+	high_five_hand_button.pressed.connect(_on_high_five_hand_pressed)
+	close_high_five_button.pressed.connect(_on_high_five_close)
+	rest_high_five_button.pressed.connect(_on_rest_high_five_pressed)
+	recharge_button.pressed.connect(_on_recharge_pressed)
+	send_text_button.pressed.connect(_on_send_text_pressed)
+	cancel_text_button.pressed.connect(_on_cancel_text_pressed)
+	chat_line_edit.text_submitted.connect(_on_chat_text_submitted)
+
 	AudioManager.voice_started.connect(_on_voice_started)
 	AudioManager.voice_finished.connect(_on_voice_finished)
 	_run_health_check()
+
+
+func _setup_chat_runtime() -> void:
+	stt_bridge = SttBridge.new()
+	stt_bridge.name = "SttBridge"
+	add_child(stt_bridge)
+
+	chat_controller = ChatSessionController.new()
+	chat_controller.name = "ChatSessionController"
+	chat_controller.stt_bridge = stt_bridge
+	add_child(chat_controller)
+
+	stt_bridge.listening_started.connect(_on_stt_listening_started)
+	stt_bridge.listening_stopped.connect(_on_stt_listening_stopped)
+	stt_bridge.partial_result.connect(_on_stt_partial_result)
+	stt_bridge.final_result.connect(_on_stt_final_result)
+	stt_bridge.stt_error.connect(_on_stt_error)
+
+	chat_controller.state_changed.connect(_on_chat_state_changed)
+	chat_controller.subtitle_updated.connect(_on_chat_subtitle_updated)
+	chat_controller.choices_updated.connect(_on_chat_choices_updated)
+	chat_controller.energy_changed.connect(_on_chat_energy_changed)
+	chat_controller.rewards_earned.connect(_on_chat_rewards_earned)
+	chat_controller.gatuno_reaction_requested.connect(_on_chat_gatuno_reaction)
+	chat_controller.high_five_requested.connect(_on_chat_high_five_requested)
+	chat_controller.rest_requested.connect(_on_chat_rest_requested)
+
+	_stall_timer = Timer.new()
+	_stall_timer.wait_time = 1.0
+	_stall_timer.one_shot = false
+	add_child(_stall_timer)
+	_stall_timer.timeout.connect(_on_stall_tick)
+	_stall_timer.start()
 
 
 func _ensure_background_texture() -> void:
@@ -96,7 +168,14 @@ func _apply_hud_styles() -> void:
 	coins_pill.add_theme_stylebox_override("panel", _make_pill_style(PILL_BG, 22, 16, 6))
 	subtitle_bar.add_theme_stylebox_override("panel", _make_pill_style(Color(0.12, 0.09, 0.22, 0.90), 22, 22, 10))
 	energy_bar.add_theme_stylebox_override("panel", _make_pill_style(PILL_BG, 18, 12, 8))
-	diag_panel.add_theme_stylebox_override("panel", _make_pill_style(Color(0.18, 0.13, 0.30, 0.98), 24, 24, 20))
+	gatuno_bubble.add_theme_stylebox_override("panel", _make_pill_style(Color(0.99, 0.94, 0.80, 0.96), 16, 12, 6))
+	gatuno_bubble_label.add_theme_color_override("font_color", DARK_OUTLINE)
+
+	var overlay_style := _make_pill_style(Color(0.18, 0.13, 0.30, 0.98), 24, 24, 20)
+	diag_panel.add_theme_stylebox_override("panel", overlay_style)
+	high_five_panel.add_theme_stylebox_override("panel", overlay_style)
+	rest_panel.add_theme_stylebox_override("panel", overlay_style)
+	text_input_panel.add_theme_stylebox_override("panel", overlay_style)
 
 	var pb_bg := StyleBoxFlat.new()
 	pb_bg.bg_color = Color(0.28, 0.23, 0.42, 1.0)
@@ -144,62 +223,221 @@ func _refresh_hud() -> void:
 
 
 func _on_choice_1_pressed() -> void:
-	AudioManager.play_sfx_wav("star_chime")
-	_reward_choice("¡Sí! ¡Un mapa del tesoro del castillo!")
+	AudioManager.play_sfx_wav_if_quiet("star_chime")
+	stt_bridge.stop_listening()
+	chat_controller.send_turn(_choice_1_value)
 
 
 func _on_choice_2_pressed() -> void:
-	AudioManager.play_sfx_wav("coin_bling")
-	_reward_choice("¡Brillante! ¡Una estrella mágica para ti!")
+	AudioManager.play_sfx_wav_if_quiet("coin_bling")
+	stt_bridge.stop_listening()
+	chat_controller.send_turn(_choice_2_value)
 
 
-func _reward_choice(msg: String) -> void:
-	_listening = false
+func _on_mic_pressed() -> void:
+	if stt_bridge.is_listening():
+		stt_bridge.stop_listening()
+		return
+	if stt_bridge.is_echo_blocked():
+		subtitle_label.text = "Un segundito mientras Mía termina..."
+		return
+	var started := stt_bridge.start_listening("es-ES")
+	if started and not stt_bridge.has_native_android_stt():
+		_open_text_input()
+
+
+func _on_stt_listening_started() -> void:
+	mic_button.text = "🎙️ Escuchando..."
+	mic_button.accent_color = Color(0.16, 0.85, 0.62, 1.0)
+	subtitle_label.text = "Te escucho... dime tu respuesta"
+	chat_controller.set_listening_state(true)
+
+
+func _on_stt_listening_stopped() -> void:
 	mic_button.text = "🎙️ Hablar"
 	mic_button.accent_color = Color(0.08, 0.78, 0.88, 1.0)
-	_stars = mini(_stars + 1, 3)
-	_coins += 10
-	subtitle_label.text = msg
-	_refresh_hud()
+	chat_controller.set_listening_state(false)
 
-	mia.set_state(MiaCharacter.State.CHEER)
-	gatuno.trigger_cheer_delayed(0.15)
 
+func _on_stt_partial_result(text: String) -> void:
+	subtitle_label.text = "“%s…”" % text
+
+
+func _on_stt_final_result(text: String) -> void:
+	text_input_overlay.visible = false
+	chat_controller.send_turn(text)
+
+
+func _on_stt_error(reason: String) -> void:
+	chat_controller.handle_stt_error(reason)
+
+
+func _on_stall_tick() -> void:
+	if stt_bridge != null and stt_bridge.is_listening() and chat_controller.get_state() == ChatSessionController.TurnState.LISTENING:
+		chat_controller.advance_stall_second()
+
+
+func _on_chat_state_changed(new_state: ChatSessionController.TurnState) -> void:
+	match new_state:
+		ChatSessionController.TurnState.IDLE:
+			choice_card_1.disabled = false
+			choice_card_2.disabled = false
+			mic_button.disabled = false
+			mia.set_state(MiaCharacter.State.TALKING if AudioManager.is_speaking() else MiaCharacter.State.IDLE)
+			if gatuno.get_state() != GatunoCharacter.State.CHEER:
+				gatuno.set_state(GatunoCharacter.State.IDLE)
+		ChatSessionController.TurnState.LISTENING:
+			choice_card_1.disabled = false
+			choice_card_2.disabled = false
+			mic_button.disabled = false
+			mia.set_state(MiaCharacter.State.WAIT)
+			gatuno.set_state(GatunoCharacter.State.WAIT)
+		ChatSessionController.TurnState.BRIDGING_HTTP:
+			choice_card_1.disabled = true
+			choice_card_2.disabled = true
+			mic_button.disabled = true
+			mia.set_state(MiaCharacter.State.WAIT)
+			gatuno.set_state(GatunoCharacter.State.WAIT)
+			subtitle_label.text = "Mía está pensando..."
+		ChatSessionController.TurnState.MIA_SPEAKING:
+			choice_card_1.disabled = true
+			choice_card_2.disabled = true
+			mic_button.disabled = true
+			mia.set_state(MiaCharacter.State.TALKING)
+		ChatSessionController.TurnState.GATUNO_REACT:
+			mia.set_state(MiaCharacter.State.CHEER)
+			gatuno.trigger_cheer_delayed(0.05)
+			_schedule_gatuno_settle()
+		ChatSessionController.TurnState.RESTING:
+			choice_card_1.disabled = true
+			choice_card_2.disabled = true
+			mic_button.disabled = true
+			mia.set_state(MiaCharacter.State.IDLE)
+			gatuno.set_state(GatunoCharacter.State.IDLE)
+
+
+func _schedule_gatuno_settle() -> void:
 	_celebration_seq += 1
 	var my_seq := _celebration_seq
-	var timer := get_tree().create_timer(1.6)
+	var timer := get_tree().create_timer(1.2)
 	timer.timeout.connect(func() -> void:
 		if not is_instance_valid(self) or my_seq != _celebration_seq:
 			return
-		if AudioManager.is_speaking():
-			mia.set_state(MiaCharacter.State.TALKING)
-		elif not _listening:
-			mia.set_state(MiaCharacter.State.IDLE)
 		if gatuno.get_state() == GatunoCharacter.State.CHEER:
 			gatuno.set_state(GatunoCharacter.State.IDLE)
 	)
 
 
-func _on_mic_pressed() -> void:
-	_listening = not _listening
-	if _listening:
-		mia.set_state(MiaCharacter.State.WAIT)
-		gatuno.set_state(GatunoCharacter.State.WAIT)
-		mic_button.text = "🎙️ Escuchando..."
-		mic_button.accent_color = Color(0.16, 0.85, 0.62, 1.0)
-		subtitle_label.text = "Te escucho... dime tu respuesta"
-	else:
-		_energy = _energy - 1 if _energy > 1 else 6
-		_refresh_hud()
-		mia.set_state(MiaCharacter.State.IDLE)
-		gatuno.set_state(GatunoCharacter.State.IDLE)
-		mic_button.text = "🎙️ Hablar"
-		mic_button.accent_color = Color(0.08, 0.78, 0.88, 1.0)
-		subtitle_label.text = "¡Muy bien! Elige una carta o vuelve a hablar."
+func _on_chat_subtitle_updated(text: String) -> void:
+	subtitle_label.text = text
+
+
+func _on_chat_choices_updated(opt1_label: String, opt1_value: String, opt2_label: String, opt2_value: String) -> void:
+	choice_card_1.text = opt1_label
+	_choice_1_value = opt1_value
+	choice_card_2.text = opt2_label
+	_choice_2_value = opt2_value
+
+
+func _on_chat_energy_changed(energy: int, _max_energy: int) -> void:
+	_energy = energy
+	_refresh_hud()
+
+
+func _on_chat_rewards_earned(stars_delta: int, coins_delta: int) -> void:
+	_stars = mini(_stars + stars_delta, 3)
+	_coins += coins_delta
+	_refresh_hud()
+
+
+func _on_chat_gatuno_reaction(bubble_text: String) -> void:
+	_show_gatuno_bubble(bubble_text)
+
+
+func _show_gatuno_bubble(bubble_text: String) -> void:
+	gatuno_bubble_label.text = bubble_text
+	gatuno_bubble.visible = true
+	_bubble_seq += 1
+	var my_seq := _bubble_seq
+	var timer := get_tree().create_timer(1.1)
+	timer.timeout.connect(func() -> void:
+		if is_instance_valid(self) and my_seq == _bubble_seq:
+			gatuno_bubble.visible = false
+	)
+
+
+func _on_chat_high_five_requested(reason: String) -> void:
+	high_five_title.text = "¡3 seguidas! ¡Campeona! ⭐" if reason == "streak" else "¡Choca esos cinco con Mía y Gatuno!"
+	high_five_overlay.visible = true
+
+
+func _on_chat_rest_requested(summary_text: String) -> void:
+	rest_summary_label.text = summary_text
+	rest_overlay.visible = true
+
+
+func _on_quick_high_five_pressed() -> void:
+	_on_chat_high_five_requested("manual")
+
+
+func _on_high_five_hand_pressed() -> void:
+	high_five_overlay.visible = false
+	chat_controller.complete_high_five()
+	mia.set_state(MiaCharacter.State.CHEER)
+	gatuno.trigger_cheer_delayed(0.05)
+	_schedule_gatuno_settle()
+
+
+func _on_high_five_close() -> void:
+	high_five_overlay.visible = false
+
+
+func _on_rest_high_five_pressed() -> void:
+	rest_overlay.visible = false
+	_on_chat_high_five_requested("energy")
+
+
+func _on_recharge_pressed() -> void:
+	rest_overlay.visible = false
+	chat_controller.reset_session()
+
+
+func _on_type_button_pressed() -> void:
+	_open_text_input()
+
+
+func _open_text_input() -> void:
+	text_input_overlay.visible = true
+	chat_line_edit.text = ""
+	chat_line_edit.grab_focus()
+
+
+func _on_send_text_pressed() -> void:
+	_submit_text_overlay(chat_line_edit.text)
+
+
+func _on_chat_text_submitted(new_text: String) -> void:
+	_submit_text_overlay(new_text)
+
+
+func _submit_text_overlay(raw_text: String) -> void:
+	var cleaned := raw_text.strip_edges()
+	text_input_overlay.visible = false
+	if cleaned.is_empty():
+		stt_bridge.stop_listening()
+		return
+	stt_bridge.submit_text_input(cleaned)
+
+
+func _on_cancel_text_pressed() -> void:
+	text_input_overlay.visible = false
+	stt_bridge.stop_listening()
 
 
 func _on_gatuno_petted() -> void:
-	subtitle_label.text = "¡Miau! A Gatuno le encantan tus mimos ♥"
+	_show_gatuno_bubble("🐱 ¡Miau! ♥")
+	if chat_controller != null and chat_controller.get_state() == ChatSessionController.TurnState.IDLE:
+		subtitle_label.text = "¡Miau! A Gatuno le encantan tus mimos ♥"
 
 
 func _on_voice_started(_label: String) -> void:
@@ -209,7 +447,8 @@ func _on_voice_started(_label: String) -> void:
 
 func _on_voice_finished(_label: String) -> void:
 	if mia != null and mia.get_state() == MiaCharacter.State.TALKING:
-		mia.set_state(MiaCharacter.State.WAIT if _listening else MiaCharacter.State.IDLE)
+		var listening := stt_bridge != null and stt_bridge.is_listening()
+		mia.set_state(MiaCharacter.State.WAIT if listening else MiaCharacter.State.IDLE)
 
 
 func _on_diag_toggle() -> void:

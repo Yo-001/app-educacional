@@ -108,6 +108,15 @@ func play_local_fx(fx_name: String) -> bool:
 	return play_mp3_bytes(bytes, "fx:" + fx_name)
 
 
+func play_bridge_fx(fx_name: String) -> bool:
+	var path := "res://assets/audio/fx/%s.mp3" % fx_name
+	if not FileAccess.file_exists(path):
+		push_warning("AudioManager: Bridge FX not found: %s" % path)
+		return false
+	var bytes := FileAccess.get_file_as_bytes(path)
+	return play_mp3_bytes(bytes, "bridge:" + fx_name)
+
+
 func play_sfx_wav(sfx_name: String) -> bool:
 	if _sfx_player == null:
 		return false
@@ -126,6 +135,12 @@ func play_sfx_wav(sfx_name: String) -> bool:
 	_sfx_player.stream = stream
 	_sfx_player.play()
 	return true
+
+
+func play_sfx_wav_if_quiet(sfx_name: String) -> bool:
+	if is_voice_busy():
+		return false
+	return play_sfx_wav(sfx_name)
 
 
 func play_mp3_bytes(bytes: PackedByteArray, label: String = "tts") -> bool:
@@ -159,6 +174,14 @@ func stop_voice() -> void:
 
 func is_speaking() -> bool:
 	return _voice_player != null and _voice_player.playing
+
+
+func is_voice_busy() -> bool:
+	return _voice_player != null and _voice_player.playing
+
+
+func is_bridge_playing() -> bool:
+	return is_voice_busy() and _current_label.begins_with("bridge:")
 
 
 func get_current_length() -> float:

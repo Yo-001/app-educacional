@@ -100,7 +100,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func _on_petted() -> void:
 	if has_node("/root/AudioManager"):
-		AudioManager.play_sfx_wav("meow_soft")
+		AudioManager.play_sfx_wav_if_quiet("meow_soft")
 	petted.emit()
 	_spawn_heart()
 	if _sprite != null:

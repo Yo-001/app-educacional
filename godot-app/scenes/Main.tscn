@@ -142,6 +142,25 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("5_gatuno")
 
+[node name="GatunoBubble" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage"]
+visible = false
+layout_mode = 1
+anchor_left = 0.33
+anchor_top = 0.30
+anchor_right = 0.53
+anchor_bottom = 0.42
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BubbleLabel" type="Label" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoBubble"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 20
+text = "🐱 ¡Miau! ♥"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="ChoiceCards" type="VBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage"]
 layout_mode = 1
 anchor_left = 0.54
@@ -261,10 +280,29 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="BalanceSpacer" type="Control" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
+[node name="QuickActions" type="HBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
 custom_minimum_size = Vector2(220, 52)
 layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="HighFiveButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions"]
+custom_minimum_size = Vector2(96, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "✋"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.98, 0.56, 0.24, 1)
+
+[node name="TypeButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions"]
+custom_minimum_size = Vector2(96, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "⌨️"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.45, 0.42, 0.68, 1)
 
 [node name="DiagOverlay" type="ColorRect" parent="."]
 visible = false
@@ -338,6 +376,181 @@ custom_minimum_size = Vector2(200, 48)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 18
+text = "✖ Cerrar"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.45, 0.42, 0.56, 1)
+
+[node name="HighFiveOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.04, 0.12, 0.72)
+
+[node name="HighFiveCenter" type="CenterContainer" parent="HighFiveOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HighFivePanel" type="PanelContainer" parent="HighFiveOverlay/HighFiveCenter"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+
+[node name="HighFiveVBox" type="VBoxContainer" parent="HighFiveOverlay/HighFiveCenter/HighFivePanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HighFiveTitle" type="Label" parent="HighFiveOverlay/HighFiveCenter/HighFivePanel/HighFiveVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "¡Choca esos cinco con Mía y Gatuno!"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="HighFiveHandButton" type="Button" parent="HighFiveOverlay/HighFiveCenter/HighFivePanel/HighFiveVBox"]
+custom_minimum_size = Vector2(220, 100)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 42
+text = "✋🐾"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.98, 0.68, 0.2, 1)
+
+[node name="HighFiveSubLabel" type="Label" parent="HighFiveOverlay/HighFiveCenter/HighFivePanel/HighFiveVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Toca la mano y la patita"
+horizontal_alignment = 1
+
+[node name="CloseHighFiveButton" type="Button" parent="HighFiveOverlay/HighFiveCenter/HighFivePanel/HighFiveVBox"]
+custom_minimum_size = Vector2(200, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 18
+text = "✖ Ahora no"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.45, 0.42, 0.56, 1)
+
+[node name="RestOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.04, 0.12, 0.72)
+
+[node name="RestCenter" type="CenterContainer" parent="RestOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RestPanel" type="PanelContainer" parent="RestOverlay/RestCenter"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+
+[node name="RestVBox" type="VBoxContainer" parent="RestOverlay/RestCenter/RestPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="RestTitle" type="Label" parent="RestOverlay/RestCenter/RestPanel/RestVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "⚡ Mía y Gatuno están recargando energía"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="RestSummaryLabel" type="Label" parent="RestOverlay/RestCenter/RestPanel/RestVBox"]
+custom_minimum_size = Vector2(420, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "¡Fantástica aventura hoy!"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="RestHighFiveButton" type="Button" parent="RestOverlay/RestCenter/RestPanel/RestVBox"]
+custom_minimum_size = Vector2(320, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 20
+text = "✋ ¡Choca esos cinco!"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.98, 0.68, 0.2, 1)
+
+[node name="RechargeButton" type="Button" parent="RestOverlay/RestCenter/RestPanel/RestVBox"]
+custom_minimum_size = Vector2(320, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 20
+text = "🔋 ¡Nueva aventura!"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.16, 0.82, 0.62, 1)
+
+[node name="TextInputOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.04, 0.12, 0.72)
+
+[node name="TextInputCenter" type="CenterContainer" parent="TextInputOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TextInputPanel" type="PanelContainer" parent="TextInputOverlay/TextInputCenter"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+
+[node name="TextInputVBox" type="VBoxContainer" parent="TextInputOverlay/TextInputCenter/TextInputPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TextInputTitle" type="Label" parent="TextInputOverlay/TextInputCenter/TextInputPanel/TextInputVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Escribe una respuesta para Mía"
+horizontal_alignment = 1
+
+[node name="ChatLineEdit" type="LineEdit" parent="TextInputOverlay/TextInputCenter/TextInputPanel/TextInputVBox"]
+custom_minimum_size = Vector2(440, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+placeholder_text = "Escribe aquí (ej: ¡Un dragón azul!)..."
+
+[node name="TextInputButtons" type="HBoxContainer" parent="TextInputOverlay/TextInputCenter/TextInputPanel/TextInputVBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="SendTextButton" type="Button" parent="TextInputOverlay/TextInputCenter/TextInputPanel/TextInputVBox/TextInputButtons"]
+custom_minimum_size = Vector2(200, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "📨 Enviar"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.16, 0.82, 0.62, 1)
+
+[node name="CancelTextButton" type="Button" parent="TextInputOverlay/TextInputCenter/TextInputPanel/TextInputVBox/TextInputButtons"]
+custom_minimum_size = Vector2(180, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
 text = "✖ Cerrar"
 script = ExtResource("3_cbtn")
 accent_color = Color(0.45, 0.42, 0.56, 1)

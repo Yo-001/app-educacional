@@ -1,0 +1,317 @@
+class_name ChatSessionController
+extends Node
+
+enum TurnState { IDLE, LISTENING, BRIDGING_HTTP, MIA_SPEAKING, GATUNO_REACT, RESTING }
+
+signal state_changed(new_state: TurnState)
+signal subtitle_updated(text: String)
+signal choices_updated(opt1_label: String, opt1_value: String, opt2_label: String, opt2_value: String)
+signal energy_changed(energy: int, max_energy: int)
+signal rewards_earned(stars_delta: int, coins_delta: int)
+signal gatuno_reaction_requested(bubble_text: String)
+signal high_five_requested(reason: String)
+signal rest_requested(summary_text: String)
+
+const ENERGY_MAX := 6
+const BRIDGE_KEYS := ["chat_claro", "chat_idea", "chat_divertido", "chat_pensar", "chat_buena"]
+const STALL_STAGE1_SEC := 5
+const STALL_STAGE2_SEC := 11
+
+const SOFT_CLOSE_DIRECTIVE := "Último turno de energía: cierra el cuento con cariño y propone descansar un poquito, sin cortar de golpe."
+const CLOZE_DIRECTIVE := "Cuento guiado: 1 frase corta y termina con 2 opciones simples '¿X o Y?' (ej: ¿un oso o un gato?)."
+
+var chat_transport: Callable
+var tts_transport: Callable
+var skip_audio_wait_for_tests: bool = false
+var stt_bridge: SttBridge
+
+var _state: TurnState = TurnState.IDLE
+var _turn_epoch: int = 0
+var _energy: int = ENERGY_MAX
+var _turns_completed: int = 0
+var _bridge_idx: int = 0
+var _stall_sec: int = 0
+var _stall_stage: int = 0
+var _history: Array[Dictionary] = []
+var _base_context: String = "Castillo mágico de Mía y Gatuno. Maite (7 años) practica español."
+
+
+func _set_state(new_state: TurnState) -> int:
+	_turn_epoch += 1
+	if _state != new_state:
+		_state = new_state
+		state_changed.emit(_state)
+	return _turn_epoch
+
+
+func get_state() -> TurnState:
+	return _state
+
+
+func get_energy() -> int:
+	return _energy
+
+
+func set_listening_state(active: bool) -> void:
+	if active:
+		if _state == TurnState.IDLE:
+			_stall_sec = 0
+			_stall_stage = 0
+			_set_state(TurnState.LISTENING)
+	else:
+		if _state == TurnState.LISTENING:
+			_set_state(TurnState.IDLE)
+
+
+func build_buddy_context(base_ctx: String, cur_energy: int) -> String:
+	var base := base_ctx.strip_edges()
+	var directive := SOFT_CLOSE_DIRECTIVE if cur_energy <= 1 else CLOZE_DIRECTIVE
+	var rem := 195 - directive.length()
+	if not base.is_empty() and rem > 4:
+		return (base.substr(0, rem - 1) + " " + directive).substr(0, 195)
+	return directive.substr(0, 195)
+
+
+func _clean_opt_text(s: String) -> String:
+	var trim_re := RegEx.create_from_string("^[¿¡\"'«\\s]+|[?!.\"'»\\s]+$")
+	var space_re := RegEx.create_from_string("\\s+")
+	var cleaned := s
+	if trim_re != null:
+		cleaned = trim_re.sub(cleaned, "", true)
+	if space_re != null:
+		cleaned = space_re.sub(cleaned, " ", true)
+	return cleaned.strip_edges()
+
+
+func extract_cloze_options(reply_text: String) -> Array[String]:
+	var re := RegEx.create_from_string("(?i)¿([^?¿]{1,42}?)\\s+o\\s+([^?¿]{1,42}?)\\?")
+	if re != null:
+		var matches := re.search_all(reply_text)
+		if matches.size() > 0:
+			var last_match: RegExMatch = matches[matches.size() - 1]
+			var o1 := _clean_opt_text(last_match.get_string(1))
+			var o2 := _clean_opt_text(last_match.get_string(2))
+			if not o1.is_empty() and not o2.is_empty() and o1.length() <= 40 and o2.length() <= 40:
+				return [o1, o2]
+
+	var low := reply_text.to_lower()
+	if _contains_any(low, ["bosque", "árbol", "arbol", "flor", "planta"]):
+		return ["Un árbol mágico", "Una flor brillante"]
+	if _contains_any(low, ["estrella", "luna", "espacio", "cohete", "planeta"]):
+		return ["La luna", "Una estrella"]
+	if _contains_any(low, ["mar", "agua", "pez", "barco", "playa"]):
+		return ["Un pez azul", "Un barco"]
+	if _contains_any(low, ["número", "numero", "contar", "suma"]):
+		return ["Contar juntas", "Otro acertijo"]
+	return ["Un oso", "Un gato"]
+
+
+func _contains_any(haystack: String, needles: Array[String]) -> bool:
+	for n in needles:
+		if haystack.contains(n):
+			return true
+	return false
+
+
+func pick_emoji_for_opt(opt_text: String, idx: int) -> String:
+	var t := opt_text.to_lower()
+	if t.contains("oso"):
+		return "🐻"
+	if t.contains("gato") or t.contains("gatuno"):
+		return "🐱"
+	if t.contains("perro"):
+		return "🐶"
+	if t.contains("luna"):
+		return "🌙"
+	if t.contains("estrella"):
+		return "⭐"
+	if t.contains("sol"):
+		return "☀️"
+	if t.contains("árbol") or t.contains("arbol") or t.contains("bosque"):
+		return "🌳"
+	if t.contains("flor"):
+		return "🌸"
+	if t.contains("pez"):
+		return "🐟"
+	if t.contains("barco"):
+		return "⛵"
+	if t.contains("mapa"):
+		return "🗺️"
+	if t.contains("tesoro"):
+		return "💎"
+	if t.contains("castillo"):
+		return "🏰"
+	return "🌟" if idx == 0 else "🎈"
+
+
+func send_turn(user_text: String) -> void:
+	var clean_text := user_text.strip_edges()
+	if clean_text.is_empty():
+		return
+	if _state == TurnState.BRIDGING_HTTP or _state == TurnState.RESTING or _state == TurnState.MIA_SPEAKING or _state == TurnState.GATUNO_REACT:
+		return
+
+	if stt_bridge != null:
+		stt_bridge.set_echo_blocked(true)
+
+	_stall_sec = 0
+	_stall_stage = 0
+	var epoch := _set_state(TurnState.BRIDGING_HTTP)
+
+	var bridge_key: String = BRIDGE_KEYS[_bridge_idx % BRIDGE_KEYS.size()]
+	_bridge_idx += 1
+	if has_node("/root/AudioManager"):
+		AudioManager.play_bridge_fx(bridge_key)
+
+	var opts := {
+		"name": "Maitê",
+		"context": build_buddy_context(_base_context, _energy),
+		"mode": "",
+		"messages": _history.duplicate(),
+	}
+
+	var chat_res: Variant = {}
+	if chat_transport.is_valid():
+		chat_res = await chat_transport.call(clean_text, opts)
+	elif has_node("/root/ApiClient"):
+		chat_res = await ApiClient.send_chat(clean_text, opts)
+
+	if epoch != _turn_epoch or not is_inside_tree():
+		return
+
+	var ok := chat_res is Dictionary and bool(chat_res.get("ok", false))
+	var reply_text := str(chat_res.get("text", "")).strip_edges() if chat_res is Dictionary else ""
+	if not ok or reply_text.is_empty():
+		if has_node("/root/AudioManager"):
+			AudioManager.play_local_fx("animar_2")
+		subtitle_updated.emit("¡Uy! Me distraje un segundito. ¿Seguimos jugando?")
+		choices_updated.emit("📖 Un cuento corto", "Cuéntame un cuento cortito", "🎲 Un juego rápido", "Juguemos a un juego rápido")
+		_set_state(TurnState.IDLE)
+		if stt_bridge != null:
+			stt_bridge.set_echo_blocked(false, 400)
+		return
+
+	_history.append({"role": "user", "text": clean_text})
+	_history.append({"role": "model", "text": reply_text})
+	while _history.size() > 6:
+		_history.remove_at(0)
+
+	var cloze_opts := extract_cloze_options(reply_text)
+	var opt1 := cloze_opts[0]
+	var opt2 := cloze_opts[1]
+	var label1 := "%s %s" % [pick_emoji_for_opt(opt1, 0), opt1]
+	var label2 := "%s %s" % [pick_emoji_for_opt(opt2, 1), opt2]
+	subtitle_updated.emit(reply_text)
+	choices_updated.emit(label1, opt1, label2, opt2)
+
+	epoch = _set_state(TurnState.MIA_SPEAKING)
+
+	var tts_res: Variant = {}
+	if tts_transport.is_valid():
+		tts_res = await tts_transport.call(reply_text)
+	elif has_node("/root/ApiClient"):
+		tts_res = await ApiClient.fetch_tts_mp3(reply_text)
+
+	if epoch != _turn_epoch or not is_inside_tree():
+		return
+
+	if tts_res is Dictionary and bool(tts_res.get("ok", false)):
+		var bytes: PackedByteArray = tts_res.get("bytes", PackedByteArray())
+		if bytes.size() > 64 and has_node("/root/AudioManager"):
+			var played := AudioManager.play_mp3_bytes(bytes, "tts:chat")
+			if played and not skip_audio_wait_for_tests:
+				while AudioManager.is_voice_busy():
+					await AudioManager.voice_finished
+					if epoch != _turn_epoch or not is_inside_tree():
+						return
+			elif skip_audio_wait_for_tests and AudioManager.is_voice_busy():
+				AudioManager.stop_voice()
+	elif has_node("/root/AudioManager") and AudioManager.is_bridge_playing():
+		AudioManager.stop_voice()
+
+	if epoch != _turn_epoch or not is_inside_tree():
+		return
+
+	_energy = maxi(0, _energy - 1)
+	_turns_completed += 1
+	energy_changed.emit(_energy, ENERGY_MAX)
+	rewards_earned.emit(1 if _turns_completed % 2 == 1 else 0, 10)
+
+	epoch = _set_state(TurnState.GATUNO_REACT)
+	if has_node("/root/AudioManager"):
+		AudioManager.play_sfx_wav_if_quiet("meow_soft")
+	gatuno_reaction_requested.emit("🐱 ¡Miau! ♥")
+
+	if not skip_audio_wait_for_tests:
+		await get_tree().create_timer(0.35).timeout
+		if epoch != _turn_epoch or not is_inside_tree():
+			return
+
+	if _energy <= 0:
+		_set_state(TurnState.RESTING)
+		rest_requested.emit("⚡ ¡Qué aventura! Mía y Gatuno están recargando energía.")
+	elif _turns_completed % 3 == 0:
+		_set_state(TurnState.IDLE)
+		if stt_bridge != null:
+			stt_bridge.set_echo_blocked(false, 400)
+		high_five_requested.emit("streak")
+	else:
+		_set_state(TurnState.IDLE)
+		if stt_bridge != null:
+			stt_bridge.set_echo_blocked(false, 400)
+
+
+func advance_stall_second() -> void:
+	if _state != TurnState.LISTENING and _state != TurnState.IDLE:
+		return
+	_stall_sec += 1
+	if _stall_sec >= STALL_STAGE1_SEC and _stall_stage < 1:
+		_stall_stage = 1
+		if has_node("/root/AudioManager"):
+			AudioManager.play_local_fx("animar_2")
+		subtitle_updated.emit("💛 Tómate tu tiempo o elige una idea:")
+		choices_updated.emit("🎲 Un juego rápido", "Un juego rápido", "📖 Un cuento corto", "Un cuento corto")
+	elif _stall_sec >= STALL_STAGE2_SEC and _stall_stage < 2:
+		_stall_stage = 2
+		if has_node("/root/AudioManager"):
+			AudioManager.play_local_fx("animar_2")
+		subtitle_updated.emit("¡Aquí estoy contigo! Si quieres, elige una de estas ideas:")
+		choices_updated.emit("📖 Cuéntame un cuento", "Cuéntame un cuento", "💡 Dame una adivinanza", "Dame una adivinanza")
+
+
+func handle_stt_error(reason: String) -> void:
+	_stall_sec = 0
+	_stall_stage = 0
+	if _state == TurnState.LISTENING:
+		_set_state(TurnState.IDLE)
+	if has_node("/root/AudioManager"):
+		AudioManager.play_local_fx("animar_2")
+	var low := reason.to_lower()
+	if low.contains("not-allowed") or low.contains("permission") or low.contains("denied"):
+		subtitle_updated.emit("No pude usar el micrófono. ¡Toca una carta o escribe!")
+	else:
+		subtitle_updated.emit("No te escuché bien. ¡Toca una carta o inténtalo otra vez!")
+	choices_updated.emit("📖 Un cuento corto", "Cuéntame un cuento", "🎲 Un juego rápido", "Un juego rápido")
+
+
+func complete_high_five() -> void:
+	if has_node("/root/AudioManager"):
+		AudioManager.play_sfx_wav("clap_highfive")
+		AudioManager.play_local_fx("acerto_1")
+	rewards_earned.emit(1, 15)
+
+
+func reset_session() -> void:
+	_energy = ENERGY_MAX
+	_turns_completed = 0
+	_stall_sec = 0
+	_stall_stage = 0
+	_history.clear()
+	if has_node("/root/AudioManager"):
+		AudioManager.stop_voice()
+	_set_state(TurnState.IDLE)
+	if stt_bridge != null:
+		stt_bridge.set_echo_blocked(false, 0)
+	energy_changed.emit(_energy, ENERGY_MAX)
+	subtitle_updated.emit("¡Hola! Soy Mía. ¿Qué encontramos en el castillo?")
+	choices_updated.emit("🗺️ Un mapa", "Un mapa", "⭐ Una estrella", "Una estrella")
