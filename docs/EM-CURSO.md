@@ -34,6 +34,7 @@ Atualizado em 2026-11-18. Base: `029ca95` + `docs/`.
 | TTS-02 | — | Otimização de custos TTS: proxy/cache GCS em `estudo-exames` (`backend/app.py`), upstream sob demanda no Modal L4 (`backend-tts/modal_app.py`), notebook de pré-geração em lote no Colab (`tools/colab-tts-batch/pregenerate_tts_colab.ipynb`) e guia/Plano B (`docs/OTIMIZACAO-CUSTOS-TTS.md`) | `docs/OTIMIZACAO-CUSTOS-TTS.md`, `docs/DECISOES.md` (`DEC-017`) |
 | LAB-01 | — | Versão de teste isolada Buddy Lab (`?lab=buddy` / `teste-buddy.html`): 5 ajustes reversíveis com chaves independentes (`antiStall`, `clozeOpts`, `energyBar`, `gatunoTrio`, `highFiveBridge`) em `lab/buddy-lab.js` + `lab/buddy-lab.css` e `sw.js` v13, sem alterar `backend/app.py` nem a experiência padrão de `index.html` | `node test_buddy_lab.js`, `node test_pwa.js`, `docs/DECISOES.md` (`DEC-018`) |
 | GOD-00 | — | Setup Godot 4.8 (`godot-app/`), viewport 1280×720 GL Compatibility, `ApiClient.gd` (`/health`, `/chat`, `/tts` com cache 40), `AudioManager.gd` (FX local + MP3), `Main.tscn` e `SmokeTest.tscn` | `Godot_v4.8-stable_win64_console.exe --headless res://tests/SmokeTest.tscn` → `SMOKE GOD-00: PASS` |
+| GOD-01 | — | Palco do castelo (`castle_room.jpg`), `MiaCharacter` & `GatunoCharacter` (`IDLE`/`TALKING`/`CHEER`/`WAIT`, Gatuno acariciável com `meow_soft` + `♥`), bus `"Voice"` com `AudioEffectSpectrumAnalyzer` (`get_voice_amplitude`/`get_mouth_level`), `CartoonButton` com mola + `btn_pop`, HUD cartoon (3 estrelas, moedas, bateria 6 blocos, legenda, mic ciano e overlay Diag) | `Godot_v4.8-stable_win64_console.exe --headless --audio-driver Dummy res://tests/SmokeTest.tscn` → `SMOKE GOD-01: PASS` |
 
 ## Bloqueado
 
@@ -45,7 +46,7 @@ Atualizado em 2026-11-18. Base: `029ca95` + `docs/`.
 
 ## Próximo na fila (ordem decidida)
 
-1. **GOD-01 (Plano A — Godot 4)** (depende de `GOD-00` concluído): Castelo 3D/2.5D + Mía & Gatuno (`idle`/`talking`/`cheer`/`wait`), lip-sync por amplitude, HUD cartoon com mola e sons locais — ver `docs/PLANO-MOTOR-JOGO.md`.
+1. **GOD-02 (Plano A — Godot 4)** (depende de `GOD-01` concluído): Chat ao vivo estilo Buddy.ai (microfone/STT Android + 5 padrões: anti-trava, 2 cartões, bateria 6 blocos, trio com Gatuno, High Five + falas-ponte) — ver `docs/PLANO-MOTOR-JOGO.md`.
 2. **NIV-00** fecha → revisão do mapa → **NIV-01** (JSON piloto + loader + validador).
 3. **PRC-02/03** em paralelo a NIV-01 (não tocam o mesmo trecho: estados da personagem vs. loader de conteúdo) — só depois de PRC-01 fechar, porque as duas mexem em `index.html`.
 4. **OSA-05** (testes de estado) antes de NIV-02, para o desbloqueio não virar regressão silenciosa.

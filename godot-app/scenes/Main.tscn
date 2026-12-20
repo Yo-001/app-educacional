@@ -1,6 +1,10 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scenes/Main.gd" id="1_main"]
+[ext_resource type="Texture2D" path="res://assets/bg/castle_room.jpg" id="2_bg"]
+[ext_resource type="Script" path="res://scripts/CartoonButton.gd" id="3_cbtn"]
+[ext_resource type="Script" path="res://scripts/MiaCharacter.gd" id="4_mia"]
+[ext_resource type="Script" path="res://scripts/GatunoCharacter.gd" id="5_gatuno"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -11,7 +15,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_main")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -19,7 +23,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.168627, 0.113725, 0.247059, 1)
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -28,51 +34,310 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
-[node name="VBox" type="VBoxContainer" parent="Center"]
-custom_minimum_size = Vector2(560, 0)
+[node name="SafeZone" type="Control" parent="Center"]
+custom_minimum_size = Vector2(1080, 720)
 layout_mode = 2
+mouse_filter = 2
+
+[node name="SafeMargin" type="MarginContainer" parent="Center/SafeZone"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 32
+
+[node name="LayoutVBox" type="VBoxContainer" parent="Center/SafeZone/SafeMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="TopHUD" type="HBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="DiagButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD"]
+custom_minimum_size = Vector2(130, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "⚙️ Diag"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.32, 0.36, 0.56, 1)
+
+[node name="SpacerLeft" type="Control" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="StarsBar" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD"]
+custom_minimum_size = Vector2(300, 52)
+layout_mode = 2
+
+[node name="StarsHBox" type="HBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/StarsBar"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="StarsIcons" type="Label" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/StarsBar/StarsHBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "☆ ☆ ☆"
+vertical_alignment = 1
+
+[node name="StarsProgress" type="ProgressBar" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/StarsBar/StarsHBox"]
+custom_minimum_size = Vector2(130, 18)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 3.0
+step = 1.0
+show_percentage = false
+
+[node name="SpacerRight" type="Control" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="CoinsPill" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD"]
+custom_minimum_size = Vector2(130, 52)
+layout_mode = 2
+
+[node name="CoinsLabel" type="Label" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/CoinsPill"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "🪙 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stage" type="Control" parent="Center/SafeZone/SafeMargin/LayoutVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="MiaCharacter" type="Control" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage"]
+layout_mode = 1
+anchor_left = 0.06
+anchor_top = 0.04
+anchor_right = 0.33
+anchor_bottom = 0.96
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4_mia")
+
+[node name="GatunoCharacter" type="Control" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage"]
+layout_mode = 1
+anchor_left = 0.35
+anchor_top = 0.44
+anchor_right = 0.51
+anchor_bottom = 0.96
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("5_gatuno")
+
+[node name="ChoiceCards" type="VBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage"]
+layout_mode = 1
+anchor_left = 0.54
+anchor_top = 0.14
+anchor_right = 0.98
+anchor_bottom = 0.88
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="ChoiceCard1" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/ChoiceCards"]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 28
+text = "🗺️ Un mapa"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.98, 0.72, 0.2, 1)
+
+[node name="ChoiceCard2" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/ChoiceCards"]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 28
+text = "⭐ Una estrella"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.55, 0.42, 0.96, 1)
+
+[node name="BottomHUD" type="VBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox"]
+custom_minimum_size = Vector2(0, 152)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="SubtitleBar" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD"]
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+
+[node name="SubtitleLabel" type="Label" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/SubtitleBar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "¡Hola! Soy Mía. ¿Qué encontramos en el castillo?"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ControlsRow" type="HBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD"]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="TitleLabel" type="Label" parent="Center/VBox"]
+[node name="EnergyBar" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
+custom_minimum_size = Vector2(220, 52)
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "Mía y Gatuno · Godot 4 (GOD-00)"
+size_flags_vertical = 4
+
+[node name="EnergyBlocks" type="HBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Block1" type="Panel" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar/EnergyBlocks"]
+custom_minimum_size = Vector2(26, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="Block2" type="Panel" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar/EnergyBlocks"]
+custom_minimum_size = Vector2(26, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="Block3" type="Panel" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar/EnergyBlocks"]
+custom_minimum_size = Vector2(26, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="Block4" type="Panel" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar/EnergyBlocks"]
+custom_minimum_size = Vector2(26, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="Block5" type="Panel" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar/EnergyBlocks"]
+custom_minimum_size = Vector2(26, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="Block6" type="Panel" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar/EnergyBlocks"]
+custom_minimum_size = Vector2(26, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="LeftSpacer" type="Control" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="MicButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
+custom_minimum_size = Vector2(230, 68)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 24
+text = "🎙️ Hablar"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.08, 0.78, 0.88, 1)
+
+[node name="RightSpacer" type="Control" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="BalanceSpacer" type="Control" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
+custom_minimum_size = Vector2(220, 52)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DiagOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.04, 0.12, 0.72)
+
+[node name="DiagCenter" type="CenterContainer" parent="DiagOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DiagPanel" type="PanelContainer" parent="DiagOverlay/DiagCenter"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+
+[node name="DiagVBox" type="VBoxContainer" parent="DiagOverlay/DiagCenter/DiagPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="DiagTitle" type="Label" parent="DiagOverlay/DiagCenter/DiagPanel/DiagVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Diagnóstico · Mía y Gatuno"
 horizontal_alignment = 1
 
-[node name="MiaPortrait" type="TextureRect" parent="Center/VBox"]
-custom_minimum_size = Vector2(220, 220)
+[node name="HealthButton" type="Button" parent="DiagOverlay/DiagCenter/DiagPanel/DiagVBox"]
+custom_minimum_size = Vector2(360, 50)
 layout_mode = 2
 size_flags_horizontal = 4
-expand_mode = 1
-stretch_mode = 5
-
-[node name="HealthButton" type="Button" parent="Center/VBox"]
-custom_minimum_size = Vector2(360, 54)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 text = "🔌 Testar /health"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.28, 0.62, 0.94, 1)
 
-[node name="LocalFxButton" type="Button" parent="Center/VBox"]
-custom_minimum_size = Vector2(360, 54)
+[node name="LocalFxButton" type="Button" parent="DiagOverlay/DiagCenter/DiagPanel/DiagVBox"]
+custom_minimum_size = Vector2(360, 50)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 20
-text = "🎵 Fala local (FX)"
+theme_override_font_sizes/font_size = 18
+text = "🎵 Test FX (saudacao_maite)"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.95, 0.56, 0.24, 1)
 
-[node name="TtsButton" type="Button" parent="Center/VBox"]
-custom_minimum_size = Vector2(360, 54)
+[node name="TtsButton" type="Button" parent="DiagOverlay/DiagCenter/DiagPanel/DiagVBox"]
+custom_minimum_size = Vector2(360, 50)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 20
-text = "🗣️ Testar voz /tts"
+theme_override_font_sizes/font_size = 18
+text = "🗣️ Test TTS (/tts)"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.55, 0.42, 0.96, 1)
 
-[node name="StatusLabel" type="Label" parent="Center/VBox"]
-custom_minimum_size = Vector2(540, 60)
+[node name="StatusLabel" type="Label" parent="DiagOverlay/DiagCenter/DiagPanel/DiagVBox"]
+custom_minimum_size = Vector2(460, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
 text = "Pronto. Verificando /health..."
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="CloseDiagButton" type="Button" parent="DiagOverlay/DiagCenter/DiagPanel/DiagVBox"]
+custom_minimum_size = Vector2(200, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 18
+text = "✖ Cerrar"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.45, 0.42, 0.56, 1)
