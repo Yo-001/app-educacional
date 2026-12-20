@@ -51,7 +51,7 @@ Toda tarefa `feito` registra o commit. Prioridade: `P0` (destrava o produto) →
 
 | ID | Tarefa | Pri | Dono | Estado | Evidência |
 |---|---|---|---|---|---|
-| GOD-00 | Setup Godot 4 (`godot-app/`), Export Templates Android, viewport 16:9, cliente HTTP `estudo-exames` e reprodutor MP3 | P1 | — | planejado | agendado 21/12/2026 (10:00 Europe/Madrid) |
+| GOD-00 | Setup Godot 4 (`godot-app/`), Export Templates Android, viewport 16:9, cliente HTTP `estudo-exames` e reprodutor MP3 | P1 | — | feito | `godot-app/` (`project.godot`, `ApiClient.gd`, `AudioManager.gd`, `Main.tscn`, `SmokeTest.tscn`), `Godot_v4.8-stable_win64_console.exe --headless res://tests/SmokeTest.tscn` → `SMOKE GOD-00: PASS` |
 | GOD-01 | Castelo 3D/2.5D + Mía & Gatuno (`idle`/`talking`/`cheer`/`wait`), lip-sync por amplitude, HUD cartoon com mola e sons locais | P1 | — | planejado | agendado 21/12 (depende de GOD-00) |
 | GOD-02 | Chat ao vivo estilo Buddy.ai: microfone/STT Android + 5 padrões (anti-trava, 2 cartões, bateria 6 blocos, trio com Gatuno, High Five + falas-ponte) | P1 | — | planejado | agendado 21/12 (depende de GOD-01) |
 | GOD-03 | Exercícios (`ejercicios-libro.json`, `revisoes-provas.json`), SRS `1/3/7/21`, câmera/galeria `/ocr` e `/exam`, moedas/estrelas | P1 | — | planejado | agendado 21/12 (depende de GOD-02) |
