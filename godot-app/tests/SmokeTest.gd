@@ -55,9 +55,13 @@ func _check_no_overlaps(main_inst: Control, target_size: Vector2i) -> String:
 
 	var qa := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions") as Control
 	var mic := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/MicButton") as Control
+	var sub := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/SubtitleBar") as Control
 	var energy := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar") as Control
-	if qa.get_global_rect().intersects(mic.get_global_rect()) or qa.get_global_rect().intersects(energy.get_global_rect()):
-		return "overlap in ControlsRow at %s" % str(target_size)
+	var row_ctrls := [energy, sub, mic, qa]
+	for i in range(row_ctrls.size()):
+		for j in range(i + 1, row_ctrls.size()):
+			if row_ctrls[i].get_global_rect().intersects(row_ctrls[j].get_global_rect()):
+				return "overlap in ControlsRow at %s" % str(target_size)
 
 	for i in range(rects.size()):
 		for j in range(i + 1, rects.size()):
@@ -108,7 +112,7 @@ func _run_smoke() -> void:
 		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoBubble",
 		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/ChoiceCards/ChoiceCard1",
 		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/ChoiceCards/ChoiceCard2",
-		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/SubtitleBar",
+		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/SubtitleBar",
 		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar",
 		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/MicButton",
 		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions/HighFiveButton",
@@ -150,6 +154,18 @@ func _run_smoke() -> void:
 	if not err_16_9.is_empty():
 		main_inst.queue_free()
 		_fail("layout 1280x720: " + err_16_9)
+		return
+	var mia_rect := mia.get_global_rect()
+	var gatuno_rect := gatuno.get_global_rect()
+	var mia_bottom := mia_rect.position.y + mia_rect.size.y
+	var gatuno_bottom := gatuno_rect.position.y + gatuno_rect.size.y
+	if mia_bottom < 590.0 or gatuno_bottom < 590.0:
+		main_inst.queue_free()
+		_fail("floor-grounding 1280x720: mia_bottom=%.1f gatuno_bottom=%.1f (< 590.0)" % [mia_bottom, gatuno_bottom])
+		return
+	if absf(mia_bottom - gatuno_bottom) > 6.0:
+		main_inst.queue_free()
+		_fail("floor-grounding 1280x720: mia_bottom=%.1f vs gatuno_bottom=%.1f (diff > 6.0)" % [mia_bottom, gatuno_bottom])
 		return
 	var err_20_9 := await _check_no_overlaps(main_inst, Vector2i(1600, 720))
 	if not err_20_9.is_empty():

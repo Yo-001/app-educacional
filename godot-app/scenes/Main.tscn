@@ -49,10 +49,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 32
-theme_override_constants/margin_right = 32
-theme_override_constants/margin_bottom = 32
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
 
 [node name="LayoutVBox" type="VBoxContainer" parent="Center/SafeZone/SafeMargin"]
 layout_mode = 2
@@ -124,10 +124,10 @@ mouse_filter = 2
 
 [node name="MiaCharacter" type="Control" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage"]
 layout_mode = 1
-anchor_left = 0.06
-anchor_top = 0.04
-anchor_right = 0.33
-anchor_bottom = 0.96
+anchor_left = 0.05
+anchor_top = 0.06
+anchor_right = 0.35
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("4_mia")
@@ -135,9 +135,9 @@ script = ExtResource("4_mia")
 [node name="GatunoCharacter" type="Control" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage"]
 layout_mode = 1
 anchor_left = 0.35
-anchor_top = 0.44
-anchor_right = 0.51
-anchor_bottom = 0.96
+anchor_top = 0.56
+anchor_right = 0.52
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("5_gatuno")
@@ -146,9 +146,9 @@ script = ExtResource("5_gatuno")
 visible = false
 layout_mode = 1
 anchor_left = 0.33
-anchor_top = 0.30
-anchor_right = 0.53
-anchor_bottom = 0.42
+anchor_top = 0.42
+anchor_right = 0.54
+anchor_bottom = 0.54
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -163,10 +163,10 @@ vertical_alignment = 1
 
 [node name="ChoiceCards" type="VBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage"]
 layout_mode = 1
-anchor_left = 0.54
+anchor_left = 0.55
 anchor_top = 0.14
 anchor_right = 0.98
-anchor_bottom = 0.88
+anchor_bottom = 0.86
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 20
@@ -191,115 +191,109 @@ script = ExtResource("3_cbtn")
 accent_color = Color(0.55, 0.42, 0.96, 1)
 
 [node name="BottomHUD" type="VBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox"]
-custom_minimum_size = Vector2(0, 152)
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="ControlsRow" type="HBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD"]
+custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
-
-[node name="SubtitleBar" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD"]
-custom_minimum_size = Vector2(0, 62)
-layout_mode = 2
-
-[node name="SubtitleLabel" type="Label" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/SubtitleBar"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "¡Hola! Soy Mía. ¿Qué encontramos en el castillo?"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-
-[node name="ControlsRow" type="HBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD"]
-custom_minimum_size = Vector2(0, 74)
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 16
 alignment = 1
 
 [node name="EnergyBar" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
-custom_minimum_size = Vector2(220, 52)
+custom_minimum_size = Vector2(168, 52)
 layout_mode = 2
 size_flags_vertical = 4
 
 [node name="EnergyBlocks" type="HBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 alignment = 1
 
 [node name="Block1" type="Panel" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar/EnergyBlocks"]
-custom_minimum_size = Vector2(26, 28)
+custom_minimum_size = Vector2(18, 28)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 
 [node name="Block2" type="Panel" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar/EnergyBlocks"]
-custom_minimum_size = Vector2(26, 28)
+custom_minimum_size = Vector2(18, 28)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 
 [node name="Block3" type="Panel" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar/EnergyBlocks"]
-custom_minimum_size = Vector2(26, 28)
+custom_minimum_size = Vector2(18, 28)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 
 [node name="Block4" type="Panel" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar/EnergyBlocks"]
-custom_minimum_size = Vector2(26, 28)
+custom_minimum_size = Vector2(18, 28)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 
 [node name="Block5" type="Panel" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar/EnergyBlocks"]
-custom_minimum_size = Vector2(26, 28)
+custom_minimum_size = Vector2(18, 28)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 
 [node name="Block6" type="Panel" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar/EnergyBlocks"]
-custom_minimum_size = Vector2(26, 28)
+custom_minimum_size = Vector2(18, 28)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 
-[node name="LeftSpacer" type="Control" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
+[node name="SubtitleBar" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
+custom_minimum_size = Vector2(360, 66)
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="SubtitleLabel" type="Label" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/SubtitleBar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "¡Hola! Soy Mía. ¿Qué encontramos en el castillo?"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="MicButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
-custom_minimum_size = Vector2(230, 68)
+custom_minimum_size = Vector2(156, 64)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 20
 text = "🎙️ Hablar"
 script = ExtResource("3_cbtn")
 accent_color = Color(0.08, 0.78, 0.88, 1)
 
-[node name="RightSpacer" type="Control" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-
 [node name="QuickActions" type="HBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
-custom_minimum_size = Vector2(220, 52)
+custom_minimum_size = Vector2(114, 54)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 alignment = 1
 
 [node name="HighFiveButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions"]
-custom_minimum_size = Vector2(96, 52)
+custom_minimum_size = Vector2(52, 52)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 22
 text = "✋"
 script = ExtResource("3_cbtn")
 accent_color = Color(0.98, 0.56, 0.24, 1)
 
 [node name="TypeButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions"]
-custom_minimum_size = Vector2(96, 52)
+custom_minimum_size = Vector2(52, 52)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 22
 text = "⌨️"
 script = ExtResource("3_cbtn")
 accent_color = Color(0.45, 0.42, 0.68, 1)
