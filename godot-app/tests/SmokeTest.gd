@@ -8,12 +8,12 @@ func _ready() -> void:
 
 
 func _on_timeout() -> void:
-	push_error("SMOKE GOD-02: FAIL (timeout 30s)")
+	push_error("SMOKE GOD-03: FAIL (timeout 30s)")
 	get_tree().quit(1)
 
 
 func _fail(reason: String) -> void:
-	push_error("SMOKE GOD-02: FAIL - " + reason)
+	push_error("SMOKE GOD-03: FAIL - " + reason)
 	get_tree().quit(1)
 
 
@@ -63,6 +63,21 @@ func _check_no_overlaps(main_inst: Control, target_size: Vector2i) -> String:
 			if row_ctrls[i].get_global_rect().intersects(row_ctrls[j].get_global_rect()):
 				return "overlap in ControlsRow at %s" % str(target_size)
 
+	var top_hud := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/TopHUD") as Control
+	if top_hud != null:
+		var top_rect := top_hud.get_global_rect()
+		var top_ctrls: Array[Control] = []
+		for ch in top_hud.get_children():
+			if ch is Control and (ch as Control).visible and not ch.name.begins_with("Spacer"):
+				var c := ch as Control
+				if not top_rect.encloses(c.get_global_rect()):
+					return "TopHUD child %s overflows TopHUD at %s" % [c.name, str(target_size)]
+				top_ctrls.append(c)
+		for i in range(top_ctrls.size()):
+			for j in range(i + 1, top_ctrls.size()):
+				if top_ctrls[i].get_global_rect().intersects(top_ctrls[j].get_global_rect()):
+					return "overlap in TopHUD between %s and %s at %s" % [top_ctrls[i].name, top_ctrls[j].name, str(target_size)]
+
 	for i in range(rects.size()):
 		for j in range(i + 1, rects.size()):
 			if rects[i].intersects(rects[j]):
@@ -105,6 +120,8 @@ func _run_smoke() -> void:
 	var required_paths := [
 		"Background",
 		"Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/DiagButton",
+		"Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/ModeButton",
+		"Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/PhotoButton",
 		"Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/StarsBar",
 		"Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/CoinsPill",
 		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/MiaCharacter",
@@ -116,11 +133,14 @@ func _run_smoke() -> void:
 		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar",
 		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/MicButton",
 		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions/HighFiveButton",
+		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions/HintButton",
 		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions/TypeButton",
 		"DiagOverlay",
 		"HighFiveOverlay",
 		"RestOverlay",
 		"TextInputOverlay",
+		"PhotoOverlay",
+		"PhotoFileDialog",
 	]
 	for p in required_paths:
 		if main_inst.get_node_or_null(p) == null:
@@ -417,5 +437,181 @@ func _run_smoke() -> void:
 		_fail("GOD-00: cache miss on 2nd call: %s" % str(tts2))
 		return
 
-	print("SMOKE GOD-02: PASS")
+	# GOD-03: ExerciseBank load_all()
+	var bank := ExerciseBank.new()
+	if not bank.load_all():
+		_fail("GOD-03: ExerciseBank.load_all() returned false")
+		return
+	var counts := bank.get_counts()
+	if int(counts.get("libro", 0)) <= 100 or int(counts.get("revisao", 0)) <= 10:
+		_fail("GOD-03: ExerciseBank counts too low: " + str(counts))
+		return
+
+	# GOD-03: ProgressStore SRS 1/3/7/21 + wrong reset + persistence
+	var smoke_prog_path := "user://smoke_progress_test.json"
+	var abs_prog_path := ProjectSettings.globalize_path(smoke_prog_path)
+	if FileAccess.file_exists(smoke_prog_path):
+		DirAccess.remove_absolute(abs_prog_path)
+
+	var store := ProgressStore.new(smoke_prog_path)
+	var t0 := 1700000000
+	var e_wrong := store.record_result("test:srs:1", false, t0)
+	if int(e_wrong.get("box", -1)) != 0 or int(e_wrong.get("next_due_unix", -1)) != t0 or str(e_wrong.get("last_result", "")) != "wrong":
+		_fail("GOD-03: ProgressStore wrong reset failed: " + str(e_wrong))
+		return
+
+	var expected_days: Array[int] = [1, 3, 7, 21]
+	for step in range(4):
+		var cur_t := t0 + (step + 1) * 100
+		var e_right := store.record_result("test:srs:1", true, cur_t)
+		var expected_due: int = cur_t + expected_days[step] * 86400
+		if int(e_right.get("box", -1)) != step or int(e_right.get("next_due_unix", -1)) != expected_due:
+			_fail("GOD-03: ProgressStore right step %d mismatch: %s" % [step, str(e_right)])
+			return
+
+	store.add_rewards(2, 35)
+	var reloaded := ProgressStore.new(smoke_prog_path)
+	if not reloaded.load_progress() or reloaded.get_stars() != 2 or reloaded.get_coins() != 35:
+		_fail("GOD-03: ProgressStore persistence failed (stars=%d coins=%d)" % [reloaded.get_stars(), reloaded.get_coins()])
+		return
+
+	# GOD-03: build_srs_queue puts wrong item at index 0 and mixes libro + revisao
+	var all_items := bank.get_all_items()
+	var target_revisao_id := ""
+	for it in all_items:
+		if str(it.get("source", "")) == "revisao":
+			target_revisao_id = str(it.get("id", ""))
+			break
+	if target_revisao_id.is_empty():
+		_fail("GOD-03: no revisao item found")
+		return
+	store.record_result(target_revisao_id, false, t0)
+	var q := bank.build_srs_queue(store, 6, t0 + 10, true)
+	if q.size() != 6 or str(q[0].get("id", "")) != target_revisao_id:
+		_fail("GOD-03: build_srs_queue did not prioritize wrong item at index 0")
+		return
+	var saw_libro := false
+	var saw_revisao := false
+	for q_item in q:
+		if str(q_item.get("source", "")) == "libro":
+			saw_libro = true
+		elif str(q_item.get("source", "")) == "revisao":
+			saw_revisao = true
+	if not saw_libro or not saw_revisao:
+		_fail("GOD-03: build_srs_queue did not mix libro and revisao")
+		return
+
+	# GOD-03: ApiClient.image_file_to_data_url
+	var smoke_png_path := "user://smoke_photo.png"
+	var abs_png_path := ProjectSettings.globalize_path(smoke_png_path)
+	var img := Image.create(64, 48, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.2, 0.5, 0.9, 1.0))
+	if img.save_png(smoke_png_path) != OK:
+		_fail("GOD-03: failed to create temp smoke PNG")
+		return
+	var data_url := ApiClient.image_file_to_data_url(smoke_png_path)
+	if FileAccess.file_exists(smoke_png_path):
+		DirAccess.remove_absolute(abs_png_path)
+	if not data_url.begins_with("data:image/jpeg;base64,") or data_url.length() < 40:
+		_fail("GOD-03: image_file_to_data_url invalid output")
+		return
+
+	# GOD-03: PracticeController with mocked transports
+	var pctrl := PracticeController.new()
+	pctrl.skip_audio_wait_for_tests = true
+	add_child(pctrl)
+	pctrl.setup(bank, store)
+
+	var hint_calls: Array[Dictionary] = []
+	var hw_calls: Array[Dictionary] = []
+	pctrl.chat_transport = func(text: String, opts: Dictionary) -> Dictionary:
+		var m := str(opts.get("mode", ""))
+		if m == "hint":
+			hint_calls.append({"text": text, "opts": opts})
+			return {"ok": true, "status": 200, "text": "Fíjate bien en las palabras de la pregunta.", "error": "", "elapsed_ms": 2}
+		if m == "homework":
+			hw_calls.append({"text": text, "opts": opts})
+			return {"ok": true, "status": 200, "text": "Primero lee los números con calma.", "error": "", "elapsed_ms": 2}
+		return {"ok": false, "status": 500, "text": "", "error": "unexpected_mode", "elapsed_ms": 1}
+
+	pctrl.ocr_transport = func(imgs: Array) -> Dictionary:
+		if imgs.is_empty():
+			return {"ok": false, "status": 400, "text": "", "error": "no_imgs", "elapsed_ms": 1}
+		return {"ok": true, "status": 200, "text": "Suma: 2 + 2 = 4. Capital de España: Madrid.", "error": "", "elapsed_ms": 2}
+
+	pctrl.exam_transport = func(_text: String, _topics: String, _subj: String) -> Dictionary:
+		return {
+			"ok": true,
+			"status": 200,
+			"ejercicios": [
+				{"q": "¿Cuánto es 2 + 2?", "a": "4", "opts": ["4", "5"], "dif": 1},
+				{"q": "¿Cuál es la capital de España?", "a": "Madrid", "opts": ["Madrid", "Lisboa"], "dif": 1},
+			],
+			"error": "",
+			"elapsed_ms": 2,
+		}
+
+	var presented_list: Array[Dictionary] = []
+	var practice_rewards: Array[Array] = []
+	pctrl.exercise_presented.connect(func(ex: Dictionary, _l1: String, _v1: String, _l2: String, _v2: String, _i: int, _t: int) -> void:
+		presented_list.append(ex)
+	)
+	pctrl.rewards_earned.connect(func(st: int, co: int) -> void:
+		practice_rewards.append([st, co])
+	)
+
+	if not pctrl.start_session(4) or presented_list.is_empty():
+		_fail("GOD-03: PracticeController.start_session failed")
+		return
+
+	var first_ex := pctrl.get_current_exercise()
+	var hint_txt: String = await pctrl.request_hint()
+	if hint_calls.size() != 1:
+		_fail("GOD-03: request_hint did not invoke chat_transport")
+		return
+	var h_opts: Dictionary = hint_calls[0]["opts"]
+	if str(h_opts.get("mode", "")) != "hint" or not (h_opts.get("exercise", {}) is Dictionary) or int((h_opts["exercise"] as Dictionary).get("hintStep", 0)) != 1 or (h_opts["exercise"] as Dictionary).has("a"):
+		_fail("GOD-03: request_hint payload invalid: " + str(h_opts))
+		return
+	var ans_str := str(first_ex.get("a", "")).strip_edges().to_lower()
+	if ans_str.length() >= 3 and hint_txt.to_lower().contains(ans_str):
+		_fail("GOD-03: request_hint leaked answer: " + hint_txt)
+		return
+
+	# Also verify local hint fallback when transport fails (never leaks ex.a)
+	var saved_chat_transport := pctrl.chat_transport
+	pctrl.chat_transport = func(_text: String, _opts: Dictionary) -> Dictionary:
+		return {"ok": false, "status": 503, "text": "", "error": "offline", "elapsed_ms": 1}
+	var fb_hint: String = await pctrl.request_hint()
+	pctrl.chat_transport = saved_chat_transport
+	if fb_hint.is_empty() or (ans_str.length() >= 3 and fb_hint.to_lower().contains(ans_str)):
+		_fail("GOD-03: local hint fallback invalid/leaked: " + fb_hint)
+		return
+
+	var stars_before := store.get_stars()
+	var coins_before := store.get_coins()
+	if not pctrl.submit_answer(str(first_ex.get("a", ""))):
+		_fail("GOD-03: submit_answer rejected correct answer")
+		return
+	if store.get_stars() <= stars_before or store.get_coins() <= coins_before or practice_rewards.is_empty():
+		_fail("GOD-03: rewards not persisted on correct answer")
+		return
+
+	var hw_res: Dictionary = await pctrl.submit_photo(data_url, "homework")
+	if not bool(hw_res.get("ok", false)) or hw_calls.size() != 1 or str((hw_calls[0]["opts"] as Dictionary).get("mode", "")) != "homework" or str((hw_calls[0]["opts"] as Dictionary).get("image", "")) != data_url:
+		_fail("GOD-03: submit_photo homework failed: " + str(hw_res))
+		return
+
+	var exam_before := int(bank.get_counts().get("exam", 0))
+	var exam_res: Dictionary = await pctrl.submit_photo(data_url, "exam")
+	var exam_after := int(bank.get_counts().get("exam", 0))
+	if not bool(exam_res.get("ok", false)) or int(exam_res.get("added", 0)) != 2 or exam_after != exam_before + 2:
+		_fail("GOD-03: submit_photo exam failed: " + str(exam_res))
+		return
+
+	pctrl.queue_free()
+	if FileAccess.file_exists(smoke_prog_path):
+		DirAccess.remove_absolute(abs_prog_path)
+
+	print("SMOKE GOD-03: PASS")
 	get_tree().quit(0)

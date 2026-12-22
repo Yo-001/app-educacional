@@ -36,6 +36,7 @@ Atualizado em 2026-11-18. Base: `029ca95` + `docs/`.
 | GOD-00 | — | Setup Godot 4.8 (`godot-app/`), viewport 1280×720 GL Compatibility, `ApiClient.gd` (`/health`, `/chat`, `/tts` com cache 40), `AudioManager.gd` (FX local + MP3), `Main.tscn` e `SmokeTest.tscn` | `Godot_v4.8-stable_win64_console.exe --headless res://tests/SmokeTest.tscn` → `SMOKE GOD-00: PASS` |
 | GOD-01 | — | Palco do castelo (`castle_room.jpg`), `MiaCharacter` & `GatunoCharacter` (`IDLE`/`TALKING`/`CHEER`/`WAIT`, Gatuno acariciável com `meow_soft` + `♥`), bus `"Voice"` com `AudioEffectSpectrumAnalyzer` (`get_voice_amplitude`/`get_mouth_level`), `CartoonButton` com mola + `btn_pop`, HUD cartoon (3 estrelas, moedas, bateria 6 blocos, legenda, mic ciano e overlay Diag) | `Godot_v4.8-stable_win64_console.exe --headless --audio-driver Dummy res://tests/SmokeTest.tscn` → `SMOKE GOD-01: PASS` |
 | GOD-02 | — | Chat ao vivo estilo Buddy.ai: `SttBridge.gd` (singleton Android + fallback desktop/toque + bloqueio de eco), `ChatSessionController.gd` (FSM + epoch guard, falas-ponte, extração cloze 2 cartões, bateria 6 blocos, trio com Gatuno, anti-trava 5s/11s, High Five + descanso), overlays em `Main.tscn`/`Main.gd` e `AudioManager.gd` (`play_bridge_fx`/`play_sfx_wav_if_quiet`). Teste real de microfone/STT no hardware Android fica para o APK Xiaomi em `GOD-04` | `Godot_v4.8-stable_win64_console.exe --headless --audio-driver Dummy res://tests/SmokeTest.tscn` → `SMOKE GOD-02: PASS` |
+| GOD-03 | — | Exercícios, provas e deveres no Godot 4: `ApiClient.gd` (`send_ocr`, `send_exam`, `image_file_to_data_url`, `send_chat` com `image`/`exercise`), `ProgressStore.gd` (SRS `1/3/7/21`, moedas/estrelas persistentes), `ExerciseBank.gd` (`ejercicios-libro.json`, `revisoes-provas.json`, fila SRS mista, 2 cartões, normalização ES/GL), `PracticeController.gd` (`hint`, `homework`, `/ocr`→`/exam`) e UI em `Main.tscn`/`Main.gd` (`ModeButton`, `PhotoButton`, `HintButton`, `PhotoOverlay`, `PhotoFileDialog`) | `Godot_v4.8-stable_win64_console.exe --headless --audio-driver Dummy res://tests/SmokeTest.tscn` → `SMOKE GOD-03: PASS` |
 
 ## Bloqueado
 
@@ -47,7 +48,7 @@ Atualizado em 2026-11-18. Base: `029ca95` + `docs/`.
 
 ## Próximo na fila (ordem decidida)
 
-1. **GOD-03 (Plano A — Godot 4)** (depende de `GOD-02` concluído): Exercícios (`ejercicios-libro.json`, `revisoes-provas.json`), SRS `1/3/7/21`, câmera/galeria `/ocr` e `/exam`, moedas/estrelas — ver `docs/PLANO-MOTOR-JOGO.md`.
+1. **GOD-04 (Plano A — Godot 4)** (depende de `GOD-03` concluído): Sync `FAM-XXXX-XXXX` (área dos pais na Web `?familia=...`), exportação de APK assinado e teste real no Xiaomi com a Maitê — ver `docs/PLANO-MOTOR-JOGO.md`.
 2. **NIV-00** fecha → revisão do mapa → **NIV-01** (JSON piloto + loader + validador).
 3. **PRC-02/03** em paralelo a NIV-01 (não tocam o mesmo trecho: estados da personagem vs. loader de conteúdo) — só depois de PRC-01 fechar, porque as duas mexem em `index.html`.
 4. **OSA-05** (testes de estado) antes de NIV-02, para o desbloqueio não virar regressão silenciosa.

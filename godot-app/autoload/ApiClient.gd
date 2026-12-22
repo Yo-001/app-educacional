@@ -61,7 +61,9 @@ func check_health() -> Dictionary:
 
 func send_chat(text: String, opts: Dictionary = {}) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
-	var http := _make_http(25.0)
+	var image_str := str(opts.get("image", ""))
+	var has_image := opts.has("image") and not image_str.is_empty()
+	var http := _make_http(45.0 if has_image else 25.0)
 	var url := base_url.rstrip("/") + "/chat"
 	var payload := {
 		"text": text,
@@ -70,6 +72,10 @@ func send_chat(text: String, opts: Dictionary = {}) -> Dictionary:
 		"mode": str(opts.get("mode", "")),
 		"messages": opts.get("messages", []),
 	}
+	if has_image:
+		payload["image"] = image_str
+	if opts.has("exercise") and opts["exercise"] is Dictionary and not (opts["exercise"] as Dictionary).is_empty():
+		payload["exercise"] = opts["exercise"]
 	var headers := PackedStringArray(["Content-Type: application/json"])
 	var err := http.request(url, headers, HTTPClient.METHOD_POST, JSON.stringify(payload))
 	if err != OK:
@@ -192,3 +198,129 @@ func fetch_tts_mp3(text: String) -> Dictionary:
 		"error": "",
 		"elapsed_ms": elapsed_ms,
 	}
+
+
+func _post_json(endpoint: String, payload: Dictionary, timeout_s: float = 45.0) -> Dictionary:
+	var t0 := Time.get_ticks_msec()
+	var http := _make_http(timeout_s)
+	var url := base_url.rstrip("/") + endpoint
+	var headers := PackedStringArray(["Content-Type: application/json"])
+	var err := http.request(url, headers, HTTPClient.METHOD_POST, JSON.stringify(payload))
+	if err != OK:
+		http.queue_free()
+		return {
+			"ok": false,
+			"status": 0,
+			"data": {},
+			"error": "request_error_%d" % err,
+			"elapsed_ms": Time.get_ticks_msec() - t0,
+		}
+
+	var res: Array = await http.request_completed
+	http.queue_free()
+
+	var result: int = res[0]
+	var status: int = res[1]
+	var body: PackedByteArray = res[3]
+	var elapsed_ms := Time.get_ticks_msec() - t0
+
+	if result != HTTPRequest.RESULT_SUCCESS:
+		return {
+			"ok": false,
+			"status": status,
+			"data": {},
+			"error": "http_result_%d" % result,
+			"elapsed_ms": elapsed_ms,
+		}
+
+	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
+	var data: Dictionary = parsed if parsed is Dictionary else {}
+	return {
+		"ok": status == 200,
+		"status": status,
+		"data": data,
+		"error": "" if status == 200 else str(data.get("error", "status_%d" % status)),
+		"elapsed_ms": elapsed_ms,
+	}
+
+
+func send_ocr(images_data_urls: Array) -> Dictionary:
+	var res: Dictionary = await _post_json("/ocr", {"images": images_data_urls}, 45.0)
+	var data: Dictionary = res.get("data", {})
+	var ocr_text := str(data.get("text", ""))
+	var ok := bool(res.get("ok", false)) and not ocr_text.is_empty()
+	var err_msg := str(res.get("error", ""))
+	if not ok and err_msg.is_empty():
+		err_msg = str(data.get("error", "empty_ocr_text"))
+	return {
+		"ok": ok,
+		"status": int(res.get("status", 0)),
+		"text": ocr_text,
+		"error": "" if ok else err_msg,
+		"elapsed_ms": int(res.get("elapsed_ms", 0)),
+	}
+
+
+func send_exam(text: String, topics: String = "", subject: String = "") -> Dictionary:
+	var res: Dictionary = await _post_json("/exam", {
+		"text": text,
+		"topics": topics,
+		"subject": subject,
+	}, 45.0)
+	var data: Dictionary = res.get("data", {})
+	var raw_items: Variant = data.get("ejercicios", [])
+	var items: Array = raw_items if raw_items is Array else []
+	var ok := bool(res.get("ok", false)) and not items.is_empty()
+	var err_msg := str(res.get("error", ""))
+	if not ok and err_msg.is_empty():
+		err_msg = str(data.get("error", "empty_exam_items"))
+	return {
+		"ok": ok,
+		"status": int(res.get("status", 0)),
+		"ejercicios": items,
+		"error": "" if ok else err_msg,
+		"elapsed_ms": int(res.get("elapsed_ms", 0)),
+	}
+
+
+func image_file_to_data_url(path: String, max_dim: int = 1280) -> String:
+	var clean_path := path.strip_edges()
+	if clean_path.is_empty():
+		return ""
+	var img := Image.load_from_file(clean_path)
+	if img == null or img.is_empty():
+		if not FileAccess.file_exists(clean_path):
+			return ""
+		var raw_bytes := FileAccess.get_file_as_bytes(clean_path)
+		if raw_bytes.is_empty():
+			return ""
+		img = Image.new()
+		var ext := clean_path.get_extension().to_lower()
+		var err := ERR_FILE_UNRECOGNIZED
+		if ext == "png":
+			err = img.load_png_from_buffer(raw_bytes)
+		elif ext == "jpg" or ext == "jpeg":
+			err = img.load_jpg_from_buffer(raw_bytes)
+		elif ext == "webp":
+			err = img.load_webp_from_buffer(raw_bytes)
+		else:
+			err = img.load_png_from_buffer(raw_bytes)
+			if err != OK:
+				err = img.load_jpg_from_buffer(raw_bytes)
+			if err != OK:
+				err = img.load_webp_from_buffer(raw_bytes)
+		if err != OK or img.is_empty():
+			return ""
+
+	var w := img.get_width()
+	var h := img.get_height()
+	if max_dim > 0 and (w > max_dim or h > max_dim):
+		var scale := float(max_dim) / float(maxi(w, h))
+		var new_w := maxi(1, int(round(float(w) * scale)))
+		var new_h := maxi(1, int(round(float(h) * scale)))
+		img.resize(new_w, new_h, Image.INTERPOLATE_BILINEAR)
+
+	var jpg_buf := img.save_jpg_to_buffer(0.82)
+	if jpg_buf.is_empty():
+		return ""
+	return "data:image/jpeg;base64," + Marshalls.raw_to_base64(jpg_buf)

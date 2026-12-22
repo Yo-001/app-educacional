@@ -6,6 +6,8 @@ const PILL_BG := Color(0.16, 0.12, 0.28, 0.88)
 
 @onready var background: TextureRect = $Background
 @onready var diag_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/DiagButton
+@onready var mode_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/ModeButton
+@onready var photo_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/PhotoButton
 @onready var stars_bar: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/StarsBar
 @onready var stars_icons: Label = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/StarsBar/StarsHBox/StarsIcons
 @onready var stars_progress: ProgressBar = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/StarsBar/StarsHBox/StarsProgress
@@ -25,6 +27,7 @@ const PILL_BG := Color(0.16, 0.12, 0.28, 0.88)
 @onready var energy_blocks_box: HBoxContainer = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar/EnergyBlocks
 @onready var mic_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/MicButton
 @onready var high_five_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions/HighFiveButton
+@onready var hint_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions/HintButton
 @onready var type_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions/TypeButton
 
 @onready var diag_overlay: ColorRect = $DiagOverlay
@@ -53,9 +56,19 @@ const PILL_BG := Color(0.16, 0.12, 0.28, 0.88)
 @onready var send_text_button: CartoonButton = $TextInputOverlay/TextInputCenter/TextInputPanel/TextInputVBox/TextInputButtons/SendTextButton
 @onready var cancel_text_button: CartoonButton = $TextInputOverlay/TextInputCenter/TextInputPanel/TextInputVBox/TextInputButtons/CancelTextButton
 
+@onready var photo_overlay: ColorRect = $PhotoOverlay
+@onready var photo_panel: PanelContainer = $PhotoOverlay/PhotoCenter/PhotoPanel
+@onready var homework_photo_button: CartoonButton = $PhotoOverlay/PhotoCenter/PhotoPanel/PhotoVBox/HomeworkPhotoButton
+@onready var exam_photo_button: CartoonButton = $PhotoOverlay/PhotoCenter/PhotoPanel/PhotoVBox/ExamPhotoButton
+@onready var photo_status_label: Label = $PhotoOverlay/PhotoCenter/PhotoPanel/PhotoVBox/PhotoStatusLabel
+@onready var close_photo_button: CartoonButton = $PhotoOverlay/PhotoCenter/PhotoPanel/PhotoVBox/ClosePhotoButton
+@onready var photo_file_dialog: FileDialog = $PhotoFileDialog
+
 var _stars: int = 0
 var _coins: int = 0
 var _energy: int = ChatSessionController.ENERGY_MAX
+var _mode: String = "chat"
+var _pending_photo_action: String = "homework"
 var _choice_1_value: String = "Un mapa"
 var _choice_2_value: String = "Una estrella"
 var _bubble_seq: int = 0
@@ -63,12 +76,16 @@ var _celebration_seq: int = 0
 
 var stt_bridge: SttBridge
 var chat_controller: ChatSessionController
+var progress_store: ProgressStore
+var exercise_bank: ExerciseBank
+var practice_controller: PracticeController
 var _stall_timer: Timer
 
 
 func _ready() -> void:
 	_ensure_background_texture()
 	_apply_hud_styles()
+	_setup_practice_runtime()
 	_setup_chat_runtime()
 	_refresh_hud()
 
@@ -76,8 +93,16 @@ func _ready() -> void:
 	choice_card_2.pressed.connect(_on_choice_2_pressed)
 	mic_button.pressed.connect(_on_mic_pressed)
 	high_five_button.pressed.connect(_on_quick_high_five_pressed)
+	hint_button.pressed.connect(_on_hint_pressed)
 	type_button.pressed.connect(_on_type_button_pressed)
 	gatuno.petted.connect(_on_gatuno_petted)
+
+	mode_button.pressed.connect(_on_mode_toggle_pressed)
+	photo_button.pressed.connect(_on_photo_toggle_pressed)
+	homework_photo_button.pressed.connect(_on_homework_photo_pressed)
+	exam_photo_button.pressed.connect(_on_exam_photo_pressed)
+	close_photo_button.pressed.connect(_on_photo_close_pressed)
+	photo_file_dialog.file_selected.connect(_on_photo_file_selected)
 
 	diag_button.pressed.connect(_on_diag_toggle)
 	close_diag_button.pressed.connect(_on_diag_close)
@@ -131,6 +156,28 @@ func _setup_chat_runtime() -> void:
 	_stall_timer.start()
 
 
+func _setup_practice_runtime() -> void:
+	progress_store = ProgressStore.new()
+	progress_store.load_progress()
+	_stars = progress_store.get_stars()
+	_coins = progress_store.get_coins()
+
+	exercise_bank = ExerciseBank.new()
+	exercise_bank.load_all()
+
+	practice_controller = PracticeController.new()
+	practice_controller.name = "PracticeController"
+	add_child(practice_controller)
+	practice_controller.setup(exercise_bank, progress_store)
+
+	practice_controller.exercise_presented.connect(_on_practice_exercise_presented)
+	practice_controller.feedback_updated.connect(_on_practice_feedback_updated)
+	practice_controller.hint_received.connect(_on_practice_hint_received)
+	practice_controller.photo_reply_received.connect(_on_practice_photo_reply)
+	practice_controller.rewards_earned.connect(_on_practice_rewards_earned)
+	practice_controller.session_completed.connect(_on_practice_session_completed)
+
+
 func _ensure_background_texture() -> void:
 	if background == null or background.texture != null:
 		return
@@ -176,6 +223,7 @@ func _apply_hud_styles() -> void:
 	high_five_panel.add_theme_stylebox_override("panel", overlay_style)
 	rest_panel.add_theme_stylebox_override("panel", overlay_style)
 	text_input_panel.add_theme_stylebox_override("panel", overlay_style)
+	photo_panel.add_theme_stylebox_override("panel", overlay_style)
 
 	var pb_bg := StyleBoxFlat.new()
 	pb_bg.bg_color = Color(0.28, 0.23, 0.42, 1.0)
@@ -195,10 +243,11 @@ func _apply_hud_styles() -> void:
 
 
 func _refresh_hud() -> void:
-	stars_progress.value = _stars
+	var bar_stars := 3 if (_stars > 0 and _stars % 3 == 0) else (_stars % 3)
+	stars_progress.value = bar_stars
 	var glyphs: Array[String] = []
 	for i in range(3):
-		glyphs.append("⭐" if i < _stars else "☆")
+		glyphs.append("⭐" if i < bar_stars else "☆")
 	stars_icons.text = " ".join(glyphs)
 	coins_label.text = "🪙 %d" % _coins
 
@@ -223,14 +272,20 @@ func _refresh_hud() -> void:
 
 
 func _on_choice_1_pressed() -> void:
-	AudioManager.play_sfx_wav_if_quiet("star_chime")
 	stt_bridge.stop_listening()
+	if _mode == "practice":
+		practice_controller.submit_answer(_choice_1_value)
+		return
+	AudioManager.play_sfx_wav_if_quiet("star_chime")
 	chat_controller.send_turn(_choice_1_value)
 
 
 func _on_choice_2_pressed() -> void:
-	AudioManager.play_sfx_wav_if_quiet("coin_bling")
 	stt_bridge.stop_listening()
+	if _mode == "practice":
+		practice_controller.submit_answer(_choice_2_value)
+		return
+	AudioManager.play_sfx_wav_if_quiet("coin_bling")
 	chat_controller.send_turn(_choice_2_value)
 
 
@@ -265,7 +320,10 @@ func _on_stt_partial_result(text: String) -> void:
 
 func _on_stt_final_result(text: String) -> void:
 	text_input_overlay.visible = false
-	chat_controller.send_turn(text)
+	if _mode == "practice":
+		practice_controller.submit_answer(text)
+	else:
+		chat_controller.send_turn(text)
 
 
 func _on_stt_error(reason: String) -> void:
@@ -345,8 +403,13 @@ func _on_chat_energy_changed(energy: int, _max_energy: int) -> void:
 
 
 func _on_chat_rewards_earned(stars_delta: int, coins_delta: int) -> void:
-	_stars = mini(_stars + stars_delta, 3)
-	_coins += coins_delta
+	if progress_store != null:
+		progress_store.add_rewards(stars_delta, coins_delta)
+		_stars = progress_store.get_stars()
+		_coins = progress_store.get_coins()
+	else:
+		_stars += stars_delta
+		_coins += coins_delta
 	_refresh_hud()
 
 
@@ -453,6 +516,130 @@ func _on_voice_finished(_label: String) -> void:
 
 func _on_diag_toggle() -> void:
 	diag_overlay.visible = not diag_overlay.visible
+
+
+func _on_mode_toggle_pressed() -> void:
+	stt_bridge.stop_listening()
+	if _mode == "chat":
+		_mode = "practice"
+		mode_button.text = "💬 Chat"
+		high_five_button.visible = false
+		hint_button.visible = true
+		if not practice_controller.start_session(6):
+			_mode = "chat"
+			mode_button.text = "📚 Practicar"
+			high_five_button.visible = true
+			hint_button.visible = false
+			subtitle_label.text = "No hay ejercicios disponibles ahora."
+	else:
+		_mode = "chat"
+		mode_button.text = "📚 Practicar"
+		high_five_button.visible = true
+		hint_button.visible = false
+		chat_controller.reset_session()
+
+
+func _on_hint_pressed() -> void:
+	if _mode != "practice":
+		return
+	hint_button.disabled = true
+	await practice_controller.request_hint()
+	if is_instance_valid(self):
+		hint_button.disabled = false
+
+
+func _on_photo_toggle_pressed() -> void:
+	photo_status_label.text = "Elige una foto de tu deber o prueba."
+	photo_overlay.visible = true
+
+
+func _on_photo_close_pressed() -> void:
+	photo_overlay.visible = false
+
+
+func _on_homework_photo_pressed() -> void:
+	_pending_photo_action = "homework"
+	photo_file_dialog.popup_centered_ratio(0.75)
+
+
+func _on_exam_photo_pressed() -> void:
+	_pending_photo_action = "exam"
+	photo_file_dialog.popup_centered_ratio(0.75)
+
+
+func _on_photo_file_selected(path: String) -> void:
+	homework_photo_button.disabled = true
+	exam_photo_button.disabled = true
+	photo_status_label.text = "Leyendo foto con Mía..."
+	var res: Dictionary = await practice_controller.submit_photo(path, _pending_photo_action)
+	if not is_instance_valid(self):
+		return
+	homework_photo_button.disabled = false
+	exam_photo_button.disabled = false
+	if bool(res.get("ok", false)):
+		if _pending_photo_action == "exam":
+			var added := int(res.get("added", 0))
+			photo_status_label.text = "¡Listo! Agregados %d ejercicios nuevos." % added
+			photo_overlay.visible = false
+			if _mode != "practice":
+				_on_mode_toggle_pressed()
+			else:
+				practice_controller.start_session(6)
+		else:
+			photo_status_label.text = str(res.get("text", "¡Listo!"))
+			photo_overlay.visible = false
+	else:
+		photo_status_label.text = "Error: %s" % str(res.get("error", "fallo"))
+
+
+func _on_practice_exercise_presented(ex: Dictionary, opt1_label: String, opt1_value: String, opt2_label: String, opt2_value: String, index: int, total: int) -> void:
+	choice_card_1.text = opt1_label
+	_choice_1_value = opt1_value
+	choice_card_2.text = opt2_label
+	_choice_2_value = opt2_value
+	choice_card_1.disabled = false
+	choice_card_2.disabled = false
+	subtitle_label.text = "(%d/%d) %s" % [index + 1, total, str(ex.get("q", ""))]
+
+
+func _on_practice_feedback_updated(text: String, is_correct: bool) -> void:
+	if is_correct:
+		mia.set_state(MiaCharacter.State.CHEER)
+		gatuno.trigger_cheer_delayed(0.05)
+		_show_gatuno_bubble("🐱 ¡Genial! ♥")
+		_schedule_gatuno_settle()
+	else:
+		_show_gatuno_bubble("🐱 ¡Ánimo!")
+	if not practice_controller.is_active():
+		subtitle_label.text = text
+
+
+func _on_practice_hint_received(text: String, _step: int) -> void:
+	subtitle_label.text = text
+
+
+func _on_practice_photo_reply(text: String, _action: String) -> void:
+	subtitle_label.text = text
+
+
+func _on_practice_rewards_earned(_stars_delta: int, _coins_delta: int) -> void:
+	if progress_store != null:
+		_stars = progress_store.get_stars()
+		_coins = progress_store.get_coins()
+	_refresh_hud()
+
+
+func _on_practice_session_completed(correct_count: int, total_count: int) -> void:
+	subtitle_label.text = "¡Práctica terminada! %d/%d aciertos 🌟" % [correct_count, total_count]
+	choice_card_1.text = "📖 Un cuento"
+	_choice_1_value = "Cuéntame un cuento"
+	choice_card_2.text = "🎲 Un juego"
+	_choice_2_value = "Juguemos un juego"
+	if _mode == "practice":
+		_mode = "chat"
+		mode_button.text = "📚 Practicar"
+		high_five_button.visible = true
+		hint_button.visible = false
 
 
 func _on_diag_close() -> void:
