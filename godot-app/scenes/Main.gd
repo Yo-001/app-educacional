@@ -1,34 +1,54 @@
 extends Control
 
+enum Screen { HOME, CHAT, PRACTICE, HOMEWORK, PET_GATUNO }
+
 const BG_PATH := "res://assets/bg/castle_room.jpg"
 const DARK_OUTLINE := Color(0.14, 0.10, 0.22, 1.0)
 const PILL_BG := Color(0.16, 0.12, 0.28, 0.88)
 
 @onready var background: TextureRect = $Background
-@onready var diag_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/DiagButton
-@onready var mode_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/ModeButton
-@onready var photo_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/PhotoButton
+@onready var home_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/HomeButton
 @onready var stars_bar: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/StarsBar
 @onready var stars_icons: Label = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/StarsBar/StarsHBox/StarsIcons
 @onready var stars_progress: ProgressBar = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/StarsBar/StarsHBox/StarsProgress
+@onready var practice_progress_pill: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/PracticeProgressPill
+@onready var practice_progress_label: Label = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/PracticeProgressPill/PracticeProgressLabel
+@onready var pet_meter_bar: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/PetMeterBar
+@onready var pet_progress_bar: ProgressBar = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/PetMeterBar/PetMeterHBox/PetProgressBar
 @onready var coins_pill: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/CoinsPill
 @onready var coins_label: Label = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/CoinsPill/CoinsLabel
+@onready var diag_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/DiagButton
 
 @onready var mia: MiaCharacter = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/MiaCharacter
 @onready var gatuno: GatunoCharacter = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoCharacter
 @onready var gatuno_bubble: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoBubble
 @onready var gatuno_bubble_label: Label = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoBubble/BubbleLabel
-@onready var choice_card_1: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/ChoiceCards/ChoiceCard1
-@onready var choice_card_2: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/ChoiceCards/ChoiceCard2
+@onready var home_grid: GridContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid
+@onready var hub_chat_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid/HubChatCard
+@onready var hub_practice_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid/HubPracticeCard
+@onready var hub_homework_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid/HubHomeworkCard
+@onready var hub_pet_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid/HubPetCard
+@onready var right_area: VBoxContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea
+@onready var practice_question_card: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/PracticeQuestionCard
+@onready var practice_question_label: Label = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/PracticeQuestionCard/PracticeQuestionLabel
+@onready var choice_cards: VBoxContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards
+@onready var choice_card_1: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards/ChoiceCard1
+@onready var choice_card_2: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards/ChoiceCard2
+@onready var homework_cards: VBoxContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards
+@onready var homework_photo_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards/HomeworkPhotoCard
+@onready var exam_photo_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards/ExamPhotoCard
 
-@onready var subtitle_bar: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/SubtitleBar
-@onready var subtitle_label: Label = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/SubtitleBar/SubtitleLabel
 @onready var energy_bar: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar
 @onready var energy_blocks_box: HBoxContainer = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar/EnergyBlocks
+@onready var treat_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/TreatButton
+@onready var subtitle_bar: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/SubtitleBar
+@onready var subtitle_label: Label = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/SubtitleBar/SubtitleLabel
 @onready var mic_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/MicButton
+@onready var hint_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/HintButton
+@onready var quick_actions: HBoxContainer = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions
 @onready var high_five_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions/HighFiveButton
-@onready var hint_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions/HintButton
 @onready var type_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions/TypeButton
+@onready var pet_high_five_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/PetHighFiveButton
 
 @onready var diag_overlay: ColorRect = $DiagOverlay
 @onready var diag_panel: PanelContainer = $DiagOverlay/DiagCenter/DiagPanel
@@ -56,18 +76,12 @@ const PILL_BG := Color(0.16, 0.12, 0.28, 0.88)
 @onready var send_text_button: CartoonButton = $TextInputOverlay/TextInputCenter/TextInputPanel/TextInputVBox/TextInputButtons/SendTextButton
 @onready var cancel_text_button: CartoonButton = $TextInputOverlay/TextInputCenter/TextInputPanel/TextInputVBox/TextInputButtons/CancelTextButton
 
-@onready var photo_overlay: ColorRect = $PhotoOverlay
-@onready var photo_panel: PanelContainer = $PhotoOverlay/PhotoCenter/PhotoPanel
-@onready var homework_photo_button: CartoonButton = $PhotoOverlay/PhotoCenter/PhotoPanel/PhotoVBox/HomeworkPhotoButton
-@onready var exam_photo_button: CartoonButton = $PhotoOverlay/PhotoCenter/PhotoPanel/PhotoVBox/ExamPhotoButton
-@onready var photo_status_label: Label = $PhotoOverlay/PhotoCenter/PhotoPanel/PhotoVBox/PhotoStatusLabel
-@onready var close_photo_button: CartoonButton = $PhotoOverlay/PhotoCenter/PhotoPanel/PhotoVBox/ClosePhotoButton
 @onready var photo_file_dialog: FileDialog = $PhotoFileDialog
 
 var _stars: int = 0
 var _coins: int = 0
 var _energy: int = ChatSessionController.ENERGY_MAX
-var _mode: String = "chat"
+var _current_screen: Screen = Screen.HOME
 var _pending_photo_action: String = "homework"
 var _choice_1_value: String = "Un mapa"
 var _choice_2_value: String = "Una estrella"
@@ -89,19 +103,27 @@ func _ready() -> void:
 	_setup_chat_runtime()
 	_refresh_hud()
 
+	home_button.pressed.connect(func() -> void: navigate_to(Screen.HOME))
+	hub_chat_card.pressed.connect(func() -> void: navigate_to(Screen.CHAT))
+	hub_practice_card.pressed.connect(func() -> void: navigate_to(Screen.PRACTICE))
+	hub_homework_card.pressed.connect(func() -> void: navigate_to(Screen.HOMEWORK))
+	hub_pet_card.pressed.connect(func() -> void: navigate_to(Screen.PET_GATUNO))
+
 	choice_card_1.pressed.connect(_on_choice_1_pressed)
 	choice_card_2.pressed.connect(_on_choice_2_pressed)
 	mic_button.pressed.connect(_on_mic_pressed)
 	high_five_button.pressed.connect(_on_quick_high_five_pressed)
 	hint_button.pressed.connect(_on_hint_pressed)
 	type_button.pressed.connect(_on_type_button_pressed)
-	gatuno.petted.connect(_on_gatuno_petted)
+	treat_button.pressed.connect(_on_treat_pressed)
+	pet_high_five_button.pressed.connect(_on_quick_high_five_pressed)
 
-	mode_button.pressed.connect(_on_mode_toggle_pressed)
-	photo_button.pressed.connect(_on_photo_toggle_pressed)
-	homework_photo_button.pressed.connect(_on_homework_photo_pressed)
-	exam_photo_button.pressed.connect(_on_exam_photo_pressed)
-	close_photo_button.pressed.connect(_on_photo_close_pressed)
+	gatuno.petted.connect(_on_gatuno_petted)
+	gatuno.pet_progress_changed.connect(_on_gatuno_pet_progress_changed)
+	gatuno.pet_completed.connect(_on_gatuno_pet_completed)
+
+	homework_photo_card.pressed.connect(_on_homework_photo_pressed)
+	exam_photo_card.pressed.connect(_on_exam_photo_pressed)
 	photo_file_dialog.file_selected.connect(_on_photo_file_selected)
 
 	diag_button.pressed.connect(_on_diag_toggle)
@@ -120,7 +142,88 @@ func _ready() -> void:
 
 	AudioManager.voice_started.connect(_on_voice_started)
 	AudioManager.voice_finished.connect(_on_voice_finished)
+
+	navigate_to(Screen.HOME)
+	if DisplayServer.get_name() != "headless":
+		ApiClient.warm_tts()
 	_run_health_check()
+
+
+func get_current_screen() -> Screen:
+	return _current_screen
+
+
+func navigate_to(screen: Screen) -> void:
+	if stt_bridge != null:
+		stt_bridge.stop_listening()
+	if _current_screen != screen and AudioManager.is_voice_busy():
+		AudioManager.stop_voice()
+
+	_current_screen = screen
+
+	home_button.visible = (screen != Screen.HOME)
+	diag_button.visible = (screen == Screen.HOME)
+	stars_bar.visible = (screen == Screen.HOME or screen == Screen.CHAT or screen == Screen.HOMEWORK)
+	practice_progress_pill.visible = (screen == Screen.PRACTICE)
+	pet_meter_bar.visible = (screen == Screen.PET_GATUNO)
+
+	home_grid.visible = (screen == Screen.HOME)
+	right_area.visible = (screen == Screen.CHAT or screen == Screen.PRACTICE)
+	practice_question_card.visible = (screen == Screen.PRACTICE)
+	homework_cards.visible = (screen == Screen.HOMEWORK)
+
+	mia.visible = (screen != Screen.PET_GATUNO)
+	if screen == Screen.PET_GATUNO:
+		gatuno.anchor_left = 0.28
+		gatuno.anchor_top = 0.14
+		gatuno.anchor_right = 0.72
+		gatuno.anchor_bottom = 1.0
+		gatuno_bubble.anchor_left = 0.36
+		gatuno_bubble.anchor_top = 0.02
+		gatuno_bubble.anchor_right = 0.64
+		gatuno_bubble.anchor_bottom = 0.13
+	else:
+		gatuno.anchor_left = 0.35
+		gatuno.anchor_top = 0.56
+		gatuno.anchor_right = 0.51
+		gatuno.anchor_bottom = 1.0
+		gatuno_bubble.anchor_left = 0.33
+		gatuno_bubble.anchor_top = 0.42
+		gatuno_bubble.anchor_right = 0.53
+		gatuno_bubble.anchor_bottom = 0.54
+
+	energy_bar.visible = (screen == Screen.CHAT)
+	mic_button.visible = (screen == Screen.CHAT)
+	quick_actions.visible = (screen == Screen.CHAT)
+	hint_button.visible = (screen == Screen.PRACTICE)
+	treat_button.visible = (screen == Screen.PET_GATUNO)
+	pet_high_five_button.visible = (screen == Screen.PET_GATUNO)
+	subtitle_bar.visible = true
+
+	match screen:
+		Screen.HOME:
+			subtitle_label.text = "¡Hola! ¿Qué hacemos hoy?"
+		Screen.CHAT:
+			choice_card_1.disabled = false
+			choice_card_2.disabled = false
+			if chat_controller != null:
+				chat_controller.reset_session()
+			if not AudioManager.is_voice_busy():
+				AudioManager.play_local_fx("chat_hola_maite")
+		Screen.PRACTICE:
+			if practice_controller != null and not practice_controller.start_session(6):
+				practice_progress_label.text = "Pregunta 0 / 0"
+				practice_question_label.text = "No hay ejercicios disponibles ahora."
+				subtitle_label.text = "No hay ejercicios disponibles ahora."
+				choice_card_1.disabled = true
+				choice_card_2.disabled = true
+		Screen.HOMEWORK:
+			homework_photo_card.disabled = false
+			exam_photo_card.disabled = false
+			subtitle_label.text = "Elige una foto de tu deber o prueba."
+		Screen.PET_GATUNO:
+			pet_progress_bar.value = gatuno.get_pet_progress() * 100.0
+			subtitle_label.text = "¡Acaricia a Gatuno con el dedo!"
 
 
 func _setup_chat_runtime() -> void:
@@ -212,18 +315,22 @@ func _make_pill_style(bg: Color, radius: int = 20, pad_x: int = 16, pad_y: int =
 
 func _apply_hud_styles() -> void:
 	stars_bar.add_theme_stylebox_override("panel", _make_pill_style(PILL_BG, 22, 16, 6))
+	practice_progress_pill.add_theme_stylebox_override("panel", _make_pill_style(PILL_BG, 22, 16, 6))
+	pet_meter_bar.add_theme_stylebox_override("panel", _make_pill_style(PILL_BG, 22, 16, 6))
 	coins_pill.add_theme_stylebox_override("panel", _make_pill_style(PILL_BG, 22, 16, 6))
 	subtitle_bar.add_theme_stylebox_override("panel", _make_pill_style(Color(0.12, 0.09, 0.22, 0.90), 22, 22, 10))
 	energy_bar.add_theme_stylebox_override("panel", _make_pill_style(PILL_BG, 18, 12, 8))
 	gatuno_bubble.add_theme_stylebox_override("panel", _make_pill_style(Color(0.99, 0.94, 0.80, 0.96), 16, 12, 6))
 	gatuno_bubble_label.add_theme_color_override("font_color", DARK_OUTLINE)
 
+	practice_question_card.add_theme_stylebox_override("panel", _make_pill_style(Color(0.99, 0.97, 0.91, 0.98), 22, 18, 14))
+	practice_question_label.add_theme_color_override("font_color", DARK_OUTLINE)
+
 	var overlay_style := _make_pill_style(Color(0.18, 0.13, 0.30, 0.98), 24, 24, 20)
 	diag_panel.add_theme_stylebox_override("panel", overlay_style)
 	high_five_panel.add_theme_stylebox_override("panel", overlay_style)
 	rest_panel.add_theme_stylebox_override("panel", overlay_style)
 	text_input_panel.add_theme_stylebox_override("panel", overlay_style)
-	photo_panel.add_theme_stylebox_override("panel", overlay_style)
 
 	var pb_bg := StyleBoxFlat.new()
 	pb_bg.bg_color = Color(0.28, 0.23, 0.42, 1.0)
@@ -232,6 +339,7 @@ func _apply_hud_styles() -> void:
 	pb_bg.corner_radius_bottom_left = 9
 	pb_bg.corner_radius_bottom_right = 9
 	stars_progress.add_theme_stylebox_override("background", pb_bg)
+	pet_progress_bar.add_theme_stylebox_override("background", pb_bg)
 
 	var pb_fill := StyleBoxFlat.new()
 	pb_fill.bg_color = Color(1.0, 0.80, 0.22, 1.0)
@@ -240,6 +348,14 @@ func _apply_hud_styles() -> void:
 	pb_fill.corner_radius_bottom_left = 9
 	pb_fill.corner_radius_bottom_right = 9
 	stars_progress.add_theme_stylebox_override("fill", pb_fill)
+
+	var pet_fill := StyleBoxFlat.new()
+	pet_fill.bg_color = Color(0.98, 0.44, 0.64, 1.0)
+	pet_fill.corner_radius_top_left = 9
+	pet_fill.corner_radius_top_right = 9
+	pet_fill.corner_radius_bottom_left = 9
+	pet_fill.corner_radius_bottom_right = 9
+	pet_progress_bar.add_theme_stylebox_override("fill", pet_fill)
 
 
 func _refresh_hud() -> void:
@@ -273,8 +389,11 @@ func _refresh_hud() -> void:
 
 func _on_choice_1_pressed() -> void:
 	stt_bridge.stop_listening()
-	if _mode == "practice":
-		practice_controller.submit_answer(_choice_1_value)
+	if _current_screen == Screen.PRACTICE:
+		if practice_controller.is_active():
+			practice_controller.submit_answer(_choice_1_value)
+		elif _choice_1_value == "__retry_practice__":
+			practice_controller.start_session(6)
 		return
 	AudioManager.play_sfx_wav_if_quiet("star_chime")
 	chat_controller.send_turn(_choice_1_value)
@@ -282,8 +401,11 @@ func _on_choice_1_pressed() -> void:
 
 func _on_choice_2_pressed() -> void:
 	stt_bridge.stop_listening()
-	if _mode == "practice":
-		practice_controller.submit_answer(_choice_2_value)
+	if _current_screen == Screen.PRACTICE:
+		if practice_controller.is_active():
+			practice_controller.submit_answer(_choice_2_value)
+		elif _choice_2_value == "__go_home__":
+			navigate_to(Screen.HOME)
 		return
 	AudioManager.play_sfx_wav_if_quiet("coin_bling")
 	chat_controller.send_turn(_choice_2_value)
@@ -320,7 +442,7 @@ func _on_stt_partial_result(text: String) -> void:
 
 func _on_stt_final_result(text: String) -> void:
 	text_input_overlay.visible = false
-	if _mode == "practice":
+	if _current_screen == Screen.PRACTICE:
 		practice_controller.submit_answer(text)
 	else:
 		chat_controller.send_turn(text)
@@ -331,11 +453,13 @@ func _on_stt_error(reason: String) -> void:
 
 
 func _on_stall_tick() -> void:
-	if stt_bridge != null and stt_bridge.is_listening() and chat_controller.get_state() == ChatSessionController.TurnState.LISTENING:
+	if _current_screen == Screen.CHAT and stt_bridge != null and stt_bridge.is_listening() and chat_controller.get_state() == ChatSessionController.TurnState.LISTENING:
 		chat_controller.advance_stall_second()
 
 
 func _on_chat_state_changed(new_state: ChatSessionController.TurnState) -> void:
+	if _current_screen != Screen.CHAT:
+		return
 	match new_state:
 		ChatSessionController.TurnState.IDLE:
 			choice_card_1.disabled = false
@@ -356,7 +480,7 @@ func _on_chat_state_changed(new_state: ChatSessionController.TurnState) -> void:
 			mic_button.disabled = true
 			mia.set_state(MiaCharacter.State.WAIT)
 			gatuno.set_state(GatunoCharacter.State.WAIT)
-			subtitle_label.text = "Mía está pensando..."
+			subtitle_label.text = "✨ Mía está pensando el cuento..."
 		ChatSessionController.TurnState.MIA_SPEAKING:
 			choice_card_1.disabled = true
 			choice_card_2.disabled = true
@@ -387,14 +511,16 @@ func _schedule_gatuno_settle() -> void:
 
 
 func _on_chat_subtitle_updated(text: String) -> void:
-	subtitle_label.text = text
+	if _current_screen == Screen.CHAT:
+		subtitle_label.text = text
 
 
 func _on_chat_choices_updated(opt1_label: String, opt1_value: String, opt2_label: String, opt2_value: String) -> void:
-	choice_card_1.text = opt1_label
-	_choice_1_value = opt1_value
-	choice_card_2.text = opt2_label
-	_choice_2_value = opt2_value
+	if _current_screen == Screen.CHAT:
+		choice_card_1.text = opt1_label
+		_choice_1_value = opt1_value
+		choice_card_2.text = opt2_label
+		_choice_2_value = opt2_value
 
 
 func _on_chat_energy_changed(energy: int, _max_energy: int) -> void:
@@ -499,8 +625,30 @@ func _on_cancel_text_pressed() -> void:
 
 func _on_gatuno_petted() -> void:
 	_show_gatuno_bubble("🐱 ¡Miau! ♥")
-	if chat_controller != null and chat_controller.get_state() == ChatSessionController.TurnState.IDLE:
+	if _current_screen == Screen.PET_GATUNO:
+		subtitle_label.text = "¡Miau! Sigue acariciando a Gatuno 💖"
+	elif _current_screen == Screen.CHAT and chat_controller != null and chat_controller.get_state() == ChatSessionController.TurnState.IDLE:
 		subtitle_label.text = "¡Miau! A Gatuno le encantan tus mimos ♥"
+
+
+func _on_gatuno_pet_progress_changed(ratio: float, _zone: String) -> void:
+	pet_progress_bar.value = ratio * 100.0
+
+
+func _on_gatuno_pet_completed(zone: String) -> void:
+	pet_progress_bar.value = 0.0
+	_show_gatuno_bubble("🐱 ¡Ronroneo feliz! ♥")
+	if _current_screen == Screen.PET_GATUNO:
+		subtitle_label.text = "¡A Gatuno le encantó tu cariño en la %s! 💖" % ("cabecita" if zone == "head" else "pancita")
+	_schedule_gatuno_settle()
+
+
+func _on_treat_pressed() -> void:
+	gatuno.trigger_treat_reaction()
+	_show_gatuno_bubble("🐟 ¡Ñam ñam! ♥")
+	if _current_screen == Screen.PET_GATUNO:
+		subtitle_label.text = "¡Qué rico premio para Gatuno! 🐟"
+	_schedule_gatuno_settle()
 
 
 func _on_voice_started(_label: String) -> void:
@@ -518,43 +666,13 @@ func _on_diag_toggle() -> void:
 	diag_overlay.visible = not diag_overlay.visible
 
 
-func _on_mode_toggle_pressed() -> void:
-	stt_bridge.stop_listening()
-	if _mode == "chat":
-		_mode = "practice"
-		mode_button.text = "💬 Chat"
-		high_five_button.visible = false
-		hint_button.visible = true
-		if not practice_controller.start_session(6):
-			_mode = "chat"
-			mode_button.text = "📚 Practicar"
-			high_five_button.visible = true
-			hint_button.visible = false
-			subtitle_label.text = "No hay ejercicios disponibles ahora."
-	else:
-		_mode = "chat"
-		mode_button.text = "📚 Practicar"
-		high_five_button.visible = true
-		hint_button.visible = false
-		chat_controller.reset_session()
-
-
 func _on_hint_pressed() -> void:
-	if _mode != "practice":
+	if _current_screen != Screen.PRACTICE:
 		return
 	hint_button.disabled = true
 	await practice_controller.request_hint()
 	if is_instance_valid(self):
 		hint_button.disabled = false
-
-
-func _on_photo_toggle_pressed() -> void:
-	photo_status_label.text = "Elige una foto de tu deber o prueba."
-	photo_overlay.visible = true
-
-
-func _on_photo_close_pressed() -> void:
-	photo_overlay.visible = false
 
 
 func _on_homework_photo_pressed() -> void:
@@ -568,38 +686,36 @@ func _on_exam_photo_pressed() -> void:
 
 
 func _on_photo_file_selected(path: String) -> void:
-	homework_photo_button.disabled = true
-	exam_photo_button.disabled = true
-	photo_status_label.text = "Leyendo foto con Mía..."
+	homework_photo_card.disabled = true
+	exam_photo_card.disabled = true
+	subtitle_label.text = "Leyendo foto con Mía..."
 	var res: Dictionary = await practice_controller.submit_photo(path, _pending_photo_action)
 	if not is_instance_valid(self):
 		return
-	homework_photo_button.disabled = false
-	exam_photo_button.disabled = false
+	homework_photo_card.disabled = false
+	exam_photo_card.disabled = false
 	if bool(res.get("ok", false)):
 		if _pending_photo_action == "exam":
 			var added := int(res.get("added", 0))
-			photo_status_label.text = "¡Listo! Agregados %d ejercicios nuevos." % added
-			photo_overlay.visible = false
-			if _mode != "practice":
-				_on_mode_toggle_pressed()
-			else:
-				practice_controller.start_session(6)
+			subtitle_label.text = "¡Listo! Agregados %d ejercicios nuevos." % added
+			navigate_to(Screen.PRACTICE)
 		else:
-			photo_status_label.text = str(res.get("text", "¡Listo!"))
-			photo_overlay.visible = false
+			subtitle_label.text = str(res.get("text", "¡Listo!"))
 	else:
-		photo_status_label.text = "Error: %s" % str(res.get("error", "fallo"))
+		subtitle_label.text = "Error: %s" % str(res.get("error", "fallo"))
 
 
 func _on_practice_exercise_presented(ex: Dictionary, opt1_label: String, opt1_value: String, opt2_label: String, opt2_value: String, index: int, total: int) -> void:
+	practice_progress_label.text = "Pregunta %d / %d" % [index + 1, total]
+	practice_question_label.text = str(ex.get("q", ""))
 	choice_card_1.text = opt1_label
 	_choice_1_value = opt1_value
 	choice_card_2.text = opt2_label
 	_choice_2_value = opt2_value
 	choice_card_1.disabled = false
 	choice_card_2.disabled = false
-	subtitle_label.text = "(%d/%d) %s" % [index + 1, total, str(ex.get("q", ""))]
+	if index == 0:
+		subtitle_label.text = "¡Elige la respuesta correcta!"
 
 
 func _on_practice_feedback_updated(text: String, is_correct: bool) -> void:
@@ -610,8 +726,7 @@ func _on_practice_feedback_updated(text: String, is_correct: bool) -> void:
 		_schedule_gatuno_settle()
 	else:
 		_show_gatuno_bubble("🐱 ¡Ánimo!")
-	if not practice_controller.is_active():
-		subtitle_label.text = text
+	subtitle_label.text = text
 
 
 func _on_practice_hint_received(text: String, _step: int) -> void:
@@ -630,16 +745,15 @@ func _on_practice_rewards_earned(_stars_delta: int, _coins_delta: int) -> void:
 
 
 func _on_practice_session_completed(correct_count: int, total_count: int) -> void:
+	practice_progress_label.text = "¡Completado! %d / %d" % [correct_count, total_count]
+	practice_question_label.text = "¡Práctica terminada! %d/%d aciertos 🌟" % [correct_count, total_count]
 	subtitle_label.text = "¡Práctica terminada! %d/%d aciertos 🌟" % [correct_count, total_count]
-	choice_card_1.text = "📖 Un cuento"
-	_choice_1_value = "Cuéntame un cuento"
-	choice_card_2.text = "🎲 Un juego"
-	_choice_2_value = "Juguemos un juego"
-	if _mode == "practice":
-		_mode = "chat"
-		mode_button.text = "📚 Practicar"
-		high_five_button.visible = true
-		hint_button.visible = false
+	choice_card_1.text = "🔄 Practicar otra vez"
+	_choice_1_value = "__retry_practice__"
+	choice_card_2.text = "🏠 Volver al inicio"
+	_choice_2_value = "__go_home__"
+	choice_card_1.disabled = false
+	choice_card_2.disabled = false
 
 
 func _on_diag_close() -> void:

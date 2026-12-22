@@ -8,16 +8,20 @@ func _ready() -> void:
 
 
 func _on_timeout() -> void:
-	push_error("SMOKE GOD-03: FAIL (timeout 30s)")
+	push_error("SMOKE GOD-03-POLISH: FAIL (timeout 30s)")
 	get_tree().quit(1)
 
 
 func _fail(reason: String) -> void:
-	push_error("SMOKE GOD-03: FAIL - " + reason)
+	push_error("SMOKE GOD-03-POLISH: FAIL - " + reason)
 	get_tree().quit(1)
 
 
-func _check_no_overlaps(main_inst: Control, target_size: Vector2i) -> String:
+func _check_screen_layout(main_inst: Control, screen: int, target_size: Vector2i) -> String:
+	main_inst.navigate_to(screen)
+	if main_inst.get_current_screen() != screen:
+		return "get_current_screen mismatch for screen %d" % screen
+
 	var win := get_tree().root
 	win.size = target_size
 	await get_tree().process_frame
@@ -27,62 +31,141 @@ func _check_no_overlaps(main_inst: Control, target_size: Vector2i) -> String:
 	if root_rect.size.x < float(target_size.x) - 2.0 or root_rect.size.y < float(target_size.y) - 2.0:
 		return "viewport did not resize to %s (got %s)" % [str(target_size), str(root_rect.size)]
 
-	var entries := [
-		["TopHUD", main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/TopHUD") as Control],
-		["MiaCharacter", main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/MiaCharacter") as Control],
-		["GatunoCharacter", main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoCharacter") as Control],
-		["ChoiceCard1", main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/ChoiceCards/ChoiceCard1") as Control],
-		["ChoiceCard2", main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/ChoiceCards/ChoiceCard2") as Control],
-		["BottomHUD", main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD") as Control],
-		["QuickActions", main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions") as Control],
-	]
+	var home_btn := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/HomeButton") as Control
+	var diag_btn := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/DiagButton") as Control
+	if home_btn == null or diag_btn == null:
+		return "missing HomeButton or DiagButton"
+	if home_btn.visible != (screen != 0):
+		return "HomeButton.visible=%s expected %s on screen %d" % [str(home_btn.visible), str(screen != 0), screen]
+	if diag_btn.visible != (screen == 0):
+		return "DiagButton.visible=%s expected %s on screen %d" % [str(diag_btn.visible), str(screen == 0), screen]
 
-	var rects: Array[Rect2] = []
-	var names: Array[String] = []
-	for entry in entries:
-		var node_name: String = entry[0]
-		var ctrl: Control = entry[1]
-		if ctrl == null:
-			return "missing node %s" % node_name
-		var r := ctrl.get_global_rect()
-		if r.size.x <= 1.0 or r.size.y <= 1.0:
-			return "degenerate rect for %s at %s: %s" % [node_name, str(target_size), str(r)]
-		if not root_rect.encloses(r):
-			return "%s (%s) outside root (%s) at %s" % [node_name, str(r), str(root_rect), str(target_size)]
-		if node_name != "QuickActions":
-			rects.append(r)
-			names.append(node_name)
+	var top_hud := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/TopHUD") as Control
+	var bottom_hud := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD") as Control
+	if top_hud == null or bottom_hud == null:
+		return "missing TopHUD or BottomHUD"
 
-	var qa := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions") as Control
-	var mic := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/MicButton") as Control
-	var sub := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/SubtitleBar") as Control
-	var energy := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar") as Control
-	var row_ctrls := [energy, sub, mic, qa]
+	# Check TopHUD visible children
+	var top_rect := top_hud.get_global_rect()
+	if not root_rect.encloses(top_rect):
+		return "TopHUD overflows root on screen %d at %s" % [screen, str(target_size)]
+	var top_ctrls: Array[Control] = []
+	for ch in top_hud.get_children():
+		if ch is Control and (ch as Control).visible and not ch.name.begins_with("Spacer"):
+			var c := ch as Control
+			var cr := c.get_global_rect()
+			if cr.size.x <= 1.0 or cr.size.y <= 1.0:
+				return "degenerate TopHUD child %s on screen %d" % [c.name, screen]
+			if not top_rect.encloses(cr):
+				return "TopHUD child %s overflows TopHUD on screen %d at %s" % [c.name, screen, str(target_size)]
+			top_ctrls.append(c)
+	for i in range(top_ctrls.size()):
+		for j in range(i + 1, top_ctrls.size()):
+			if top_ctrls[i].get_global_rect().intersects(top_ctrls[j].get_global_rect()):
+				return "overlap in TopHUD between %s and %s on screen %d at %s" % [top_ctrls[i].name, top_ctrls[j].name, screen, str(target_size)]
+
+	# Check BottomHUD/ControlsRow visible children
+	var controls_row := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow") as Control
+	if controls_row == null:
+		return "missing ControlsRow"
+	var bottom_rect := bottom_hud.get_global_rect()
+	if not root_rect.encloses(bottom_rect):
+		return "BottomHUD overflows root on screen %d at %s" % [screen, str(target_size)]
+	var row_ctrls: Array[Control] = []
+	for ch in controls_row.get_children():
+		if ch is Control and (ch as Control).visible:
+			var c := ch as Control
+			var cr := c.get_global_rect()
+			if cr.size.x <= 1.0 or cr.size.y <= 1.0:
+				return "degenerate ControlsRow child %s on screen %d" % [c.name, screen]
+			if not bottom_rect.encloses(cr):
+				return "ControlsRow child %s overflows BottomHUD on screen %d at %s" % [c.name, screen, str(target_size)]
+			row_ctrls.append(c)
 	for i in range(row_ctrls.size()):
 		for j in range(i + 1, row_ctrls.size()):
 			if row_ctrls[i].get_global_rect().intersects(row_ctrls[j].get_global_rect()):
-				return "overlap in ControlsRow at %s" % str(target_size)
+				return "overlap in ControlsRow between %s and %s on screen %d at %s" % [row_ctrls[i].name, row_ctrls[j].name, screen, str(target_size)]
 
-	var top_hud := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/TopHUD") as Control
-	if top_hud != null:
-		var top_rect := top_hud.get_global_rect()
-		var top_ctrls: Array[Control] = []
-		for ch in top_hud.get_children():
-			if ch is Control and (ch as Control).visible and not ch.name.begins_with("Spacer"):
-				var c := ch as Control
-				if not top_rect.encloses(c.get_global_rect()):
-					return "TopHUD child %s overflows TopHUD at %s" % [c.name, str(target_size)]
-				top_ctrls.append(c)
-		for i in range(top_ctrls.size()):
-			for j in range(i + 1, top_ctrls.size()):
-				if top_ctrls[i].get_global_rect().intersects(top_ctrls[j].get_global_rect()):
-					return "overlap in TopHUD between %s and %s at %s" % [top_ctrls[i].name, top_ctrls[j].name, str(target_size)]
+	# Check Stage visible items + characters floor grounding
+	var mia := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/MiaCharacter") as Control
+	var gatuno := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoCharacter") as Control
+	if mia == null or gatuno == null:
+		return "missing MiaCharacter or GatunoCharacter"
+
+	var stage_entries: Array[Array] = [
+		["TopHUD", top_hud],
+		["BottomHUD", bottom_hud],
+		["GatunoCharacter", gatuno],
+	]
+	if mia.visible:
+		stage_entries.append(["MiaCharacter", mia])
+
+	var gatuno_r := gatuno.get_global_rect()
+	var gatuno_bottom := gatuno_r.position.y + gatuno_r.size.y
+	if gatuno_bottom < 590.0:
+		return "floor-grounding screen %d %s: gatuno_bottom=%.1f (< 590.0)" % [screen, str(target_size), gatuno_bottom]
+	if mia.visible:
+		var mia_r := mia.get_global_rect()
+		var mia_bottom := mia_r.position.y + mia_r.size.y
+		if mia_bottom < 590.0:
+			return "floor-grounding screen %d %s: mia_bottom=%.1f (< 590.0)" % [screen, str(target_size), mia_bottom]
+		if absf(mia_bottom - gatuno_bottom) > 6.0:
+			return "floor-grounding screen %d %s: mia_bottom=%.1f vs gatuno_bottom=%.1f" % [screen, str(target_size), mia_bottom, gatuno_bottom]
+
+	match screen:
+		0: # HOME
+			for card_name in ["HubChatCard", "HubPracticeCard", "HubHomeworkCard", "HubPetCard"]:
+				var card := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid/" + card_name) as Control
+				if card == null or not card.visible:
+					return "HOME missing/hidden card " + card_name
+				stage_entries.append([card_name, card])
+		1: # CHAT
+			for card_name in ["ChoiceCard1", "ChoiceCard2"]:
+				var card := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards/" + card_name) as Control
+				if card == null or not card.visible:
+					return "CHAT missing/hidden card " + card_name
+				stage_entries.append([card_name, card])
+		2: # PRACTICE
+			var qcard := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/PracticeQuestionCard") as Control
+			var c1 := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards/ChoiceCard1") as Control
+			var c2 := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards/ChoiceCard2") as Control
+			if qcard == null or not qcard.visible or c1 == null or not c1.visible or c2 == null or not c2.visible:
+				return "PRACTICE missing/hidden question or choice cards"
+			stage_entries.append(["PracticeQuestionCard", qcard])
+			stage_entries.append(["ChoiceCard1", c1])
+			stage_entries.append(["ChoiceCard2", c2])
+			if qcard.get_global_rect().end.y > c1.get_global_rect().position.y + 2.0:
+				return "PRACTICE PracticeQuestionCard (end.y=%.1f) not above ChoiceCard1 (pos.y=%.1f) at %s" % [
+					qcard.get_global_rect().end.y, c1.get_global_rect().position.y, str(target_size)
+				]
+		3: # HOMEWORK
+			for card_name in ["HomeworkPhotoCard", "ExamPhotoCard"]:
+				var card := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards/" + card_name) as Control
+				if card == null or not card.visible:
+					return "HOMEWORK missing/hidden card " + card_name
+				stage_entries.append([card_name, card])
+		4: # PET_GATUNO
+			if mia.visible:
+				return "PET_GATUNO should hide MiaCharacter"
+
+	var rects: Array[Rect2] = []
+	var names: Array[String] = []
+	for entry in stage_entries:
+		var n: String = entry[0]
+		var ctrl: Control = entry[1]
+		var r := ctrl.get_global_rect()
+		if r.size.x <= 1.0 or r.size.y <= 1.0:
+			return "degenerate rect for %s on screen %d at %s: %s" % [n, screen, str(target_size), str(r)]
+		if not root_rect.encloses(r):
+			return "%s (%s) outside root (%s) on screen %d at %s" % [n, str(r), str(root_rect), screen, str(target_size)]
+		rects.append(r)
+		names.append(n)
 
 	for i in range(rects.size()):
 		for j in range(i + 1, rects.size()):
 			if rects[i].intersects(rects[j]):
-				return "overlap at %s between %s %s and %s %s" % [
-					str(target_size), names[i], str(rects[i]), names[j], str(rects[j])
+				return "overlap on screen %d at %s between %s %s and %s %s" % [
+					screen, str(target_size), names[i], str(rects[i]), names[j], str(rects[j])
 				]
 	return ""
 
@@ -104,8 +187,12 @@ func _run_smoke() -> void:
 		if not AudioManager.has_method(m_name):
 			_fail("missing AudioManager method " + m_name)
 			return
+	for api_m in ["warm_tts", "prefetch_tts", "fetch_tts_mp3"]:
+		if not ApiClient.has_method(api_m):
+			_fail("POLISH: missing ApiClient method " + api_m)
+			return
 
-	# GOD-00 + GOD-01 + GOD-02: load and instantiate Main.tscn
+	# GOD-00 + GOD-01 + GOD-02 + POLISH: load and instantiate Main.tscn
 	var packed := load("res://scenes/Main.tscn") as PackedScene
 	if packed == null:
 		_fail("Main.tscn load null")
@@ -119,27 +206,36 @@ func _run_smoke() -> void:
 
 	var required_paths := [
 		"Background",
-		"Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/DiagButton",
-		"Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/ModeButton",
-		"Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/PhotoButton",
+		"Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/HomeButton",
 		"Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/StarsBar",
+		"Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/PracticeProgressPill",
+		"Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/PetMeterBar",
 		"Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/CoinsPill",
+		"Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/DiagButton",
 		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/MiaCharacter",
 		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoCharacter",
 		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoBubble",
-		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/ChoiceCards/ChoiceCard1",
-		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/ChoiceCards/ChoiceCard2",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid/HubChatCard",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid/HubPracticeCard",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid/HubHomeworkCard",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid/HubPetCard",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/PracticeQuestionCard/PracticeQuestionLabel",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards/ChoiceCard1",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards/ChoiceCard2",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards/HomeworkPhotoCard",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards/ExamPhotoCard",
 		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/SubtitleBar",
 		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar",
+		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/TreatButton",
 		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/MicButton",
+		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/HintButton",
 		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions/HighFiveButton",
-		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions/HintButton",
 		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions/TypeButton",
+		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/PetHighFiveButton",
 		"DiagOverlay",
 		"HighFiveOverlay",
 		"RestOverlay",
 		"TextInputOverlay",
-		"PhotoOverlay",
 		"PhotoFileDialog",
 	]
 	for p in required_paths:
@@ -148,7 +244,7 @@ func _run_smoke() -> void:
 			_fail("missing Main.tscn node " + p)
 			return
 
-	# Verify state transitions on MiaCharacter & GatunoCharacter
+	# POLISH #1: verify Mia & Gatuno sprites loaded cleanly + warm castle tint
 	var mia := main_inst.get_node("Center/SafeZone/SafeMargin/LayoutVBox/Stage/MiaCharacter") as MiaCharacter
 	var gatuno := main_inst.get_node("Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoCharacter") as GatunoCharacter
 	if mia == null or gatuno == null:
@@ -156,6 +252,23 @@ func _run_smoke() -> void:
 		_fail("GOD-01: MiaCharacter/GatunoCharacter script type mismatch")
 		return
 
+	var mia_sprite := mia.get_node_or_null("Sprite") as TextureRect
+	var gatuno_sprite := gatuno.get_node_or_null("Sprite") as TextureRect
+	if mia_sprite == null or mia_sprite.texture == null or mia_sprite.texture.get_size().x <= 10.0:
+		main_inst.queue_free()
+		_fail("POLISH #1: Mia texture invalid")
+		return
+	if gatuno_sprite == null or gatuno_sprite.texture == null or gatuno_sprite.texture.get_size().x <= 10.0:
+		main_inst.queue_free()
+		_fail("POLISH #1: Gatuno texture invalid")
+		return
+	var expected_tint := Color(1.0, 0.97, 0.93, 1.0)
+	if not mia_sprite.modulate.is_equal_approx(expected_tint) or not gatuno_sprite.modulate.is_equal_approx(expected_tint):
+		main_inst.queue_free()
+		_fail("POLISH #1: warm lighting modulate mismatch (%s / %s)" % [str(mia_sprite.modulate), str(gatuno_sprite.modulate)])
+		return
+
+	# Verify state transitions on MiaCharacter & GatunoCharacter
 	for st in [MiaCharacter.State.IDLE, MiaCharacter.State.TALKING, MiaCharacter.State.CHEER, MiaCharacter.State.WAIT, MiaCharacter.State.IDLE]:
 		mia.set_state(st)
 		if mia.get_state() != st:
@@ -169,34 +282,57 @@ func _run_smoke() -> void:
 			_fail("GOD-01: Gatuno state mismatch")
 			return
 
-	# Verify layout at 1280x720 and 1600x720
-	var err_16_9 := await _check_no_overlaps(main_inst, Vector2i(1280, 720))
-	if not err_16_9.is_empty():
+	# POLISH #4: verify all 5 screens at BOTH 1280x720 and 1600x720
+	for vp_size in [Vector2i(1280, 720), Vector2i(1600, 720)]:
+		for scr in [0, 1, 2, 3, 4]:
+			var layout_err := await _check_screen_layout(main_inst, scr, vp_size)
+			if not layout_err.is_empty():
+				main_inst.queue_free()
+				_fail("POLISH #4 layout: " + layout_err)
+				return
+
+	# POLISH #2: Talking Tom petting test on GatunoCharacter
+	main_inst.navigate_to(4) # Screen.PET_GATUNO
+	await get_tree().process_frame
+	var progress_events: Array[Array] = []
+	var completed_zones: Array[String] = []
+	gatuno.pet_progress_changed.connect(func(ratio: float, zone: String) -> void:
+		progress_events.append([ratio, zone])
+	)
+	gatuno.pet_completed.connect(func(zone: String) -> void:
+		completed_zones.append(zone)
+	)
+
+	var g_size := gatuno.size
+	var head_pos := Vector2(g_size.x * 0.5, g_size.y * 0.25)
+	var belly_pos := Vector2(g_size.x * 0.5, g_size.y * 0.72)
+	for step in range(6):
+		gatuno.rub_pet(head_pos if step % 2 == 0 else belly_pos, 65.0)
+	await get_tree().process_frame
+
+	if progress_events.is_empty():
 		main_inst.queue_free()
-		_fail("layout 1280x720: " + err_16_9)
+		_fail("POLISH #2: pet_progress_changed never fired")
 		return
-	var mia_rect := mia.get_global_rect()
-	var gatuno_rect := gatuno.get_global_rect()
-	var mia_bottom := mia_rect.position.y + mia_rect.size.y
-	var gatuno_bottom := gatuno_rect.position.y + gatuno_rect.size.y
-	if mia_bottom < 590.0 or gatuno_bottom < 590.0:
+	if completed_zones.is_empty():
 		main_inst.queue_free()
-		_fail("floor-grounding 1280x720: mia_bottom=%.1f gatuno_bottom=%.1f (< 590.0)" % [mia_bottom, gatuno_bottom])
+		_fail("POLISH #2: pet_completed never fired after >=360px rub_pet")
 		return
-	if absf(mia_bottom - gatuno_bottom) > 6.0:
+	if gatuno.get_pet_progress() != 0.0:
 		main_inst.queue_free()
-		_fail("floor-grounding 1280x720: mia_bottom=%.1f vs gatuno_bottom=%.1f (diff > 6.0)" % [mia_bottom, gatuno_bottom])
+		_fail("POLISH #2: pet_meter did not reset after completion")
 		return
-	var err_20_9 := await _check_no_overlaps(main_inst, Vector2i(1600, 720))
-	if not err_20_9.is_empty():
+	gatuno.trigger_treat_reaction()
+	if gatuno.get_state() != GatunoCharacter.State.CHEER:
 		main_inst.queue_free()
-		_fail("layout 1600x720: " + err_20_9)
+		_fail("POLISH #2: trigger_treat_reaction did not set State.CHEER")
 		return
 
+	AudioManager.stop_voice()
 	main_inst.queue_free()
 
-	# Verify AudioManager SFX wav (GOD-01 + GOD-02 clap_highfive) + quiet gate
-	for sfx_name in ["btn_pop", "star_chime", "coin_bling", "meow_soft", "clap_highfive"]:
+	# Verify AudioManager SFX wav (GOD-01 + GOD-02 + POLISH #1 purr_soft) + quiet gate
+	for sfx_name in ["btn_pop", "star_chime", "coin_bling", "meow_soft", "clap_highfive", "purr_soft"]:
 		if not AudioManager.play_sfx_wav(sfx_name):
 			_fail("play_sfx_wav failed for " + sfx_name)
 			return
@@ -263,12 +399,52 @@ func _run_smoke() -> void:
 		_fail("GOD-02: SttBridge simulate_error failed")
 		return
 
-	# GOD-02: ChatSessionController pure helpers + anti-stall + 6-block mock session
+	# GOD-02 + POLISH #3: ChatSessionController pure helpers + split_into_tts_chunks + chunked TTFA + 6-block session
 	var ctrl := ChatSessionController.new()
 	ctrl.stt_bridge = stt
 	ctrl.skip_audio_wait_for_tests = true
 	add_child(ctrl)
 	await get_tree().process_frame
+
+	var chunks := ctrl.split_into_tts_chunks("¡Qué emoción en el castillo! ¿Eliges un mapa o una estrella?")
+	if chunks.size() != 2 or chunks[0] != "¡Qué emoción en el castillo!" or chunks[1] != "¿Eliges un mapa o una estrella?":
+		_fail("POLISH #3: split_into_tts_chunks mismatch: " + str(chunks))
+		return
+
+	# Verify send_turn plays chunk 1 before chunk 2 finishes
+	var sample_mp3 := FileAccess.get_file_as_bytes("res://assets/audio/fx/chat_claro.mp3")
+	var chunk_events: Array[String] = []
+	var voice_order_conn := func(lbl: String) -> void:
+		if lbl.begins_with("tts:chat:"):
+			chunk_events.append("play:" + lbl)
+	AudioManager.voice_started.connect(voice_order_conn)
+	ctrl.chat_transport = func(_text: String, _opts: Dictionary) -> Dictionary:
+		return {
+			"ok": true,
+			"status": 200,
+			"text": "¡Qué emoción en el castillo! ¿Eliges un mapa o una estrella?",
+			"error": "",
+			"elapsed_ms": 2,
+		}
+	ctrl.tts_transport = func(chunk_text: String) -> Dictionary:
+		chunk_events.append("fetch:" + chunk_text)
+		return {
+			"ok": true,
+			"status": 200,
+			"bytes": sample_mp3,
+			"cached": false,
+			"error": "",
+			"elapsed_ms": 2,
+		}
+	await ctrl.send_turn("Un mapa")
+	AudioManager.voice_started.disconnect(voice_order_conn)
+	var idx_play0 := chunk_events.find("play:tts:chat:0")
+	var idx_fetch1 := chunk_events.find("fetch:¿Eliges un mapa o una estrella?")
+	var idx_play1 := chunk_events.find("play:tts:chat:1")
+	if idx_play0 == -1 or idx_fetch1 == -1 or idx_play1 == -1 or not (idx_play0 < idx_fetch1 and idx_fetch1 < idx_play1):
+		_fail("POLISH #3: chunk 1 did not play before chunk 2 finished: " + str(chunk_events))
+		return
+	ctrl.reset_session()
 
 	var cloze := ctrl.extract_cloze_options("Caminamos por el castillo. ¿Un árbol mágico o una flor brillante?")
 	if cloze.size() != 2 or cloze[0] != "Un árbol mágico" or cloze[1] != "una flor brillante":
@@ -613,5 +789,5 @@ func _run_smoke() -> void:
 	if FileAccess.file_exists(smoke_prog_path):
 		DirAccess.remove_absolute(abs_prog_path)
 
-	print("SMOKE GOD-03: PASS")
+	print("SMOKE GOD-03-POLISH: PASS")
 	get_tree().quit(0)

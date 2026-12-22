@@ -65,29 +65,14 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="DiagButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD"]
-custom_minimum_size = Vector2(112, 52)
+[node name="HomeButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD"]
+visible = false
+custom_minimum_size = Vector2(68, 54)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "⚙️ Diag"
+theme_override_font_sizes/font_size = 22
+text = "🏠"
 script = ExtResource("3_cbtn")
-accent_color = Color(0.32, 0.36, 0.56, 1)
-
-[node name="ModeButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD"]
-custom_minimum_size = Vector2(146, 52)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "📚 Practicar"
-script = ExtResource("3_cbtn")
-accent_color = Color(0.55, 0.42, 0.96, 1)
-
-[node name="PhotoButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD"]
-custom_minimum_size = Vector2(118, 52)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "📷 Foto"
-script = ExtResource("3_cbtn")
-accent_color = Color(0.16, 0.72, 0.86, 1)
+accent_color = Color(0.28, 0.62, 0.94, 1)
 
 [node name="SpacerLeft" type="Control" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD"]
 layout_mode = 2
@@ -117,6 +102,42 @@ max_value = 3.0
 step = 1.0
 show_percentage = false
 
+[node name="PracticeProgressPill" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD"]
+visible = false
+custom_minimum_size = Vector2(220, 52)
+layout_mode = 2
+
+[node name="PracticeProgressLabel" type="Label" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/PracticeProgressPill"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Pregunta 1 / 6"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PetMeterBar" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD"]
+visible = false
+custom_minimum_size = Vector2(280, 52)
+layout_mode = 2
+
+[node name="PetMeterHBox" type="HBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/PetMeterBar"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="PetMeterLabel" type="Label" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/PetMeterBar/PetMeterHBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "💖 Cariño"
+vertical_alignment = 1
+
+[node name="PetProgressBar" type="ProgressBar" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/PetMeterBar/PetMeterHBox"]
+custom_minimum_size = Vector2(140, 18)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 100.0
+step = 1.0
+show_percentage = false
+
 [node name="SpacerRight" type="Control" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -133,6 +154,14 @@ text = "🪙 0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="DiagButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/TopHUD"]
+custom_minimum_size = Vector2(56, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "⚙️"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.32, 0.36, 0.56, 1)
+
 [node name="Stage" type="Control" parent="Center/SafeZone/SafeMargin/LayoutVBox"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -142,7 +171,7 @@ mouse_filter = 2
 layout_mode = 1
 anchor_left = 0.05
 anchor_top = 0.06
-anchor_right = 0.35
+anchor_right = 0.34
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -152,7 +181,7 @@ script = ExtResource("4_mia")
 layout_mode = 1
 anchor_left = 0.35
 anchor_top = 0.56
-anchor_right = 0.52
+anchor_right = 0.51
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -163,7 +192,7 @@ visible = false
 layout_mode = 1
 anchor_left = 0.33
 anchor_top = 0.42
-anchor_right = 0.54
+anchor_right = 0.53
 anchor_bottom = 0.54
 grow_horizontal = 2
 grow_vertical = 2
@@ -177,32 +206,142 @@ text = "🐱 ¡Miau! ♥"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ChoiceCards" type="VBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage"]
+[node name="HomeGrid" type="GridContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage"]
 layout_mode = 1
-anchor_left = 0.55
-anchor_top = 0.14
+anchor_left = 0.54
+anchor_top = 0.10
 anchor_right = 0.98
-anchor_bottom = 0.86
+anchor_bottom = 0.88
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 2
+
+[node name="HubChatCard" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid"]
+custom_minimum_size = Vector2(190, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 24
+text = "💬
+Hablar"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.98, 0.70, 0.20, 1)
+
+[node name="HubPracticeCard" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid"]
+custom_minimum_size = Vector2(190, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 24
+text = "⭐
+Practicar"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.55, 0.42, 0.96, 1)
+
+[node name="HubHomeworkCard" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid"]
+custom_minimum_size = Vector2(190, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 24
+text = "📷
+Deberes"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.16, 0.72, 0.88, 1)
+
+[node name="HubPetCard" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid"]
+custom_minimum_size = Vector2(190, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 24
+text = "🐾
+Gatuno"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.96, 0.42, 0.58, 1)
+
+[node name="RightArea" type="VBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage"]
+visible = false
+layout_mode = 1
+anchor_left = 0.54
+anchor_top = 0.04
+anchor_right = 0.98
+anchor_bottom = 0.94
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="PracticeQuestionCard" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea"]
+visible = false
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+
+[node name="PracticeQuestionLabel" type="Label" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/PracticeQuestionCard"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "¿Cuál es la respuesta?"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ChoiceCards" type="VBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="ChoiceCard1" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards"]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 22
+text = "🗺️ Un mapa"
+autowrap_mode = 3
+script = ExtResource("3_cbtn")
+accent_color = Color(0.98, 0.72, 0.2, 1)
+
+[node name="ChoiceCard2" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards"]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 22
+text = "⭐ Una estrella"
+autowrap_mode = 3
+script = ExtResource("3_cbtn")
+accent_color = Color(0.55, 0.42, 0.96, 1)
+
+[node name="HomeworkCards" type="VBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage"]
+visible = false
+layout_mode = 1
+anchor_left = 0.54
+anchor_top = 0.12
+anchor_right = 0.98
+anchor_bottom = 0.88
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 20
 alignment = 1
 
-[node name="ChoiceCard1" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/ChoiceCards"]
-custom_minimum_size = Vector2(0, 110)
+[node name="HomeworkPhotoCard" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards"]
+custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_font_sizes/font_size = 28
-text = "🗺️ Un mapa"
+theme_override_font_sizes/font_size = 24
+text = "📝 Ayuda con deber"
+autowrap_mode = 3
 script = ExtResource("3_cbtn")
-accent_color = Color(0.98, 0.72, 0.2, 1)
+accent_color = Color(0.16, 0.78, 0.88, 1)
 
-[node name="ChoiceCard2" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/ChoiceCards"]
-custom_minimum_size = Vector2(0, 110)
+[node name="ExamPhotoCard" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards"]
+custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_font_sizes/font_size = 28
-text = "⭐ Una estrella"
+theme_override_font_sizes/font_size = 24
+text = "🧪 Crear práctica"
+autowrap_mode = 3
 script = ExtResource("3_cbtn")
 accent_color = Color(0.55, 0.42, 0.96, 1)
 
@@ -220,6 +359,7 @@ theme_override_constants/separation = 12
 alignment = 1
 
 [node name="EnergyBar" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
+visible = false
 custom_minimum_size = Vector2(168, 52)
 layout_mode = 2
 size_flags_vertical = 4
@@ -265,6 +405,16 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 
+[node name="TreatButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
+visible = false
+custom_minimum_size = Vector2(146, 58)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 20
+text = "🐟 Premio"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.98, 0.58, 0.24, 1)
+
 [node name="SubtitleBar" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
 custom_minimum_size = Vector2(360, 66)
 layout_mode = 2
@@ -274,12 +424,13 @@ size_flags_vertical = 4
 [node name="SubtitleLabel" type="Label" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/SubtitleBar"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
-text = "¡Hola! Soy Mía. ¿Qué encontramos en el castillo?"
+text = "¡Hola! ¿Qué hacemos hoy?"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="MicButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
+visible = false
 custom_minimum_size = Vector2(156, 64)
 layout_mode = 2
 size_flags_vertical = 4
@@ -288,7 +439,18 @@ text = "🎙️ Hablar"
 script = ExtResource("3_cbtn")
 accent_color = Color(0.08, 0.78, 0.88, 1)
 
+[node name="HintButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
+visible = false
+custom_minimum_size = Vector2(136, 58)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 20
+text = "💡 Pista"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.98, 0.78, 0.2, 1)
+
 [node name="QuickActions" type="HBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
+visible = false
 custom_minimum_size = Vector2(114, 54)
 layout_mode = 2
 size_flags_vertical = 4
@@ -305,16 +467,6 @@ text = "✋"
 script = ExtResource("3_cbtn")
 accent_color = Color(0.98, 0.56, 0.24, 1)
 
-[node name="HintButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions"]
-visible = false
-custom_minimum_size = Vector2(52, 52)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_font_sizes/font_size = 22
-text = "💡"
-script = ExtResource("3_cbtn")
-accent_color = Color(0.98, 0.78, 0.2, 1)
-
 [node name="TypeButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions"]
 custom_minimum_size = Vector2(52, 52)
 layout_mode = 2
@@ -323,6 +475,16 @@ theme_override_font_sizes/font_size = 22
 text = "⌨️"
 script = ExtResource("3_cbtn")
 accent_color = Color(0.45, 0.42, 0.68, 1)
+
+[node name="PetHighFiveButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow"]
+visible = false
+custom_minimum_size = Vector2(148, 58)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 20
+text = "✋ Patita"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.98, 0.56, 0.24, 1)
 
 [node name="DiagOverlay" type="ColorRect" parent="."]
 visible = false
@@ -571,73 +733,6 @@ accent_color = Color(0.16, 0.82, 0.62, 1)
 custom_minimum_size = Vector2(180, 52)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "✖ Cerrar"
-script = ExtResource("3_cbtn")
-accent_color = Color(0.45, 0.42, 0.56, 1)
-
-[node name="PhotoOverlay" type="ColorRect" parent="."]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.06, 0.04, 0.12, 0.72)
-
-[node name="PhotoCenter" type="CenterContainer" parent="PhotoOverlay"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="PhotoPanel" type="PanelContainer" parent="PhotoOverlay/PhotoCenter"]
-custom_minimum_size = Vector2(520, 0)
-layout_mode = 2
-
-[node name="PhotoVBox" type="VBoxContainer" parent="PhotoOverlay/PhotoCenter/PhotoPanel"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="PhotoTitle" type="Label" parent="PhotoOverlay/PhotoCenter/PhotoPanel/PhotoVBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "📷 Foto del deber o prueba"
-horizontal_alignment = 1
-
-[node name="HomeworkPhotoButton" type="Button" parent="PhotoOverlay/PhotoCenter/PhotoPanel/PhotoVBox"]
-custom_minimum_size = Vector2(400, 54)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 18
-text = "📝 Ayuda con deber (foto)"
-script = ExtResource("3_cbtn")
-accent_color = Color(0.16, 0.78, 0.88, 1)
-
-[node name="ExamPhotoButton" type="Button" parent="PhotoOverlay/PhotoCenter/PhotoPanel/PhotoVBox"]
-custom_minimum_size = Vector2(400, 54)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 18
-text = "🧪 Crear práctica de prueba (foto)"
-script = ExtResource("3_cbtn")
-accent_color = Color(0.55, 0.42, 0.96, 1)
-
-[node name="PhotoStatusLabel" type="Label" parent="PhotoOverlay/PhotoCenter/PhotoPanel/PhotoVBox"]
-custom_minimum_size = Vector2(460, 56)
-layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "Elige una foto de tu deber o prueba."
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="ClosePhotoButton" type="Button" parent="PhotoOverlay/PhotoCenter/PhotoPanel/PhotoVBox"]
-custom_minimum_size = Vector2(200, 48)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 18
 text = "✖ Cerrar"
 script = ExtResource("3_cbtn")
 accent_color = Color(0.45, 0.42, 0.56, 1)

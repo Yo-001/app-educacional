@@ -5,6 +5,11 @@ const MAX_TTS_CACHE := 40
 
 var base_url: String = DEFAULT_BASE_URL
 var _tts_cache: Dictionary = {}
+var _tts_inflight: Dictionary = {}
+
+
+class _InflightTts extends RefCounted:
+	signal completed(res: Dictionary)
 
 
 func _make_http(timeout_s: float = 15.0) -> HTTPRequest:
@@ -119,6 +124,17 @@ func send_chat(text: String, opts: Dictionary = {}) -> Dictionary:
 	}
 
 
+func warm_tts() -> void:
+	prefetch_tts("Hola")
+
+
+func prefetch_tts(text: String) -> void:
+	var key := text.strip_edges()
+	if key.is_empty() or _tts_cache.has(key) or _tts_inflight.has(key):
+		return
+	fetch_tts_mp3(key)
+
+
 func fetch_tts_mp3(text: String) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	var key := text.strip_edges()
@@ -143,12 +159,22 @@ func fetch_tts_mp3(text: String) -> Dictionary:
 			"elapsed_ms": Time.get_ticks_msec() - t0,
 		}
 
+	if _tts_inflight.has(key):
+		var existing: _InflightTts = _tts_inflight[key]
+		var shared_res: Dictionary = await existing.completed
+		var copy_res := shared_res.duplicate()
+		copy_res["elapsed_ms"] = Time.get_ticks_msec() - t0
+		return copy_res
+
+	var inflight := _InflightTts.new()
+	_tts_inflight[key] = inflight
+
 	var http := _make_http(25.0)
 	var url := base_url.rstrip("/") + "/tts?text=" + key.uri_encode()
 	var err := http.request(url, PackedStringArray(), HTTPClient.METHOD_GET)
 	if err != OK:
 		http.queue_free()
-		return {
+		var err_res := {
 			"ok": false,
 			"status": 0,
 			"bytes": PackedByteArray(),
@@ -156,6 +182,9 @@ func fetch_tts_mp3(text: String) -> Dictionary:
 			"error": "request_error_%d" % err,
 			"elapsed_ms": Time.get_ticks_msec() - t0,
 		}
+		_tts_inflight.erase(key)
+		inflight.completed.emit(err_res)
+		return err_res
 
 	var res: Array = await http.request_completed
 	http.queue_free()
@@ -166,7 +195,7 @@ func fetch_tts_mp3(text: String) -> Dictionary:
 	var elapsed_ms := Time.get_ticks_msec() - t0
 
 	if result != HTTPRequest.RESULT_SUCCESS:
-		return {
+		var fail_res := {
 			"ok": false,
 			"status": status,
 			"bytes": PackedByteArray(),
@@ -174,9 +203,12 @@ func fetch_tts_mp3(text: String) -> Dictionary:
 			"error": "http_result_%d" % result,
 			"elapsed_ms": elapsed_ms,
 		}
+		_tts_inflight.erase(key)
+		inflight.completed.emit(fail_res)
+		return fail_res
 
 	if status != 200 or body.size() <= 256:
-		return {
+		var invalid_res := {
 			"ok": false,
 			"status": status,
 			"bytes": PackedByteArray(),
@@ -184,13 +216,16 @@ func fetch_tts_mp3(text: String) -> Dictionary:
 			"error": "invalid_tts_response_status_%d_bytes_%d" % [status, body.size()],
 			"elapsed_ms": elapsed_ms,
 		}
+		_tts_inflight.erase(key)
+		inflight.completed.emit(invalid_res)
+		return invalid_res
 
 	if _tts_cache.size() >= MAX_TTS_CACHE:
 		var oldest_key: Variant = _tts_cache.keys()[0]
 		_tts_cache.erase(oldest_key)
 	_tts_cache[key] = body
 
-	return {
+	var ok_res := {
 		"ok": true,
 		"status": status,
 		"bytes": body,
@@ -198,6 +233,9 @@ func fetch_tts_mp3(text: String) -> Dictionary:
 		"error": "",
 		"elapsed_ms": elapsed_ms,
 	}
+	_tts_inflight.erase(key)
+	inflight.completed.emit(ok_res)
+	return ok_res
 
 
 func _post_json(endpoint: String, payload: Dictionary, timeout_s: float = 45.0) -> Dictionary:

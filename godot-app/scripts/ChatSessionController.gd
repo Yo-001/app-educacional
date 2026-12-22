@@ -18,7 +18,7 @@ const STALL_STAGE1_SEC := 5
 const STALL_STAGE2_SEC := 11
 
 const SOFT_CLOSE_DIRECTIVE := "Último turno de energía: cierra el cuento con cariño y propone descansar un poquito, sin cortar de golpe."
-const CLOZE_DIRECTIVE := "Cuento guiado: 1 frase corta y termina con 2 opciones simples '¿X o Y?' (ej: ¿un oso o un gato?)."
+const CLOZE_DIRECTIVE := "Cuento guiado: 1 frase muy corta (máx 14 palabras) y termina con '¿X o Y?' (ej: ¿un oso o un gato?)."
 
 var chat_transport: Callable
 var tts_transport: Callable
@@ -144,6 +144,63 @@ func pick_emoji_for_opt(opt_text: String, idx: int) -> String:
 	return "🌟" if idx == 0 else "🎈"
 
 
+func split_into_tts_chunks(text: String) -> Array[String]:
+	var clean := text.strip_edges()
+	if clean.is_empty():
+		return []
+	if clean.length() <= 45:
+		return [clean]
+
+	var parts: Array[String] = []
+	var re := RegEx.create_from_string("[^.!?]+[.!?]+")
+	if re != null:
+		var last_end := 0
+		for m in re.search_all(clean):
+			var seg := m.get_string().strip_edges()
+			if not seg.is_empty():
+				parts.append(seg)
+			last_end = m.get_end()
+		if last_end < clean.length():
+			var tail_rem := clean.substr(last_end).strip_edges()
+			if not tail_rem.is_empty():
+				parts.append(tail_rem)
+
+	if parts.size() <= 1:
+		return [clean]
+	if parts.size() == 2:
+		return [parts[0], parts[1]]
+
+	var head := " ".join(parts.slice(0, parts.size() - 1))
+	var tail := parts[parts.size() - 1]
+	return [head, tail]
+
+
+func _fetch_tts_chunk(chunk_text: String) -> Variant:
+	if tts_transport.is_valid():
+		return await tts_transport.call(chunk_text)
+	elif has_node("/root/ApiClient"):
+		return await ApiClient.fetch_tts_mp3(chunk_text)
+	return {}
+
+
+func _play_tts_chunk_and_wait(tts_res: Variant, label: String, epoch: int) -> void:
+	if tts_res is Dictionary and bool(tts_res.get("ok", false)):
+		var bytes: PackedByteArray = tts_res.get("bytes", PackedByteArray())
+		if bytes.size() > 64 and has_node("/root/AudioManager"):
+			var played := AudioManager.play_mp3_bytes(bytes, label)
+			if played and not skip_audio_wait_for_tests:
+				while AudioManager.is_voice_busy():
+					await AudioManager.voice_finished
+					if epoch != _turn_epoch or not is_inside_tree():
+						return
+			elif skip_audio_wait_for_tests and AudioManager.is_voice_busy():
+				AudioManager.stop_voice()
+		elif has_node("/root/AudioManager") and AudioManager.is_bridge_playing():
+			AudioManager.stop_voice()
+	elif has_node("/root/AudioManager") and AudioManager.is_bridge_playing():
+		AudioManager.stop_voice()
+
+
 func send_turn(user_text: String) -> void:
 	var clean_text := user_text.strip_edges()
 	if clean_text.is_empty():
@@ -162,6 +219,7 @@ func send_turn(user_text: String) -> void:
 	_bridge_idx += 1
 	if has_node("/root/AudioManager"):
 		AudioManager.play_bridge_fx(bridge_key)
+	subtitle_updated.emit("✨ Mía está pensando el cuento...")
 
 	var opts := {
 		"name": "Maitê",
@@ -201,33 +259,33 @@ func send_turn(user_text: String) -> void:
 	var opt2 := cloze_opts[1]
 	var label1 := "%s %s" % [pick_emoji_for_opt(opt1, 0), opt1]
 	var label2 := "%s %s" % [pick_emoji_for_opt(opt2, 1), opt2]
-	subtitle_updated.emit(reply_text)
-	choices_updated.emit(label1, opt1, label2, opt2)
 
 	epoch = _set_state(TurnState.MIA_SPEAKING)
 
-	var tts_res: Variant = {}
-	if tts_transport.is_valid():
-		tts_res = await tts_transport.call(reply_text)
-	elif has_node("/root/ApiClient"):
-		tts_res = await ApiClient.fetch_tts_mp3(reply_text)
+	var chunks := split_into_tts_chunks(reply_text)
+	if chunks.is_empty():
+		chunks = [reply_text]
+	if chunks.size() > 1 and not tts_transport.is_valid() and has_node("/root/ApiClient"):
+		ApiClient.prefetch_tts(chunks[1])
 
+	var first_tts: Variant = await _fetch_tts_chunk(chunks[0])
 	if epoch != _turn_epoch or not is_inside_tree():
 		return
 
-	if tts_res is Dictionary and bool(tts_res.get("ok", false)):
-		var bytes: PackedByteArray = tts_res.get("bytes", PackedByteArray())
-		if bytes.size() > 64 and has_node("/root/AudioManager"):
-			var played := AudioManager.play_mp3_bytes(bytes, "tts:chat")
-			if played and not skip_audio_wait_for_tests:
-				while AudioManager.is_voice_busy():
-					await AudioManager.voice_finished
-					if epoch != _turn_epoch or not is_inside_tree():
-						return
-			elif skip_audio_wait_for_tests and AudioManager.is_voice_busy():
-				AudioManager.stop_voice()
-	elif has_node("/root/AudioManager") and AudioManager.is_bridge_playing():
-		AudioManager.stop_voice()
+	subtitle_updated.emit(reply_text)
+	choices_updated.emit(label1, opt1, label2, opt2)
+
+	await _play_tts_chunk_and_wait(first_tts, "tts:chat:0", epoch)
+	if epoch != _turn_epoch or not is_inside_tree():
+		return
+
+	for i in range(1, chunks.size()):
+		var next_tts: Variant = await _fetch_tts_chunk(chunks[i])
+		if epoch != _turn_epoch or not is_inside_tree():
+			return
+		await _play_tts_chunk_and_wait(next_tts, "tts:chat:%d" % i, epoch)
+		if epoch != _turn_epoch or not is_inside_tree():
+			return
 
 	if epoch != _turn_epoch or not is_inside_tree():
 		return

@@ -59,6 +59,7 @@ func _ensure_sprite() -> void:
 	_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sprite.modulate = Color(1.0, 0.97, 0.93, 1.0)
 
 
 func _load_texture() -> void:
