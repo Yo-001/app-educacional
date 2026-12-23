@@ -1,10 +1,16 @@
 extends Control
 
-enum Screen { HOME, CHAT, PRACTICE, HOMEWORK, PET_GATUNO }
+enum Screen { HOME, CHAT, STORY, PRACTICE, HOMEWORK, PET_GATUNO }
 
 const BG_PATH := "res://assets/bg/castle_room.jpg"
 const DARK_OUTLINE := Color(0.14, 0.10, 0.22, 1.0)
 const PILL_BG := Color(0.16, 0.12, 0.28, 0.88)
+const FOOD_ITEMS: Array[Dictionary] = [
+	{"id": "fish", "label": "🐟 Pescado", "model": "res://assets/models/food_fish.glb"},
+	{"id": "tuna", "label": "🥫 Atún", "model": "res://assets/models/food_tuna.glb"},
+	{"id": "treat", "label": "🍪 Galleta", "model": "res://assets/models/food_treat.glb"},
+	{"id": "milk", "label": "🥛 Leche", "model": "res://assets/models/food_milk.glb"},
+]
 
 @onready var background: TextureRect = $Background
 @onready var home_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/HomeButton
@@ -23,20 +29,35 @@ const PILL_BG := Color(0.16, 0.12, 0.28, 0.88)
 @onready var gatuno: GatunoCharacter = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoCharacter
 @onready var gatuno_bubble: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoBubble
 @onready var gatuno_bubble_label: Label = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoBubble/BubbleLabel
-@onready var home_grid: GridContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid
-@onready var hub_chat_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid/HubChatCard
-@onready var hub_practice_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid/HubPracticeCard
-@onready var hub_homework_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid/HubHomeworkCard
-@onready var hub_pet_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid/HubPetCard
+@onready var home_panel: VBoxContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel
+@onready var hub_chat_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HubChatCard
+@onready var home_grid: GridContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid
+@onready var hub_story_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid/HubStoryCard
+@onready var hub_practice_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid/HubPracticeCard
+@onready var hub_homework_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid/HubHomeworkCard
+@onready var hub_pet_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid/HubPetCard
 @onready var right_area: VBoxContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea
+@onready var section_header_card: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/SectionHeaderCard
+@onready var section_title_label: Label = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/SectionHeaderCard/SectionHeaderVBox/SectionTitleLabel
+@onready var section_prompt_label: Label = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/SectionHeaderCard/SectionHeaderVBox/SectionPromptLabel
 @onready var practice_question_card: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/PracticeQuestionCard
 @onready var practice_question_label: Label = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/PracticeQuestionCard/PracticeQuestionLabel
+@onready var free_chat_card: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/FreeChatCard
+@onready var free_chat_title_label: Label = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/FreeChatCard/FreeChatVBox/FreeChatTitleLabel
+@onready var free_chat_reply_label: Label = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/FreeChatCard/FreeChatVBox/FreeChatReplyLabel
+@onready var big_mic_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/FreeChatCard/FreeChatVBox/BigMicButton
 @onready var choice_cards: VBoxContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards
 @onready var choice_card_1: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards/ChoiceCard1
 @onready var choice_card_2: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards/ChoiceCard2
 @onready var homework_cards: VBoxContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards
+@onready var homework_header_card: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards/HomeworkHeaderCard
+@onready var homework_title_label: Label = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards/HomeworkHeaderCard/HomeworkHeaderVBox/HomeworkTitleLabel
+@onready var homework_sub_label: Label = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards/HomeworkHeaderCard/HomeworkHeaderVBox/HomeworkSubLabel
 @onready var homework_photo_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards/HomeworkPhotoCard
 @onready var exam_photo_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards/ExamPhotoCard
+@onready var food_tray_panel: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/FoodTrayPanel
+@onready var food_tray_title: Label = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/FoodTrayPanel/FoodTrayVBox/FoodTrayTitle
+@onready var food_items_list: VBoxContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/FoodTrayPanel/FoodTrayVBox/FoodItemsList
 
 @onready var energy_bar: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar
 @onready var energy_blocks_box: HBoxContainer = $Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar/EnergyBlocks
@@ -56,6 +77,11 @@ const PILL_BG := Color(0.16, 0.12, 0.28, 0.88)
 @onready var local_fx_button: CartoonButton = $DiagOverlay/DiagCenter/DiagPanel/DiagVBox/LocalFxButton
 @onready var tts_button: CartoonButton = $DiagOverlay/DiagCenter/DiagPanel/DiagVBox/TtsButton
 @onready var status_label: Label = $DiagOverlay/DiagCenter/DiagPanel/DiagVBox/StatusLabel
+@onready var family_code_edit: LineEdit = $DiagOverlay/DiagCenter/DiagPanel/DiagVBox/FamilyCodeEdit
+@onready var gen_family_code_button: CartoonButton = $DiagOverlay/DiagCenter/DiagPanel/DiagVBox/GenFamilyCodeButton
+@onready var sync_now_button: CartoonButton = $DiagOverlay/DiagCenter/DiagPanel/DiagVBox/SyncNowButton
+@onready var copy_parent_link_button: CartoonButton = $DiagOverlay/DiagCenter/DiagPanel/DiagVBox/CopyParentLinkButton
+@onready var sync_status_label: Label = $DiagOverlay/DiagCenter/DiagPanel/DiagVBox/SyncStatusLabel
 @onready var close_diag_button: CartoonButton = $DiagOverlay/DiagCenter/DiagPanel/DiagVBox/CloseDiagButton
 
 @onready var high_five_overlay: ColorRect = $HighFiveOverlay
@@ -87,24 +113,32 @@ var _choice_1_value: String = "Un mapa"
 var _choice_2_value: String = "Una estrella"
 var _bubble_seq: int = 0
 var _celebration_seq: int = 0
+var _dragging_food_id: String = ""
+var _dragged_food_preview: SubViewportContainer
+var _dragged_food_pivot: Node3D
+var _dragged_food_models: Dictionary = {}
+var _food_spin_pivots: Array[Node3D] = []
 
 var stt_bridge: SttBridge
 var chat_controller: ChatSessionController
 var progress_store: ProgressStore
 var exercise_bank: ExerciseBank
 var practice_controller: PracticeController
+var family_sync: FamilySyncManager
 var _stall_timer: Timer
 
 
 func _ready() -> void:
 	_ensure_background_texture()
 	_apply_hud_styles()
+	_setup_food_tray()
 	_setup_practice_runtime()
 	_setup_chat_runtime()
 	_refresh_hud()
 
 	home_button.pressed.connect(func() -> void: navigate_to(Screen.HOME))
 	hub_chat_card.pressed.connect(func() -> void: navigate_to(Screen.CHAT))
+	hub_story_card.pressed.connect(func() -> void: navigate_to(Screen.STORY))
 	hub_practice_card.pressed.connect(func() -> void: navigate_to(Screen.PRACTICE))
 	hub_homework_card.pressed.connect(func() -> void: navigate_to(Screen.HOMEWORK))
 	hub_pet_card.pressed.connect(func() -> void: navigate_to(Screen.PET_GATUNO))
@@ -112,15 +146,17 @@ func _ready() -> void:
 	choice_card_1.pressed.connect(_on_choice_1_pressed)
 	choice_card_2.pressed.connect(_on_choice_2_pressed)
 	mic_button.pressed.connect(_on_mic_pressed)
+	big_mic_button.pressed.connect(_on_mic_pressed)
 	high_five_button.pressed.connect(_on_quick_high_five_pressed)
 	hint_button.pressed.connect(_on_hint_pressed)
 	type_button.pressed.connect(_on_type_button_pressed)
 	treat_button.pressed.connect(_on_treat_pressed)
-	pet_high_five_button.pressed.connect(_on_quick_high_five_pressed)
+	pet_high_five_button.pressed.connect(_on_pet_high_five_pressed)
 
 	gatuno.petted.connect(_on_gatuno_petted)
 	gatuno.pet_progress_changed.connect(_on_gatuno_pet_progress_changed)
 	gatuno.pet_completed.connect(_on_gatuno_pet_completed)
+	gatuno.food_eaten.connect(_on_gatuno_food_eaten)
 
 	homework_photo_card.pressed.connect(_on_homework_photo_pressed)
 	exam_photo_card.pressed.connect(_on_exam_photo_pressed)
@@ -131,6 +167,10 @@ func _ready() -> void:
 	health_button.pressed.connect(_on_health_pressed)
 	local_fx_button.pressed.connect(_on_local_fx_pressed)
 	tts_button.pressed.connect(_on_tts_pressed)
+	gen_family_code_button.pressed.connect(_on_gen_family_code_pressed)
+	sync_now_button.pressed.connect(_on_sync_now_pressed)
+	copy_parent_link_button.pressed.connect(_on_copy_parent_link_pressed)
+	family_code_edit.text_submitted.connect(_on_family_code_submitted)
 
 	high_five_hand_button.pressed.connect(_on_high_five_hand_pressed)
 	close_high_five_button.pressed.connect(_on_high_five_close)
@@ -147,6 +187,8 @@ func _ready() -> void:
 	if DisplayServer.get_name() != "headless":
 		ApiClient.warm_tts()
 	_run_health_check()
+	if progress_store != null and not progress_store.get_family_code().is_empty():
+		_run_family_sync(progress_store.get_family_code(), true)
 
 
 func get_current_screen() -> Screen:
@@ -159,42 +201,49 @@ func navigate_to(screen: Screen) -> void:
 	if _current_screen != screen and AudioManager.is_voice_busy():
 		AudioManager.stop_voice()
 
+	_cancel_food_drag()
 	_current_screen = screen
 
 	home_button.visible = (screen != Screen.HOME)
 	diag_button.visible = (screen == Screen.HOME)
-	stars_bar.visible = (screen == Screen.HOME or screen == Screen.CHAT or screen == Screen.HOMEWORK)
+	stars_bar.visible = (screen == Screen.HOME or screen == Screen.CHAT or screen == Screen.STORY or screen == Screen.HOMEWORK)
 	practice_progress_pill.visible = (screen == Screen.PRACTICE)
 	pet_meter_bar.visible = (screen == Screen.PET_GATUNO)
 
-	home_grid.visible = (screen == Screen.HOME)
-	right_area.visible = (screen == Screen.CHAT or screen == Screen.PRACTICE)
+	home_panel.visible = (screen == Screen.HOME)
+	right_area.visible = (screen == Screen.CHAT or screen == Screen.STORY or screen == Screen.PRACTICE)
+	section_header_card.visible = (screen == Screen.STORY)
 	practice_question_card.visible = (screen == Screen.PRACTICE)
+	free_chat_card.visible = (screen == Screen.CHAT)
+	choice_cards.visible = (screen == Screen.STORY or screen == Screen.PRACTICE)
 	homework_cards.visible = (screen == Screen.HOMEWORK)
+	food_tray_panel.visible = false
 
 	mia.visible = (screen != Screen.PET_GATUNO)
 	if screen == Screen.PET_GATUNO:
-		gatuno.anchor_left = 0.28
+		gatuno.anchor_left = 0.16
 		gatuno.anchor_top = 0.14
-		gatuno.anchor_right = 0.72
-		gatuno.anchor_bottom = 1.0
-		gatuno_bubble.anchor_left = 0.36
+		gatuno.anchor_right = 0.68
+		gatuno.anchor_bottom = 0.98
+		gatuno_bubble.anchor_left = 0.27
 		gatuno_bubble.anchor_top = 0.02
-		gatuno_bubble.anchor_right = 0.64
+		gatuno_bubble.anchor_right = 0.57
 		gatuno_bubble.anchor_bottom = 0.13
 	else:
-		gatuno.anchor_left = 0.35
-		gatuno.anchor_top = 0.56
-		gatuno.anchor_right = 0.51
+		gatuno.anchor_left = 0.31
+		gatuno.anchor_top = 0.64
+		gatuno.anchor_right = 0.48
 		gatuno.anchor_bottom = 1.0
-		gatuno_bubble.anchor_left = 0.33
-		gatuno_bubble.anchor_top = 0.42
-		gatuno_bubble.anchor_right = 0.53
-		gatuno_bubble.anchor_bottom = 0.54
+		gatuno_bubble.anchor_left = 0.29
+		gatuno_bubble.anchor_top = 0.49
+		gatuno_bubble.anchor_right = 0.50
+		gatuno_bubble.anchor_bottom = 0.61
 
-	energy_bar.visible = (screen == Screen.CHAT)
-	mic_button.visible = (screen == Screen.CHAT)
-	quick_actions.visible = (screen == Screen.CHAT)
+	energy_bar.visible = (screen == Screen.STORY)
+	mic_button.visible = (screen == Screen.STORY)
+	quick_actions.visible = (screen == Screen.CHAT or screen == Screen.STORY)
+	high_five_button.visible = (screen == Screen.STORY)
+	type_button.visible = (screen == Screen.CHAT or screen == Screen.STORY)
 	hint_button.visible = (screen == Screen.PRACTICE)
 	treat_button.visible = (screen == Screen.PET_GATUNO)
 	pet_high_five_button.visible = (screen == Screen.PET_GATUNO)
@@ -204,9 +253,17 @@ func navigate_to(screen: Screen) -> void:
 		Screen.HOME:
 			subtitle_label.text = "¡Hola! ¿Qué hacemos hoy?"
 		Screen.CHAT:
+			big_mic_button.disabled = false
+			if chat_controller != null:
+				chat_controller.set_session_mode(ChatSessionController.SessionMode.FREE_CHAT)
+				chat_controller.reset_session()
+			if not AudioManager.is_voice_busy():
+				AudioManager.play_local_fx("chat_hola_maite")
+		Screen.STORY:
 			choice_card_1.disabled = false
 			choice_card_2.disabled = false
 			if chat_controller != null:
+				chat_controller.set_session_mode(ChatSessionController.SessionMode.STORY)
 				chat_controller.reset_session()
 			if not AudioManager.is_voice_busy():
 				AudioManager.play_local_fx("chat_hola_maite")
@@ -223,7 +280,7 @@ func navigate_to(screen: Screen) -> void:
 			subtitle_label.text = "Elige una foto de tu deber o prueba."
 		Screen.PET_GATUNO:
 			pet_progress_bar.value = gatuno.get_pet_progress() * 100.0
-			subtitle_label.text = "¡Acaricia a Gatuno con el dedo!"
+			subtitle_label.text = "¡Acaricia a Gatuno con el dedo o dale un premio!"
 
 
 func _setup_chat_runtime() -> void:
@@ -244,6 +301,7 @@ func _setup_chat_runtime() -> void:
 
 	chat_controller.state_changed.connect(_on_chat_state_changed)
 	chat_controller.subtitle_updated.connect(_on_chat_subtitle_updated)
+	chat_controller.prompt_updated.connect(_on_chat_prompt_updated)
 	chat_controller.choices_updated.connect(_on_chat_choices_updated)
 	chat_controller.energy_changed.connect(_on_chat_energy_changed)
 	chat_controller.rewards_earned.connect(_on_chat_rewards_earned)
@@ -279,6 +337,14 @@ func _setup_practice_runtime() -> void:
 	practice_controller.photo_reply_received.connect(_on_practice_photo_reply)
 	practice_controller.rewards_earned.connect(_on_practice_rewards_earned)
 	practice_controller.session_completed.connect(_on_practice_session_completed)
+
+	family_sync = FamilySyncManager.new()
+	family_sync.name = "FamilySyncManager"
+	add_child(family_sync)
+	family_sync.setup(progress_store, exercise_bank)
+	var saved_code := progress_store.get_family_code()
+	family_code_edit.text = saved_code
+	sync_status_label.text = "Sync familiar: %s" % saved_code if not saved_code.is_empty() else "Sync familiar: sin código"
 
 
 func _ensure_background_texture() -> void:
@@ -325,6 +391,21 @@ func _apply_hud_styles() -> void:
 
 	practice_question_card.add_theme_stylebox_override("panel", _make_pill_style(Color(0.99, 0.97, 0.91, 0.98), 22, 18, 14))
 	practice_question_label.add_theme_color_override("font_color", DARK_OUTLINE)
+
+	section_header_card.add_theme_stylebox_override("panel", _make_pill_style(Color(0.99, 0.97, 0.91, 0.98), 22, 18, 12))
+	section_title_label.add_theme_color_override("font_color", Color(0.08, 0.52, 0.34, 1.0))
+	section_prompt_label.add_theme_color_override("font_color", DARK_OUTLINE)
+
+	free_chat_card.add_theme_stylebox_override("panel", _make_pill_style(Color(0.99, 0.97, 0.91, 0.98), 24, 22, 20))
+	free_chat_title_label.add_theme_color_override("font_color", Color(0.86, 0.45, 0.08, 1.0))
+	free_chat_reply_label.add_theme_color_override("font_color", DARK_OUTLINE)
+
+	homework_header_card.add_theme_stylebox_override("panel", _make_pill_style(Color(0.99, 0.97, 0.91, 0.98), 22, 18, 12))
+	homework_title_label.add_theme_color_override("font_color", Color(0.08, 0.48, 0.68, 1.0))
+	homework_sub_label.add_theme_color_override("font_color", DARK_OUTLINE)
+
+	food_tray_panel.add_theme_stylebox_override("panel", _make_pill_style(Color(0.16, 0.12, 0.28, 0.94), 22, 14, 14))
+	food_tray_title.add_theme_color_override("font_color", Color(1.0, 0.92, 0.72, 1.0))
 
 	var overlay_style := _make_pill_style(Color(0.18, 0.13, 0.30, 0.98), 24, 24, 20)
 	diag_panel.add_theme_stylebox_override("panel", overlay_style)
@@ -426,6 +507,8 @@ func _on_mic_pressed() -> void:
 func _on_stt_listening_started() -> void:
 	mic_button.text = "🎙️ Escuchando..."
 	mic_button.accent_color = Color(0.16, 0.85, 0.62, 1.0)
+	big_mic_button.text = "🎙️ Escuchando..."
+	big_mic_button.accent_color = Color(0.16, 0.85, 0.62, 1.0)
 	subtitle_label.text = "Te escucho... dime tu respuesta"
 	chat_controller.set_listening_state(true)
 
@@ -433,6 +516,8 @@ func _on_stt_listening_started() -> void:
 func _on_stt_listening_stopped() -> void:
 	mic_button.text = "🎙️ Hablar"
 	mic_button.accent_color = Color(0.08, 0.78, 0.88, 1.0)
+	big_mic_button.text = "🎙️ Toca para hablar"
+	big_mic_button.accent_color = Color(0.08, 0.78, 0.88, 1.0)
 	chat_controller.set_listening_state(false)
 
 
@@ -452,19 +537,24 @@ func _on_stt_error(reason: String) -> void:
 	chat_controller.handle_stt_error(reason)
 
 
+func _is_chat_or_story_screen() -> bool:
+	return _current_screen == Screen.CHAT or _current_screen == Screen.STORY
+
+
 func _on_stall_tick() -> void:
-	if _current_screen == Screen.CHAT and stt_bridge != null and stt_bridge.is_listening() and chat_controller.get_state() == ChatSessionController.TurnState.LISTENING:
+	if _is_chat_or_story_screen() and stt_bridge != null and stt_bridge.is_listening() and chat_controller.get_state() == ChatSessionController.TurnState.LISTENING:
 		chat_controller.advance_stall_second()
 
 
 func _on_chat_state_changed(new_state: ChatSessionController.TurnState) -> void:
-	if _current_screen != Screen.CHAT:
+	if not _is_chat_or_story_screen():
 		return
 	match new_state:
 		ChatSessionController.TurnState.IDLE:
 			choice_card_1.disabled = false
 			choice_card_2.disabled = false
 			mic_button.disabled = false
+			big_mic_button.disabled = false
 			mia.set_state(MiaCharacter.State.TALKING if AudioManager.is_speaking() else MiaCharacter.State.IDLE)
 			if gatuno.get_state() != GatunoCharacter.State.CHEER:
 				gatuno.set_state(GatunoCharacter.State.IDLE)
@@ -472,19 +562,22 @@ func _on_chat_state_changed(new_state: ChatSessionController.TurnState) -> void:
 			choice_card_1.disabled = false
 			choice_card_2.disabled = false
 			mic_button.disabled = false
+			big_mic_button.disabled = false
 			mia.set_state(MiaCharacter.State.WAIT)
 			gatuno.set_state(GatunoCharacter.State.WAIT)
 		ChatSessionController.TurnState.BRIDGING_HTTP:
 			choice_card_1.disabled = true
 			choice_card_2.disabled = true
 			mic_button.disabled = true
+			big_mic_button.disabled = true
 			mia.set_state(MiaCharacter.State.WAIT)
 			gatuno.set_state(GatunoCharacter.State.WAIT)
-			subtitle_label.text = "✨ Mía está pensando el cuento..."
+			subtitle_label.text = "✨ Mía está pensando..." if _current_screen == Screen.CHAT else "✨ Mía está pensando el cuento..."
 		ChatSessionController.TurnState.MIA_SPEAKING:
 			choice_card_1.disabled = true
 			choice_card_2.disabled = true
 			mic_button.disabled = true
+			big_mic_button.disabled = true
 			mia.set_state(MiaCharacter.State.TALKING)
 		ChatSessionController.TurnState.GATUNO_REACT:
 			mia.set_state(MiaCharacter.State.CHEER)
@@ -494,6 +587,7 @@ func _on_chat_state_changed(new_state: ChatSessionController.TurnState) -> void:
 			choice_card_1.disabled = true
 			choice_card_2.disabled = true
 			mic_button.disabled = true
+			big_mic_button.disabled = true
 			mia.set_state(MiaCharacter.State.IDLE)
 			gatuno.set_state(GatunoCharacter.State.IDLE)
 
@@ -511,12 +605,21 @@ func _schedule_gatuno_settle() -> void:
 
 
 func _on_chat_subtitle_updated(text: String) -> void:
-	if _current_screen == Screen.CHAT:
+	if _is_chat_or_story_screen():
 		subtitle_label.text = text
 
 
+func _on_chat_prompt_updated(title: String, prompt_text: String) -> void:
+	if _current_screen == Screen.STORY:
+		section_title_label.text = title
+		section_prompt_label.text = prompt_text
+	elif _current_screen == Screen.CHAT:
+		free_chat_title_label.text = title
+		free_chat_reply_label.text = prompt_text
+
+
 func _on_chat_choices_updated(opt1_label: String, opt1_value: String, opt2_label: String, opt2_value: String) -> void:
-	if _current_screen == Screen.CHAT:
+	if _current_screen == Screen.STORY:
 		choice_card_1.text = opt1_label
 		_choice_1_value = opt1_value
 		choice_card_2.text = opt2_label
@@ -627,7 +730,7 @@ func _on_gatuno_petted() -> void:
 	_show_gatuno_bubble("🐱 ¡Miau! ♥")
 	if _current_screen == Screen.PET_GATUNO:
 		subtitle_label.text = "¡Miau! Sigue acariciando a Gatuno 💖"
-	elif _current_screen == Screen.CHAT and chat_controller != null and chat_controller.get_state() == ChatSessionController.TurnState.IDLE:
+	elif _is_chat_or_story_screen() and chat_controller != null and chat_controller.get_state() == ChatSessionController.TurnState.IDLE:
 		subtitle_label.text = "¡Miau! A Gatuno le encantan tus mimos ♥"
 
 
@@ -643,12 +746,245 @@ func _on_gatuno_pet_completed(zone: String) -> void:
 	_schedule_gatuno_settle()
 
 
-func _on_treat_pressed() -> void:
-	gatuno.trigger_treat_reaction()
-	_show_gatuno_bubble("🐟 ¡Ñam ñam! ♥")
+func _on_pet_high_five_pressed() -> void:
+	gatuno.play_give_paw()
+	_show_gatuno_bubble("🐾 ¡Choca esa patita!")
 	if _current_screen == Screen.PET_GATUNO:
-		subtitle_label.text = "¡Qué rico premio para Gatuno! 🐟"
-	_schedule_gatuno_settle()
+		subtitle_label.text = "¡Patita! ¡Buen chico, Gatuno! 🐾"
+
+
+func _on_treat_pressed() -> void:
+	food_tray_panel.visible = not food_tray_panel.visible
+	if food_tray_panel.visible:
+		subtitle_label.text = "¡Arrastra un premio hasta la boquita de Gatuno!"
+	else:
+		_cancel_food_drag()
+		subtitle_label.text = "¡Acaricia a Gatuno con el dedo!"
+
+
+func _on_gatuno_food_eaten(_food_id: String) -> void:
+	_on_chat_rewards_earned(0, 5)
+	_show_gatuno_bubble("🐱 ¡Gracias! ¡Qué rico! ♥")
+	if _current_screen == Screen.PET_GATUNO:
+		subtitle_label.text = "¡Gracias! ¡Qué rico! (+5 🪙)"
+
+
+func _process(delta: float) -> void:
+	for pivot in _food_spin_pivots:
+		if is_instance_valid(pivot):
+			pivot.rotate_y(delta * 1.6)
+
+
+func _setup_food_tray() -> void:
+	for child in food_items_list.get_children():
+		child.queue_free()
+
+	for item in FOOD_ITEMS:
+		var food_id: String = str(item["id"])
+		var food_label_text: String = str(item["label"])
+		var model_path: String = str(item["model"])
+
+		var card := PanelContainer.new()
+		card.name = "FoodItem_%s" % food_id
+		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		card.mouse_filter = Control.MOUSE_FILTER_STOP
+		card.add_theme_stylebox_override("panel", _make_pill_style(Color(0.99, 0.96, 0.88, 0.96), 16, 10, 8))
+		food_items_list.add_child(card)
+
+		var row := HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_theme_constant_override("separation", 8)
+		card.add_child(row)
+
+		var vp_data := _create_food_viewport(model_path, Vector2i(128, 128))
+		var vp_container: SubViewportContainer = vp_data["container"]
+		vp_container.custom_minimum_size = Vector2(64, 64)
+		vp_container.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(vp_container)
+		_food_spin_pivots.append(vp_data["pivot"] as Node3D)
+
+		var lbl := Label.new()
+		lbl.text = food_label_text
+		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		lbl.add_theme_font_size_override("font_size", 18)
+		lbl.add_theme_color_override("font_color", DARK_OUTLINE)
+		row.add_child(lbl)
+
+		card.gui_input.connect(_on_food_card_gui_input.bind(card, food_id))
+
+	var drag_vp := _create_food_viewport("", Vector2i(224, 224))
+	_dragged_food_preview = drag_vp["container"] as SubViewportContainer
+	_dragged_food_preview.name = "DraggedFoodPreview"
+	_dragged_food_preview.custom_minimum_size = Vector2(112, 112)
+	_dragged_food_preview.size = Vector2(112, 112)
+	_dragged_food_preview.visible = false
+	_dragged_food_preview.z_index = 100
+	add_child(_dragged_food_preview)
+
+	_dragged_food_pivot = drag_vp["pivot"] as Node3D
+	_food_spin_pivots.append(_dragged_food_pivot)
+	for item in FOOD_ITEMS:
+		var fid: String = str(item["id"])
+		var m := _instantiate_fitted_food(str(item["model"]))
+		if m != null:
+			m.visible = false
+			_dragged_food_pivot.add_child(m)
+			_dragged_food_models[fid] = m
+
+
+func _create_food_viewport(model_path: String, vp_size: Vector2i) -> Dictionary:
+	var container := SubViewportContainer.new()
+	container.stretch = true
+	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var vp := SubViewport.new()
+	vp.size = vp_size
+	vp.transparent_bg = true
+	vp.own_world_3d = true
+	vp.msaa_3d = Viewport.MSAA_2X
+	container.add_child(vp)
+
+	var stage := Node3D.new()
+	vp.add_child(stage)
+
+	var env := Environment.new()
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(1.0, 0.96, 0.90)
+	env.ambient_light_energy = 0.95
+	var world_env := WorldEnvironment.new()
+	world_env.environment = env
+	stage.add_child(world_env)
+
+	var key_light := DirectionalLight3D.new()
+	key_light.light_color = Color(1.0, 0.95, 0.88)
+	key_light.light_energy = 1.25
+	var key_pos := Vector3(-1.8, 2.2, 2.0)
+	key_light.transform = Transform3D(Basis.looking_at((-key_pos).normalized(), Vector3.UP), key_pos)
+	stage.add_child(key_light)
+
+	var cam := Camera3D.new()
+	cam.fov = 34.0
+	cam.near = 0.05
+	cam.far = 20.0
+	cam.current = true
+	var cam_pos := Vector3(0.0, 0.42, 2.05)
+	cam.transform = Transform3D(Basis.looking_at((-cam_pos).normalized(), Vector3.UP), cam_pos)
+	stage.add_child(cam)
+
+	var pivot := Node3D.new()
+	stage.add_child(pivot)
+
+	if not model_path.is_empty():
+		var fitted := _instantiate_fitted_food(model_path)
+		if fitted != null:
+			pivot.add_child(fitted)
+
+	return {"container": container, "viewport": vp, "pivot": pivot}
+
+
+func _instantiate_fitted_food(model_path: String) -> Node3D:
+	var packed := ResourceLoader.load(model_path) as PackedScene
+	if packed == null:
+		return null
+	var inst := packed.instantiate() as Node3D
+	if inst == null:
+		return null
+	var holder := Node3D.new()
+	holder.add_child(inst)
+	var bounds := _compute_mesh_aabb(inst)
+	if bounds.size != Vector3.ZERO:
+		var max_dim := maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z))
+		var scale_factor := 1.05 / maxf(max_dim, 0.001)
+		inst.scale = Vector3.ONE * scale_factor
+		inst.position = -bounds.get_center() * scale_factor
+	return holder
+
+
+func _compute_mesh_aabb(node: Node) -> AABB:
+	var combined := AABB()
+	var has_bounds := false
+	var stack: Array[Array] = [[node, Transform3D.IDENTITY]]
+	while not stack.is_empty():
+		var entry: Array = stack.pop_back()
+		var cur: Node = entry[0]
+		var xf: Transform3D = entry[1]
+		if cur is Node3D and cur != node:
+			xf = xf * (cur as Node3D).transform
+		if cur is MeshInstance3D:
+			var mi := cur as MeshInstance3D
+			var local_aabb := mi.get_aabb()
+			if local_aabb.size != Vector3.ZERO:
+				var world_aabb := xf * local_aabb
+				combined = world_aabb if not has_bounds else combined.merge(world_aabb)
+				has_bounds = true
+		for ch in cur.get_children():
+			stack.append([ch, xf])
+	return combined if has_bounds else AABB()
+
+
+func _on_food_card_gui_input(event: InputEvent, card: Control, food_id: String) -> void:
+	if _current_screen != Screen.PET_GATUNO:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		card.accept_event()
+		_start_food_drag(food_id, card.get_global_transform() * event.position)
+	elif event is InputEventScreenTouch and event.pressed:
+		card.accept_event()
+		_start_food_drag(food_id, card.get_global_transform() * event.position)
+
+
+func _input(event: InputEvent) -> void:
+	if _dragging_food_id.is_empty() or _current_screen != Screen.PET_GATUNO:
+		return
+	var canvas_xf := get_viewport().get_canvas_transform().affine_inverse()
+	if event is InputEventMouseMotion:
+		_update_food_drag(canvas_xf * event.position)
+	elif event is InputEventScreenDrag:
+		_update_food_drag(canvas_xf * event.position)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_finish_food_drag(canvas_xf * event.position)
+	elif event is InputEventScreenTouch and not event.pressed:
+		_finish_food_drag(canvas_xf * event.position)
+
+
+func _start_food_drag(food_id: String, canvas_pos: Vector2) -> void:
+	_dragging_food_id = food_id
+	for fid in _dragged_food_models.keys():
+		var m := _dragged_food_models[fid] as Node3D
+		if m != null:
+			m.visible = (fid == food_id)
+	if _dragged_food_preview != null:
+		_dragged_food_preview.visible = true
+	_update_food_drag(canvas_pos)
+
+
+func _update_food_drag(canvas_pos: Vector2) -> void:
+	if _dragged_food_preview != null:
+		_dragged_food_preview.global_position = canvas_pos - _dragged_food_preview.size * 0.5
+	var near := gatuno.is_point_near_mouth(canvas_pos)
+	gatuno.set_food_hover(canvas_pos, near)
+
+
+func _finish_food_drag(canvas_pos: Vector2) -> void:
+	var food_id := _dragging_food_id
+	_dragging_food_id = ""
+	if _dragged_food_preview != null:
+		_dragged_food_preview.visible = false
+	var near := gatuno.is_point_near_mouth(canvas_pos)
+	gatuno.set_food_hover(canvas_pos, false)
+	if near and not food_id.is_empty():
+		subtitle_label.text = "¡Ñam ñam! Gatuno está comiendo..."
+		gatuno.feed_food(food_id)
+
+
+func _cancel_food_drag() -> void:
+	if not _dragging_food_id.is_empty():
+		_dragging_food_id = ""
+		gatuno.set_food_hover(Vector2.ZERO, false)
+	if _dragged_food_preview != null:
+		_dragged_food_preview.visible = false
 
 
 func _on_voice_started(_label: String) -> void:
@@ -754,6 +1090,14 @@ func _on_practice_session_completed(correct_count: int, total_count: int) -> voi
 	_choice_2_value = "__go_home__"
 	choice_card_1.disabled = false
 	choice_card_2.disabled = false
+	if progress_store != null:
+		progress_store.append_session_log({
+			"ts": int(Time.get_unix_time_from_system()) * 1000,
+			"ok": correct_count,
+			"total": total_count,
+		})
+		if not progress_store.get_family_code().is_empty():
+			_run_family_sync(progress_store.get_family_code(), true)
 
 
 func _on_diag_close() -> void:
@@ -816,3 +1160,64 @@ func _on_tts_pressed() -> void:
 			int(res.get("elapsed_ms", 0)),
 			str(res.get("error", "erro")),
 		]
+
+
+func _on_gen_family_code_pressed() -> void:
+	if family_sync == null or progress_store == null:
+		return
+	var code := family_sync.generate_code()
+	family_code_edit.text = code
+	progress_store.set_family_code(code)
+	sync_status_label.text = "Código generado: %s" % code
+	_run_family_sync(code, false)
+
+
+func _on_family_code_submitted(_text: String) -> void:
+	_on_sync_now_pressed()
+
+
+func _on_sync_now_pressed() -> void:
+	if family_sync == null:
+		return
+	var norm := family_sync.normalize_code(family_code_edit.text)
+	if norm.is_empty():
+		sync_status_label.text = "Código inválido. Usa formato FAM-XXXX-XXXX."
+		return
+	family_code_edit.text = norm
+	_run_family_sync(norm, false)
+
+
+func _on_copy_parent_link_pressed() -> void:
+	if family_sync == null:
+		return
+	var raw := family_code_edit.text.strip_edges()
+	if raw.is_empty() and progress_store != null:
+		raw = progress_store.get_family_code()
+	var url := family_sync.get_parent_web_url(raw)
+	if url.is_empty():
+		sync_status_label.text = "Genera o escribe un código familiar primero."
+		return
+	DisplayServer.clipboard_set(url)
+	sync_status_label.text = "Enlace copiado: %s" % url
+
+
+func _run_family_sync(code: String, silent: bool) -> void:
+	if family_sync == null:
+		return
+	sync_now_button.disabled = true
+	if not silent:
+		sync_status_label.text = "Sincronizando %s..." % code
+	var res: Dictionary = await family_sync.sync_now(code)
+	if not is_instance_valid(self) or is_queued_for_deletion():
+		return
+	sync_now_button.disabled = false
+	if bool(res.get("ok", false)):
+		if progress_store != null:
+			_stars = progress_store.get_stars()
+			_coins = progress_store.get_coins()
+			_refresh_hud()
+		var injected := int(res.get("injected", 0))
+		var extra := (" · +%d exámenes" % injected) if injected > 0 else ""
+		sync_status_label.text = "✅ Sync OK (%s)%s" % [str(res.get("code", code)), extra]
+	elif not silent:
+		sync_status_label.text = "⚠️ Sync falló: %s" % str(res.get("error", "error"))

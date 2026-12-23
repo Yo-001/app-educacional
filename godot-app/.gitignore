@@ -1,5 +1,6 @@
 .godot/
 build/
+keys/
 export_presets.cfg
 *.apk
 *.aab

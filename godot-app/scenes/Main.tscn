@@ -169,19 +169,19 @@ mouse_filter = 2
 
 [node name="MiaCharacter" type="Control" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage"]
 layout_mode = 1
-anchor_left = 0.05
-anchor_top = 0.06
-anchor_right = 0.34
-anchor_bottom = 1.0
+anchor_left = 0.08
+anchor_top = 0.22
+anchor_right = 0.32
+anchor_bottom = 0.96
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("4_mia")
 
 [node name="GatunoCharacter" type="Control" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage"]
 layout_mode = 1
-anchor_left = 0.35
-anchor_top = 0.56
-anchor_right = 0.51
+anchor_left = 0.31
+anchor_top = 0.64
+anchor_right = 0.48
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -190,10 +190,10 @@ script = ExtResource("5_gatuno")
 [node name="GatunoBubble" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage"]
 visible = false
 layout_mode = 1
-anchor_left = 0.33
-anchor_top = 0.42
-anchor_right = 0.53
-anchor_bottom = 0.54
+anchor_left = 0.29
+anchor_top = 0.49
+anchor_right = 0.50
+anchor_bottom = 0.61
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -206,31 +206,46 @@ text = "🐱 ¡Miau! ♥"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="HomeGrid" type="GridContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage"]
+[node name="HomePanel" type="VBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage"]
 layout_mode = 1
-anchor_left = 0.54
-anchor_top = 0.10
+anchor_left = 0.52
+anchor_top = 0.06
 anchor_right = 0.98
-anchor_bottom = 0.88
+anchor_bottom = 0.92
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 16
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="HubChatCard" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel"]
+custom_minimum_size = Vector2(0, 104)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+text = "💬 Hablar con Mía"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.98, 0.70, 0.20, 1)
+
+[node name="HomeGrid" type="GridContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
 columns = 2
 
-[node name="HubChatCard" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid"]
-custom_minimum_size = Vector2(190, 120)
+[node name="HubStoryCard" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid"]
+custom_minimum_size = Vector2(180, 104)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_font_sizes/font_size = 24
-text = "💬
-Hablar"
+text = "📖
+Cuento"
 script = ExtResource("3_cbtn")
-accent_color = Color(0.98, 0.70, 0.20, 1)
+accent_color = Color(0.13, 0.71, 0.45, 1)
 
-[node name="HubPracticeCard" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid"]
-custom_minimum_size = Vector2(190, 120)
+[node name="HubPracticeCard" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid"]
+custom_minimum_size = Vector2(180, 104)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -240,8 +255,8 @@ Practicar"
 script = ExtResource("3_cbtn")
 accent_color = Color(0.55, 0.42, 0.96, 1)
 
-[node name="HubHomeworkCard" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid"]
-custom_minimum_size = Vector2(190, 120)
+[node name="HubHomeworkCard" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid"]
+custom_minimum_size = Vector2(180, 104)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -251,8 +266,8 @@ Deberes"
 script = ExtResource("3_cbtn")
 accent_color = Color(0.16, 0.72, 0.88, 1)
 
-[node name="HubPetCard" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid"]
-custom_minimum_size = Vector2(190, 120)
+[node name="HubPetCard" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid"]
+custom_minimum_size = Vector2(180, 104)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -274,6 +289,30 @@ grow_vertical = 2
 theme_override_constants/separation = 14
 alignment = 1
 
+[node name="SectionHeaderCard" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea"]
+visible = false
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+
+[node name="SectionHeaderVBox" type="VBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/SectionHeaderCard"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="SectionTitleLabel" type="Label" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/SectionHeaderCard/SectionHeaderVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "📖 Creamos un cuento juntas"
+horizontal_alignment = 1
+
+[node name="SectionPromptLabel" type="Label" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/SectionHeaderCard/SectionHeaderVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "¿Qué encontramos en el castillo? Elige una opción o habla:"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
 [node name="PracticeQuestionCard" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea"]
 visible = false
 custom_minimum_size = Vector2(0, 110)
@@ -286,6 +325,41 @@ text = "¿Cuál es la respuesta?"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="FreeChatCard" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="FreeChatVBox" type="VBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/FreeChatCard"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="FreeChatTitleLabel" type="Label" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/FreeChatCard/FreeChatVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "💬 Conversación libre por voz"
+horizontal_alignment = 1
+
+[node name="FreeChatReplyLabel" type="Label" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/FreeChatCard/FreeChatVBox"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 20
+text = "Toca el micrófono y cuéntame lo que quieras."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="BigMicButton" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/FreeChatCard/FreeChatVBox"]
+custom_minimum_size = Vector2(300, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 24
+text = "🎙️ Toca para hablar"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.08, 0.78, 0.88, 1)
 
 [node name="ChoiceCards" type="VBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea"]
 layout_mode = 2
@@ -317,16 +391,38 @@ accent_color = Color(0.55, 0.42, 0.96, 1)
 visible = false
 layout_mode = 1
 anchor_left = 0.54
-anchor_top = 0.12
+anchor_top = 0.06
 anchor_right = 0.98
-anchor_bottom = 0.88
+anchor_bottom = 0.90
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 16
 alignment = 1
 
+[node name="HomeworkHeaderCard" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards"]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+
+[node name="HomeworkHeaderVBox" type="VBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards/HomeworkHeaderCard"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="HomeworkTitleLabel" type="Label" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards/HomeworkHeaderCard/HomeworkHeaderVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "📷 Deberes y pruebas"
+horizontal_alignment = 1
+
+[node name="HomeworkSubLabel" type="Label" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards/HomeworkHeaderCard/HomeworkHeaderVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Elige qué quieres hacer con tu foto"
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="HomeworkPhotoCard" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards"]
-custom_minimum_size = Vector2(0, 120)
+custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_font_sizes/font_size = 24
@@ -336,7 +432,7 @@ script = ExtResource("3_cbtn")
 accent_color = Color(0.16, 0.78, 0.88, 1)
 
 [node name="ExamPhotoCard" type="Button" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards"]
-custom_minimum_size = Vector2(0, 120)
+custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_font_sizes/font_size = 24
@@ -344,6 +440,31 @@ text = "🧪 Crear práctica"
 autowrap_mode = 3
 script = ExtResource("3_cbtn")
 accent_color = Color(0.55, 0.42, 0.96, 1)
+
+[node name="FoodTrayPanel" type="PanelContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage"]
+visible = false
+layout_mode = 1
+anchor_left = 0.72
+anchor_top = 0.08
+anchor_right = 0.98
+anchor_bottom = 0.90
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="FoodTrayVBox" type="VBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/FoodTrayPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="FoodTrayTitle" type="Label" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/FoodTrayPanel/FoodTrayVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "🍽️ Premios"
+horizontal_alignment = 1
+
+[node name="FoodItemsList" type="VBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox/Stage/FoodTrayPanel/FoodTrayVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
 
 [node name="BottomHUD" type="VBoxContainer" parent="Center/SafeZone/SafeMargin/LayoutVBox"]
 custom_minimum_size = Vector2(0, 72)
@@ -510,54 +631,97 @@ layout_mode = 2
 
 [node name="DiagVBox" type="VBoxContainer" parent="DiagOverlay/DiagCenter/DiagPanel"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="DiagTitle" type="Label" parent="DiagOverlay/DiagCenter/DiagPanel/DiagVBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 22
 text = "Diagnóstico · Mía y Gatuno"
 horizontal_alignment = 1
 
 [node name="HealthButton" type="Button" parent="DiagOverlay/DiagCenter/DiagPanel/DiagVBox"]
-custom_minimum_size = Vector2(360, 50)
+custom_minimum_size = Vector2(360, 44)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
 text = "🔌 Testar /health"
 script = ExtResource("3_cbtn")
 accent_color = Color(0.28, 0.62, 0.94, 1)
 
 [node name="LocalFxButton" type="Button" parent="DiagOverlay/DiagCenter/DiagPanel/DiagVBox"]
-custom_minimum_size = Vector2(360, 50)
+custom_minimum_size = Vector2(360, 44)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
 text = "🎵 Test FX (saudacao_maite)"
 script = ExtResource("3_cbtn")
 accent_color = Color(0.95, 0.56, 0.24, 1)
 
 [node name="TtsButton" type="Button" parent="DiagOverlay/DiagCenter/DiagPanel/DiagVBox"]
-custom_minimum_size = Vector2(360, 50)
+custom_minimum_size = Vector2(360, 44)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
 text = "🗣️ Test TTS (/tts)"
 script = ExtResource("3_cbtn")
 accent_color = Color(0.55, 0.42, 0.96, 1)
 
 [node name="StatusLabel" type="Label" parent="DiagOverlay/DiagCenter/DiagPanel/DiagVBox"]
-custom_minimum_size = Vector2(460, 56)
+custom_minimum_size = Vector2(460, 44)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "Pronto. Verificando /health..."
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="CloseDiagButton" type="Button" parent="DiagOverlay/DiagCenter/DiagPanel/DiagVBox"]
-custom_minimum_size = Vector2(200, 48)
+[node name="FamilyCodeEdit" type="LineEdit" parent="DiagOverlay/DiagCenter/DiagPanel/DiagVBox"]
+custom_minimum_size = Vector2(360, 42)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
+placeholder_text = "Código familia: FAM-XXXX-XXXX"
+alignment = 1
+
+[node name="GenFamilyCodeButton" type="Button" parent="DiagOverlay/DiagCenter/DiagPanel/DiagVBox"]
+custom_minimum_size = Vector2(360, 42)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 17
+text = "🔑 Generar código familiar"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.16, 0.72, 0.58, 1)
+
+[node name="SyncNowButton" type="Button" parent="DiagOverlay/DiagCenter/DiagPanel/DiagVBox"]
+custom_minimum_size = Vector2(360, 42)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 17
+text = "☁️ Sincronizar ahora"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.22, 0.58, 0.92, 1)
+
+[node name="CopyParentLinkButton" type="Button" parent="DiagOverlay/DiagCenter/DiagPanel/DiagVBox"]
+custom_minimum_size = Vector2(360, 42)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 17
+text = "📋 Copiar enlace para padres"
+script = ExtResource("3_cbtn")
+accent_color = Color(0.76, 0.48, 0.92, 1)
+
+[node name="SyncStatusLabel" type="Label" parent="DiagOverlay/DiagCenter/DiagPanel/DiagVBox"]
+custom_minimum_size = Vector2(460, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Sync familiar: sin código"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CloseDiagButton" type="Button" parent="DiagOverlay/DiagCenter/DiagPanel/DiagVBox"]
+custom_minimum_size = Vector2(200, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 17
 text = "✖ Cerrar"
 script = ExtResource("3_cbtn")
 accent_color = Color(0.45, 0.42, 0.56, 1)

@@ -2,9 +2,11 @@ class_name ChatSessionController
 extends Node
 
 enum TurnState { IDLE, LISTENING, BRIDGING_HTTP, MIA_SPEAKING, GATUNO_REACT, RESTING }
+enum SessionMode { STORY, FREE_CHAT }
 
 signal state_changed(new_state: TurnState)
 signal subtitle_updated(text: String)
+signal prompt_updated(title: String, prompt_text: String)
 signal choices_updated(opt1_label: String, opt1_value: String, opt2_label: String, opt2_value: String)
 signal energy_changed(energy: int, max_energy: int)
 signal rewards_earned(stars_delta: int, coins_delta: int)
@@ -19,12 +21,16 @@ const STALL_STAGE2_SEC := 11
 
 const SOFT_CLOSE_DIRECTIVE := "Último turno de energía: cierra el cuento con cariño y propone descansar un poquito, sin cortar de golpe."
 const CLOZE_DIRECTIVE := "Cuento guiado: 1 frase muy corta (máx 14 palabras) y termina con '¿X o Y?' (ej: ¿un oso o un gato?)."
+const FREE_CHAT_DIRECTIVE := "Conversación libre por voz con Maitê: escucha lo que cuenta, responde con cariño en 1-2 frases cortas y haz una pregunta natural, sin forzar opciones A o B."
+const STORY_PROMPT_TITLE := "📖 Creamos un cuento juntas"
+const FREE_CHAT_PROMPT_TITLE := "💬 Conversación libre por voz"
 
 var chat_transport: Callable
 var tts_transport: Callable
 var skip_audio_wait_for_tests: bool = false
 var stt_bridge: SttBridge
 
+var _session_mode: SessionMode = SessionMode.STORY
 var _state: TurnState = TurnState.IDLE
 var _turn_epoch: int = 0
 var _energy: int = ENERGY_MAX
@@ -48,6 +54,14 @@ func get_state() -> TurnState:
 	return _state
 
 
+func set_session_mode(mode: SessionMode) -> void:
+	_session_mode = mode
+
+
+func get_session_mode() -> SessionMode:
+	return _session_mode
+
+
 func get_energy() -> int:
 	return _energy
 
@@ -65,7 +79,7 @@ func set_listening_state(active: bool) -> void:
 
 func build_buddy_context(base_ctx: String, cur_energy: int) -> String:
 	var base := base_ctx.strip_edges()
-	var directive := SOFT_CLOSE_DIRECTIVE if cur_energy <= 1 else CLOZE_DIRECTIVE
+	var directive := FREE_CHAT_DIRECTIVE if _session_mode == SessionMode.FREE_CHAT else (SOFT_CLOSE_DIRECTIVE if cur_energy <= 1 else CLOZE_DIRECTIVE)
 	var rem := 195 - directive.length()
 	if not base.is_empty() and rem > 4:
 		return (base.substr(0, rem - 1) + " " + directive).substr(0, 195)
@@ -219,7 +233,7 @@ func send_turn(user_text: String) -> void:
 	_bridge_idx += 1
 	if has_node("/root/AudioManager"):
 		AudioManager.play_bridge_fx(bridge_key)
-	subtitle_updated.emit("✨ Mía está pensando el cuento...")
+	subtitle_updated.emit("✨ Mía está pensando..." if _session_mode == SessionMode.FREE_CHAT else "✨ Mía está pensando el cuento...")
 
 	var opts := {
 		"name": "Maitê",
@@ -242,23 +256,31 @@ func send_turn(user_text: String) -> void:
 	if not ok or reply_text.is_empty():
 		if has_node("/root/AudioManager"):
 			AudioManager.play_local_fx("animar_2")
-		subtitle_updated.emit("¡Uy! Me distraje un segundito. ¿Seguimos jugando?")
-		choices_updated.emit("📖 Un cuento corto", "Cuéntame un cuento cortito", "🎲 Un juego rápido", "Juguemos a un juego rápido")
+		if _session_mode == SessionMode.STORY:
+			subtitle_updated.emit("¡Uy! Me distraje un segundito. ¿Seguimos jugando?")
+			choices_updated.emit("📖 Un cuento corto", "Cuéntame un cuento cortito", "🎲 Un juego rápido", "Juguemos a un juego rápido")
+		else:
+			subtitle_updated.emit("¡Uy! Me distraje un segundito. ¿Me lo cuentas otra vez?")
 		_set_state(TurnState.IDLE)
 		if stt_bridge != null:
 			stt_bridge.set_echo_blocked(false, 400)
 		return
 
-	_history.append({"role": "user", "text": clean_text})
-	_history.append({"role": "model", "text": reply_text})
+	_history.append({"role": "user", "content": clean_text})
+	_history.append({"role": "assistant", "content": reply_text})
 	while _history.size() > 6:
 		_history.remove_at(0)
 
-	var cloze_opts := extract_cloze_options(reply_text)
-	var opt1 := cloze_opts[0]
-	var opt2 := cloze_opts[1]
-	var label1 := "%s %s" % [pick_emoji_for_opt(opt1, 0), opt1]
-	var label2 := "%s %s" % [pick_emoji_for_opt(opt2, 1), opt2]
+	var opt1 := ""
+	var opt2 := ""
+	var label1 := ""
+	var label2 := ""
+	if _session_mode == SessionMode.STORY:
+		var cloze_opts := extract_cloze_options(reply_text)
+		opt1 = cloze_opts[0]
+		opt2 = cloze_opts[1]
+		label1 = "%s %s" % [pick_emoji_for_opt(opt1, 0), opt1]
+		label2 = "%s %s" % [pick_emoji_for_opt(opt2, 1), opt2]
 
 	epoch = _set_state(TurnState.MIA_SPEAKING)
 
@@ -273,7 +295,11 @@ func send_turn(user_text: String) -> void:
 		return
 
 	subtitle_updated.emit(reply_text)
-	choices_updated.emit(label1, opt1, label2, opt2)
+	if _session_mode == SessionMode.STORY:
+		prompt_updated.emit(STORY_PROMPT_TITLE, reply_text)
+		choices_updated.emit(label1, opt1, label2, opt2)
+	else:
+		prompt_updated.emit(FREE_CHAT_PROMPT_TITLE, reply_text)
 
 	await _play_tts_chunk_and_wait(first_tts, "tts:chat:0", epoch)
 	if epoch != _turn_epoch or not is_inside_tree():
@@ -290,7 +316,10 @@ func send_turn(user_text: String) -> void:
 	if epoch != _turn_epoch or not is_inside_tree():
 		return
 
-	_energy = maxi(0, _energy - 1)
+	if _session_mode == SessionMode.STORY:
+		_energy = maxi(0, _energy - 1)
+	else:
+		_energy = ENERGY_MAX
 	_turns_completed += 1
 	energy_changed.emit(_energy, ENERGY_MAX)
 	rewards_earned.emit(1 if _turns_completed % 2 == 1 else 0, 10)
@@ -305,10 +334,10 @@ func send_turn(user_text: String) -> void:
 		if epoch != _turn_epoch or not is_inside_tree():
 			return
 
-	if _energy <= 0:
+	if _session_mode == SessionMode.STORY and _energy <= 0:
 		_set_state(TurnState.RESTING)
 		rest_requested.emit("⚡ ¡Qué aventura! Mía y Gatuno están recargando energía.")
-	elif _turns_completed % 3 == 0:
+	elif _session_mode == SessionMode.STORY and _turns_completed % 3 == 0:
 		_set_state(TurnState.IDLE)
 		if stt_bridge != null:
 			stt_bridge.set_echo_blocked(false, 400)
@@ -320,6 +349,8 @@ func send_turn(user_text: String) -> void:
 
 
 func advance_stall_second() -> void:
+	if _session_mode != SessionMode.STORY:
+		return
 	if _state != TurnState.LISTENING and _state != TurnState.IDLE:
 		return
 	_stall_sec += 1
@@ -345,11 +376,17 @@ func handle_stt_error(reason: String) -> void:
 	if has_node("/root/AudioManager"):
 		AudioManager.play_local_fx("animar_2")
 	var low := reason.to_lower()
-	if low.contains("not-allowed") or low.contains("permission") or low.contains("denied"):
-		subtitle_updated.emit("No pude usar el micrófono. ¡Toca una carta o escribe!")
+	if _session_mode == SessionMode.STORY:
+		if low.contains("not-allowed") or low.contains("permission") or low.contains("denied"):
+			subtitle_updated.emit("No pude usar el micrófono. ¡Toca una carta o escribe!")
+		else:
+			subtitle_updated.emit("No te escuché bien. ¡Toca una carta o inténtalo otra vez!")
+		choices_updated.emit("📖 Un cuento corto", "Cuéntame un cuento", "🎲 Un juego rápido", "Un juego rápido")
 	else:
-		subtitle_updated.emit("No te escuché bien. ¡Toca una carta o inténtalo otra vez!")
-	choices_updated.emit("📖 Un cuento corto", "Cuéntame un cuento", "🎲 Un juego rápido", "Un juego rápido")
+		if low.contains("not-allowed") or low.contains("permission") or low.contains("denied"):
+			subtitle_updated.emit("No pude usar el micrófono. ¡Toca el botón de escribir!")
+		else:
+			subtitle_updated.emit("No te escuché bien. ¡Toca el micrófono e inténtalo otra vez!")
 
 
 func complete_high_five() -> void:
@@ -371,5 +408,10 @@ func reset_session() -> void:
 	if stt_bridge != null:
 		stt_bridge.set_echo_blocked(false, 0)
 	energy_changed.emit(_energy, ENERGY_MAX)
-	subtitle_updated.emit("¡Hola! Soy Mía. ¿Qué encontramos en el castillo?")
-	choices_updated.emit("🗺️ Un mapa", "Un mapa", "⭐ Una estrella", "Una estrella")
+	if _session_mode == SessionMode.STORY:
+		prompt_updated.emit(STORY_PROMPT_TITLE, "¿Qué encontramos en el castillo? Elige una opción o habla:")
+		subtitle_updated.emit("¡Hola! Soy Mía. ¿Qué encontramos en el castillo?")
+		choices_updated.emit("🗺️ Un mapa", "Un mapa", "⭐ Una estrella", "Una estrella")
+	else:
+		prompt_updated.emit(FREE_CHAT_PROMPT_TITLE, "Toca el micrófono y cuéntame lo que quieras.")
+		subtitle_updated.emit("¡Hola Maitê! Toca el micrófono y cuéntame lo que quieras.")

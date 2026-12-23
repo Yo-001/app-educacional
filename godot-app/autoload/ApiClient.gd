@@ -321,6 +321,20 @@ func send_exam(text: String, topics: String = "", subject: String = "") -> Dicti
 	}
 
 
+func sync_pull(code: String) -> Dictionary:
+	return await _post_json("/sync/pull", {"code": code}, 20.0)
+
+
+func sync_push(code: String, state: Dictionary, base_updated_at: int = 0, force: bool = false) -> Dictionary:
+	return await _post_json("/sync/push", {
+		"code": code,
+		"device": "child",
+		"state": state,
+		"baseUpdatedAt": base_updated_at,
+		"force": force,
+	}, 20.0)
+
+
 func image_file_to_data_url(path: String, max_dim: int = 1280) -> String:
 	var clean_path := path.strip_edges()
 	if clean_path.is_empty():

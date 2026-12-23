@@ -2,15 +2,42 @@ class_name ProgressStore
 extends RefCounted
 
 const SRS_INTERVAL_DAYS := [1, 3, 7, 21]
+const MAX_SESSION_LOG := 30
 
 var save_path: String = "user://progress.json"
 var coins: int = 0
 var stars: int = 0
 var srs: Dictionary = {}
+var family_code: String = ""
+var last_sync_updated_at: int = 0
+var ex_done: int = 0
+var ex_right: int = 0
+var session_log: Array = []
+var exam_plans: Array = []
 
 
 func _init(p_save_path: String = "user://progress.json") -> void:
 	save_path = p_save_path
+
+
+func _cap_session_log(raw_log: Variant) -> Array:
+	var out: Array = []
+	if raw_log is Array:
+		for item in (raw_log as Array):
+			if item is Dictionary:
+				out.append((item as Dictionary).duplicate(true))
+	if out.size() > MAX_SESSION_LOG:
+		out = out.slice(out.size() - MAX_SESSION_LOG, out.size())
+	return out
+
+
+func _clone_exam_plans(raw_plans: Variant) -> Array:
+	var out: Array = []
+	if raw_plans is Array:
+		for item in (raw_plans as Array):
+			if item is Dictionary:
+				out.append((item as Dictionary).duplicate(true))
+	return out
 
 
 func load_progress() -> bool:
@@ -28,6 +55,12 @@ func load_progress() -> bool:
 	stars = maxi(0, int(data.get("stars", 0)))
 	var raw_srs: Variant = data.get("srs", {})
 	srs = raw_srs.duplicate(true) if raw_srs is Dictionary else {}
+	family_code = str(data.get("family_code", "")).strip_edges()
+	last_sync_updated_at = maxi(0, int(data.get("last_sync_updated_at", 0)))
+	ex_done = maxi(0, int(data.get("ex_done", 0)))
+	ex_right = maxi(0, int(data.get("ex_right", 0)))
+	session_log = _cap_session_log(data.get("session_log", []))
+	exam_plans = _clone_exam_plans(data.get("exam_plans", []))
 	return true
 
 
@@ -35,10 +68,17 @@ func save_progress() -> bool:
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file == null:
 		return false
+	session_log = _cap_session_log(session_log)
 	var payload := {
 		"coins": coins,
 		"stars": stars,
 		"srs": srs,
+		"family_code": family_code,
+		"last_sync_updated_at": last_sync_updated_at,
+		"ex_done": ex_done,
+		"ex_right": ex_right,
+		"session_log": session_log,
+		"exam_plans": exam_plans,
 	}
 	file.store_string(JSON.stringify(payload))
 	file.close()
@@ -76,6 +116,10 @@ func record_result(ex_id: String, correct: bool, now_unix: int = -1) -> Dictiona
 		entry["next_due_unix"] = now
 		entry["last_result"] = "wrong"
 
+	ex_done += 1
+	if correct:
+		ex_right += 1
+
 	srs[ex_id] = entry
 	save_progress()
 	return entry.duplicate()
@@ -87,6 +131,67 @@ func get_coins() -> int:
 
 func get_stars() -> int:
 	return stars
+
+
+func get_family_code() -> String:
+	return family_code
+
+
+func set_family_code(code: String) -> void:
+	family_code = code.strip_edges()
+	save_progress()
+
+
+func get_last_sync_updated_at() -> int:
+	return last_sync_updated_at
+
+
+func set_last_sync_updated_at(ts: int) -> void:
+	last_sync_updated_at = maxi(0, ts)
+	save_progress()
+
+
+func get_ex_done() -> int:
+	return ex_done
+
+
+func set_ex_done(value: int) -> void:
+	ex_done = maxi(0, value)
+	save_progress()
+
+
+func get_ex_right() -> int:
+	return ex_right
+
+
+func set_ex_right(value: int) -> void:
+	ex_right = maxi(0, value)
+	save_progress()
+
+
+func get_session_log() -> Array:
+	return _cap_session_log(session_log)
+
+
+func set_session_log(entries: Array) -> void:
+	session_log = _cap_session_log(entries)
+	save_progress()
+
+
+func append_session_log(entry: Dictionary) -> void:
+	var updated := _cap_session_log(session_log)
+	updated.append(entry.duplicate(true))
+	session_log = _cap_session_log(updated)
+	save_progress()
+
+
+func get_exam_plans() -> Array:
+	return _clone_exam_plans(exam_plans)
+
+
+func set_exam_plans(plans: Array) -> void:
+	exam_plans = _clone_exam_plans(plans)
+	save_progress()
 
 
 func get_srs_entry(ex_id: String) -> Dictionary:

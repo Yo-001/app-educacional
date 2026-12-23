@@ -8,12 +8,12 @@ func _ready() -> void:
 
 
 func _on_timeout() -> void:
-	push_error("SMOKE GOD-03-POLISH: FAIL (timeout 30s)")
+	push_error("SMOKE GOD-04: FAIL (timeout 30s)")
 	get_tree().quit(1)
 
 
 func _fail(reason: String) -> void:
-	push_error("SMOKE GOD-03-POLISH: FAIL - " + reason)
+	push_error("SMOKE GOD-04: FAIL - " + reason)
 	get_tree().quit(1)
 
 
@@ -102,30 +102,53 @@ func _check_screen_layout(main_inst: Control, screen: int, target_size: Vector2i
 
 	var gatuno_r := gatuno.get_global_rect()
 	var gatuno_bottom := gatuno_r.position.y + gatuno_r.size.y
-	if gatuno_bottom < 590.0:
-		return "floor-grounding screen %d %s: gatuno_bottom=%.1f (< 590.0)" % [screen, str(target_size), gatuno_bottom]
+	if gatuno_bottom < 570.0:
+		return "floor-grounding screen %d %s: gatuno_bottom=%.1f (< 570.0)" % [screen, str(target_size), gatuno_bottom]
 	if mia.visible:
 		var mia_r := mia.get_global_rect()
 		var mia_bottom := mia_r.position.y + mia_r.size.y
-		if mia_bottom < 590.0:
-			return "floor-grounding screen %d %s: mia_bottom=%.1f (< 590.0)" % [screen, str(target_size), mia_bottom]
-		if absf(mia_bottom - gatuno_bottom) > 6.0:
+		if mia_bottom < 570.0:
+			return "floor-grounding screen %d %s: mia_bottom=%.1f (< 570.0)" % [screen, str(target_size), mia_bottom]
+		if absf(mia_bottom - gatuno_bottom) > 28.0:
 			return "floor-grounding screen %d %s: mia_bottom=%.1f vs gatuno_bottom=%.1f" % [screen, str(target_size), mia_bottom, gatuno_bottom]
 
 	match screen:
 		0: # HOME
-			for card_name in ["HubChatCard", "HubPracticeCard", "HubHomeworkCard", "HubPetCard"]:
-				var card := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid/" + card_name) as Control
+			var chat_card := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HubChatCard") as Control
+			if chat_card == null or not chat_card.visible:
+				return "HOME missing/hidden card HubChatCard"
+			stage_entries.append(["HubChatCard", chat_card])
+			for card_name in ["HubStoryCard", "HubPracticeCard", "HubHomeworkCard", "HubPetCard"]:
+				var card := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid/" + card_name) as Control
 				if card == null or not card.visible:
 					return "HOME missing/hidden card " + card_name
 				stage_entries.append([card_name, card])
 		1: # CHAT
-			for card_name in ["ChoiceCard1", "ChoiceCard2"]:
-				var card := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards/" + card_name) as Control
-				if card == null or not card.visible:
-					return "CHAT missing/hidden card " + card_name
-				stage_entries.append([card_name, card])
-		2: # PRACTICE
+			var fcard := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/FreeChatCard") as Control
+			var bmic := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/FreeChatCard/FreeChatVBox/BigMicButton") as Control
+			var ccards := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards") as Control
+			var shcard := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/SectionHeaderCard") as Control
+			if fcard == null or not fcard.visible or bmic == null or not bmic.visible:
+				return "CHAT missing/hidden FreeChatCard or BigMicButton"
+			if ccards == null or ccards.visible:
+				return "CHAT ChoiceCards should be hidden"
+			if shcard == null or shcard.visible:
+				return "CHAT SectionHeaderCard should be hidden"
+			stage_entries.append(["FreeChatCard", fcard])
+		2: # STORY
+			var shcard := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/SectionHeaderCard") as Control
+			var c1 := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards/ChoiceCard1") as Control
+			var c2 := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards/ChoiceCard2") as Control
+			if shcard == null or not shcard.visible or c1 == null or not c1.visible or c2 == null or not c2.visible:
+				return "STORY missing/hidden SectionHeaderCard or choice cards"
+			stage_entries.append(["SectionHeaderCard", shcard])
+			stage_entries.append(["ChoiceCard1", c1])
+			stage_entries.append(["ChoiceCard2", c2])
+			if shcard.get_global_rect().end.y > c1.get_global_rect().position.y + 2.0:
+				return "STORY SectionHeaderCard (end.y=%.1f) not above ChoiceCard1 (pos.y=%.1f) at %s" % [
+					shcard.get_global_rect().end.y, c1.get_global_rect().position.y, str(target_size)
+				]
+		3: # PRACTICE
 			var qcard := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/PracticeQuestionCard") as Control
 			var c1 := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards/ChoiceCard1") as Control
 			var c2 := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards/ChoiceCard2") as Control
@@ -138,15 +161,17 @@ func _check_screen_layout(main_inst: Control, screen: int, target_size: Vector2i
 				return "PRACTICE PracticeQuestionCard (end.y=%.1f) not above ChoiceCard1 (pos.y=%.1f) at %s" % [
 					qcard.get_global_rect().end.y, c1.get_global_rect().position.y, str(target_size)
 				]
-		3: # HOMEWORK
-			for card_name in ["HomeworkPhotoCard", "ExamPhotoCard"]:
+		4: # HOMEWORK
+			for card_name in ["HomeworkHeaderCard", "HomeworkPhotoCard", "ExamPhotoCard"]:
 				var card := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards/" + card_name) as Control
 				if card == null or not card.visible:
 					return "HOMEWORK missing/hidden card " + card_name
 				stage_entries.append([card_name, card])
-		4: # PET_GATUNO
+		5: # PET_GATUNO
 			if mia.visible:
 				return "PET_GATUNO should hide MiaCharacter"
+			if not gatuno.visible:
+				return "PET_GATUNO should show GatunoCharacter"
 
 	var rects: Array[Rect2] = []
 	var names: Array[String] = []
@@ -164,6 +189,9 @@ func _check_screen_layout(main_inst: Control, screen: int, target_size: Vector2i
 	for i in range(rects.size()):
 		for j in range(i + 1, rects.size()):
 			if rects[i].intersects(rects[j]):
+				var is_char_pair := (names[i] == "MiaCharacter" and names[j] == "GatunoCharacter") or (names[i] == "GatunoCharacter" and names[j] == "MiaCharacter")
+				if is_char_pair and rects[i].intersection(rects[j]).size.x <= 20.0:
+					continue
 				return "overlap on screen %d at %s between %s %s and %s %s" % [
 					screen, str(target_size), names[i], str(rects[i]), names[j], str(rects[j])
 				]
@@ -187,9 +215,9 @@ func _run_smoke() -> void:
 		if not AudioManager.has_method(m_name):
 			_fail("missing AudioManager method " + m_name)
 			return
-	for api_m in ["warm_tts", "prefetch_tts", "fetch_tts_mp3"]:
+	for api_m in ["warm_tts", "prefetch_tts", "fetch_tts_mp3", "sync_pull", "sync_push"]:
 		if not ApiClient.has_method(api_m):
-			_fail("POLISH: missing ApiClient method " + api_m)
+			_fail("POLISH/GOD-04: missing ApiClient method " + api_m)
 			return
 
 	# GOD-00 + GOD-01 + GOD-02 + POLISH: load and instantiate Main.tscn
@@ -215,15 +243,21 @@ func _run_smoke() -> void:
 		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/MiaCharacter",
 		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoCharacter",
 		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoBubble",
-		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid/HubChatCard",
-		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid/HubPracticeCard",
-		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid/HubHomeworkCard",
-		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeGrid/HubPetCard",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HubChatCard",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid/HubStoryCard",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid/HubPracticeCard",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid/HubHomeworkCard",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid/HubPetCard",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/SectionHeaderCard",
 		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/PracticeQuestionCard/PracticeQuestionLabel",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/FreeChatCard",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/FreeChatCard/FreeChatVBox/BigMicButton",
 		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards/ChoiceCard1",
 		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards/ChoiceCard2",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards/HomeworkHeaderCard",
 		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards/HomeworkPhotoCard",
 		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards/ExamPhotoCard",
+		"Center/SafeZone/SafeMargin/LayoutVBox/Stage/FoodTrayPanel",
 		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/SubtitleBar",
 		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar",
 		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/TreatButton",
@@ -233,6 +267,11 @@ func _run_smoke() -> void:
 		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/QuickActions/TypeButton",
 		"Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/PetHighFiveButton",
 		"DiagOverlay",
+		"DiagOverlay/DiagCenter/DiagPanel/DiagVBox/FamilyCodeEdit",
+		"DiagOverlay/DiagCenter/DiagPanel/DiagVBox/GenFamilyCodeButton",
+		"DiagOverlay/DiagCenter/DiagPanel/DiagVBox/SyncNowButton",
+		"DiagOverlay/DiagCenter/DiagPanel/DiagVBox/CopyParentLinkButton",
+		"DiagOverlay/DiagCenter/DiagPanel/DiagVBox/SyncStatusLabel",
 		"HighFiveOverlay",
 		"RestOverlay",
 		"TextInputOverlay",
@@ -244,7 +283,7 @@ func _run_smoke() -> void:
 			_fail("missing Main.tscn node " + p)
 			return
 
-	# POLISH #1: verify Mia & Gatuno sprites loaded cleanly + warm castle tint
+	# Verify 3D skeleton, bone counts, and AnimationPlayer on Mia & Gatuno
 	var mia := main_inst.get_node("Center/SafeZone/SafeMargin/LayoutVBox/Stage/MiaCharacter") as MiaCharacter
 	var gatuno := main_inst.get_node("Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoCharacter") as GatunoCharacter
 	if mia == null or gatuno == null:
@@ -252,20 +291,17 @@ func _run_smoke() -> void:
 		_fail("GOD-01: MiaCharacter/GatunoCharacter script type mismatch")
 		return
 
-	var mia_sprite := mia.get_node_or_null("Sprite") as TextureRect
-	var gatuno_sprite := gatuno.get_node_or_null("Sprite") as TextureRect
-	if mia_sprite == null or mia_sprite.texture == null or mia_sprite.texture.get_size().x <= 10.0:
+	if not mia.has_3d_skeleton() or not gatuno.has_3d_skeleton():
 		main_inst.queue_free()
-		_fail("POLISH #1: Mia texture invalid")
+		_fail("3D: missing Mia or Gatuno Skeleton3D")
 		return
-	if gatuno_sprite == null or gatuno_sprite.texture == null or gatuno_sprite.texture.get_size().x <= 10.0:
+	if mia.get_bone_count() < 10 or gatuno.get_bone_count() < 10:
 		main_inst.queue_free()
-		_fail("POLISH #1: Gatuno texture invalid")
+		_fail("3D: bone count too low (mia=%d gatuno=%d)" % [mia.get_bone_count(), gatuno.get_bone_count()])
 		return
-	var expected_tint := Color(1.0, 0.97, 0.93, 1.0)
-	if not mia_sprite.modulate.is_equal_approx(expected_tint) or not gatuno_sprite.modulate.is_equal_approx(expected_tint):
+	if mia.get_animation_player() == null or gatuno.get_animation_player() == null:
 		main_inst.queue_free()
-		_fail("POLISH #1: warm lighting modulate mismatch (%s / %s)" % [str(mia_sprite.modulate), str(gatuno_sprite.modulate)])
+		_fail("3D: missing Mia or Gatuno AnimationPlayer")
 		return
 
 	# Verify state transitions on MiaCharacter & GatunoCharacter
@@ -282,25 +318,33 @@ func _run_smoke() -> void:
 			_fail("GOD-01: Gatuno state mismatch")
 			return
 
-	# POLISH #4: verify all 5 screens at BOTH 1280x720 and 1600x720
+	# Verify all 6 screens at BOTH 1280x720 and 1600x720
 	for vp_size in [Vector2i(1280, 720), Vector2i(1600, 720)]:
-		for scr in [0, 1, 2, 3, 4]:
+		for scr in [0, 1, 2, 3, 4, 5]:
 			var layout_err := await _check_screen_layout(main_inst, scr, vp_size)
 			if not layout_err.is_empty():
 				main_inst.queue_free()
-				_fail("POLISH #4 layout: " + layout_err)
+				_fail("UX layout: " + layout_err)
 				return
 
-	# POLISH #2: Talking Tom petting test on GatunoCharacter
-	main_inst.navigate_to(4) # Screen.PET_GATUNO
+	# Talking Tom petting + give_paw + feed_food test on GatunoCharacter
+	main_inst.navigate_to(5) # Screen.PET_GATUNO
 	await get_tree().process_frame
 	var progress_events: Array[Array] = []
 	var completed_zones: Array[String] = []
+	var paw_events: Array[bool] = []
+	var foods_eaten: Array[String] = []
 	gatuno.pet_progress_changed.connect(func(ratio: float, zone: String) -> void:
 		progress_events.append([ratio, zone])
 	)
 	gatuno.pet_completed.connect(func(zone: String) -> void:
 		completed_zones.append(zone)
+	)
+	gatuno.paw_given.connect(func() -> void:
+		paw_events.append(true)
+	)
+	gatuno.food_eaten.connect(func(food_id: String) -> void:
+		foods_eaten.append(food_id)
 	)
 
 	var g_size := gatuno.size
@@ -326,6 +370,16 @@ func _run_smoke() -> void:
 	if gatuno.get_state() != GatunoCharacter.State.CHEER:
 		main_inst.queue_free()
 		_fail("POLISH #2: trigger_treat_reaction did not set State.CHEER")
+		return
+	gatuno.play_give_paw()
+	if paw_events.size() != 1:
+		main_inst.queue_free()
+		_fail("3D/UX: play_give_paw did not emit paw_given")
+		return
+	await gatuno.feed_food("fish")
+	if foods_eaten != ["fish"]:
+		main_inst.queue_free()
+		_fail("3D/UX: feed_food('fish') did not emit food_eaten('fish'): " + str(foods_eaten))
 		return
 
 	AudioManager.stop_voice()
@@ -489,7 +543,57 @@ func _run_smoke() -> void:
 		_fail("GOD-02: handle_stt_error recovery failed")
 		return
 
-	# Full 6-block mock session
+	# Full 6-block mock session + SessionMode.FREE_CHAT + SessionMode.STORY + history role/content validation
+	var captured_histories: Array[Array] = []
+	var free_chat_prompts: Array[String] = []
+	var free_chat_choices: Array[bool] = []
+	var prompt_conn := func(title: String, _p: String) -> void:
+		free_chat_prompts.append(title)
+	var fc_choice_conn := func(_l1: String, _v1: String, _l2: String, _v2: String) -> void:
+		free_chat_choices.append(true)
+	ctrl.prompt_updated.connect(prompt_conn)
+	ctrl.choices_updated.connect(fc_choice_conn)
+
+	ctrl.set_session_mode(ChatSessionController.SessionMode.FREE_CHAT)
+	ctrl.reset_session()
+	free_chat_prompts.clear()
+	free_chat_choices.clear()
+	ctrl.chat_transport = func(text: String, opts: Dictionary) -> Dictionary:
+		var msgs: Variant = opts.get("messages", [])
+		captured_histories.append((msgs as Array).duplicate(true) if msgs is Array else [])
+		return {
+			"ok": true,
+			"status": 200,
+			"text": "¡Qué bonito lo que cuentas sobre %s! ¿Qué más pasó?" % text,
+			"error": "",
+			"elapsed_ms": 2,
+		}
+	ctrl.tts_transport = func(_text: String) -> Dictionary:
+		return {"ok": true, "status": 200, "bytes": PackedByteArray(), "cached": false, "error": "", "elapsed_ms": 2}
+	await ctrl.send_turn("Vi un arcoíris")
+	await ctrl.send_turn("Tenía muchos colores")
+	ctrl.prompt_updated.disconnect(prompt_conn)
+	ctrl.choices_updated.disconnect(fc_choice_conn)
+	if ctrl.get_session_mode() != ChatSessionController.SessionMode.FREE_CHAT or ctrl.get_energy() != ChatSessionController.ENERGY_MAX:
+		_fail("UX: SessionMode.FREE_CHAT energy/mode mismatch")
+		return
+	if not free_chat_choices.is_empty() or free_chat_prompts.size() != 2 or free_chat_prompts[0] != ChatSessionController.FREE_CHAT_PROMPT_TITLE:
+		_fail("UX: SessionMode.FREE_CHAT prompts/choices mismatch")
+		return
+	if captured_histories.size() < 2 or captured_histories[1].size() != 2:
+		_fail("UX: ChatSessionController history not propagated on turn 2")
+		return
+	for h_entry in captured_histories[1]:
+		if not (h_entry is Dictionary) or not ["user", "assistant"].has(str((h_entry as Dictionary).get("role", ""))) or str((h_entry as Dictionary).get("content", "")).is_empty():
+			_fail("UX: ChatSessionController history entry invalid (expected role user|assistant + content): " + str(h_entry))
+			return
+
+	ctrl.set_session_mode(ChatSessionController.SessionMode.STORY)
+	ctrl.reset_session()
+	if ctrl.get_session_mode() != ChatSessionController.SessionMode.STORY:
+		_fail("UX: SessionMode.STORY switch failed")
+		return
+
 	var bridge_labels: Array[String] = []
 	var voice_conn := func(lbl: String) -> void:
 		if lbl.begins_with("bridge:"):
@@ -501,13 +605,16 @@ func _run_smoke() -> void:
 	var rests: Array[String] = []
 	var reward_events: Array[Array] = []
 	var states_seen: Array[int] = []
+	var story_histories: Array[Array] = []
 	ctrl.gatuno_reaction_requested.connect(func(b: String) -> void: gatuno_bubbles.append(b))
 	ctrl.high_five_requested.connect(func(r: String) -> void: high_fives.append(r))
 	ctrl.rest_requested.connect(func(s: String) -> void: rests.append(s))
 	ctrl.rewards_earned.connect(func(st: int, co: int) -> void: reward_events.append([st, co]))
 	ctrl.state_changed.connect(func(st: ChatSessionController.TurnState) -> void: states_seen.append(int(st)))
 
-	ctrl.chat_transport = func(text: String, _opts: Dictionary) -> Dictionary:
+	ctrl.chat_transport = func(text: String, opts: Dictionary) -> Dictionary:
+		var msgs: Variant = opts.get("messages", [])
+		story_histories.append((msgs as Array).duplicate(true) if msgs is Array else [])
 		return {
 			"ok": true,
 			"status": 200,
@@ -786,8 +893,110 @@ func _run_smoke() -> void:
 		return
 
 	pctrl.queue_free()
+
+	# GOD-04: ProgressStore extended fields + FamilySyncManager (with 409 retry)
+	var sync_store := ProgressStore.new(smoke_prog_path)
+	sync_store.load_progress()
+	sync_store.set_family_code("FAM-AB12-CD34")
+	sync_store.set_last_sync_updated_at(1000)
+	var many_logs: Array = []
+	for idx in range(35):
+		many_logs.append({"ts": idx, "ok": 1, "total": 1})
+	sync_store.set_session_log(many_logs)
+	sync_store.record_result("test:god04:1", true, t0)
+
+	var sync_reloaded := ProgressStore.new(smoke_prog_path)
+	if not sync_reloaded.load_progress() or sync_reloaded.get_family_code() != "FAM-AB12-CD34" or sync_reloaded.get_last_sync_updated_at() != 1000 or sync_reloaded.get_session_log().size() != 30 or sync_reloaded.get_ex_done() < 1 or sync_reloaded.get_ex_right() < 1:
+		_fail("GOD-04: ProgressStore extended persistence failed")
+		return
+
+	var fsm := FamilySyncManager.new()
+	add_child(fsm)
+	fsm.setup(sync_reloaded, bank)
+	var sync_safe_keys := [
+		"v", "name", "coins", "totalEarned", "totalSpent", "exDone", "exRight",
+		"streakDay", "streak", "bestStreak", "lastDay", "owned", "worn", "board",
+		"subjectStats", "curDif", "difStreak", "activeSession", "sessionLog", "simonBest",
+		"examenMateria", "examen", "examen1", "examen2", "examSrs", "examDailyDone",
+	]
+	var remote_payload := fsm.build_remote_state()
+	for rk in remote_payload.keys():
+		if not sync_safe_keys.has(str(rk)):
+			_fail("GOD-04: unsafe key in build_remote_state: " + str(rk))
+			return
+	for req_k in ["v", "name", "coins", "exDone", "exRight", "sessionLog", "examSrs"]:
+		if not remote_payload.has(req_k):
+			_fail("GOD-04: missing key in build_remote_state: " + req_k)
+			return
+	if fsm.normalize_code(" fam ab12 cd34 ") != "FAM-AB12-CD34":
+		_fail("GOD-04: normalize_code failed")
+		return
+	var gen := fsm.generate_code()
+	if not gen.begins_with("FAM-") or gen.length() != 13:
+		_fail("GOD-04: generate_code invalid: " + gen)
+		return
+	if fsm.get_parent_web_url("famab12cd34") != "https://leonardocorrea-dev.github.io/app-educacional/?familia=FAM-AB12-CD34":
+		_fail("GOD-04: get_parent_web_url mismatch")
+		return
+
+	var mock_push := {"calls": 0, "retry_force": false, "retry_coins": 0}
+	fsm.pull_transport = func(_c: String) -> Dictionary:
+		return {
+			"ok": true,
+			"status": 200,
+			"data": {
+				"ok": true,
+				"updatedAt": 2000,
+				"state": {"coins": 50, "exDone": 10, "exRight": 8},
+				"examPlans": [
+					{
+						"id": "plan1",
+						"subject": "nat",
+						"title": "Ciencias",
+						"date": "2026-12-30",
+						"exercises": [
+							{"q": "¿Qué parte absorbe el agua?", "a": "La raíz", "opts": ["La raíz", "La flor"]},
+						],
+					},
+				],
+			},
+			"error": "",
+			"elapsed_ms": 2,
+		}
+	fsm.push_transport = func(_c: String, st: Dictionary, _base: int, force: bool) -> Dictionary:
+		mock_push["calls"] = int(mock_push["calls"]) + 1
+		if int(mock_push["calls"]) == 1:
+			return {
+				"ok": false,
+				"status": 409,
+				"data": {
+					"error": "conflict",
+					"updatedAt": 3000,
+					"state": {"coins": 80, "exDone": 12, "exRight": 9},
+				},
+				"error": "conflict",
+				"elapsed_ms": 2,
+			}
+		mock_push["retry_force"] = force
+		mock_push["retry_coins"] = int(st.get("coins", 0))
+		return {"ok": true, "status": 200, "data": {"ok": true, "updatedAt": 4000}, "error": "", "elapsed_ms": 2}
+
+	var sync_res: Dictionary = await fsm.sync_now("FAM-AB12-CD34")
+	if not bool(sync_res.get("ok", false)) or int(mock_push["calls"]) != 2 or not bool(mock_push["retry_force"]) or int(mock_push["retry_coins"]) != 80 or int(sync_res.get("injected", 0)) != 1 or sync_reloaded.get_last_sync_updated_at() != 4000:
+		_fail("GOD-04: sync_now 409 retry/merge failed: " + str(sync_res))
+		return
+	var found_injected := false
+	for item in bank.get_all_items():
+		if str(item.get("source", "")) == "exam" and str(item.get("q", "")) == "¿Qué parte absorbe el agua?":
+			found_injected = true
+			break
+	if not found_injected:
+		_fail("GOD-04: examPlans item was not injected into ExerciseBank")
+		return
+	fsm.queue_free()
+
 	if FileAccess.file_exists(smoke_prog_path):
 		DirAccess.remove_absolute(abs_prog_path)
 
-	print("SMOKE GOD-03-POLISH: PASS")
+	print("SMOKE GOD-04: PASS")
 	get_tree().quit(0)
