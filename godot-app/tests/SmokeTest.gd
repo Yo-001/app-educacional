@@ -998,5 +998,145 @@ func _run_smoke() -> void:
 	if FileAccess.file_exists(smoke_prog_path):
 		DirAccess.remove_absolute(abs_prog_path)
 
+	# ETAPA 2: SttBridge.encode_wav_pcm16 + VAD + /stt + Main continuous FREE_CHAT
+	var sample_pcm := PackedByteArray()
+	sample_pcm.resize(6)
+	sample_pcm.encode_s16(0, 1000)
+	sample_pcm.encode_s16(2, -1000)
+	sample_pcm.encode_s16(4, 500)
+	var wav_hdr_test := SttBridge.encode_wav_pcm16(sample_pcm, 16000)
+	if wav_hdr_test.size() != 44 + sample_pcm.size():
+		_fail("ETAPA2: encode_wav_pcm16 size mismatch: %d" % wav_hdr_test.size())
+		return
+	if wav_hdr_test.slice(0, 4).get_string_from_ascii() != "RIFF" or wav_hdr_test.slice(8, 12).get_string_from_ascii() != "WAVE":
+		_fail("ETAPA2: encode_wav_pcm16 missing RIFF/WAVE")
+		return
+	if wav_hdr_test.decode_u32(24) != 16000 or wav_hdr_test.decode_u16(22) != 1:
+		_fail("ETAPA2: encode_wav_pcm16 invalid sample_rate=%d channels=%d" % [wav_hdr_test.decode_u32(24), wav_hdr_test.decode_u16(22)])
+		return
+
+	var vad_stt := SttBridge.new()
+	add_child(vad_stt)
+	await get_tree().process_frame
+
+	var vad_finals: Array[String] = []
+	var vad_empties: Array[bool] = []
+	var vad_errs: Array[String] = []
+	var wav_sent_valid := {"valid": false, "calls": 0}
+	vad_stt.final_result.connect(func(t: String) -> void: vad_finals.append(t))
+	vad_stt.empty_speech_detected.connect(func() -> void: vad_empties.append(true))
+	vad_stt.stt_error.connect(func(r: String) -> void: vad_errs.append(r))
+	vad_stt.stt_transport = func(wav_bytes: PackedByteArray, _lang: String) -> Dictionary:
+		wav_sent_valid["calls"] = int(wav_sent_valid["calls"]) + 1
+		if wav_bytes.size() > 44 and wav_bytes.slice(0, 4).get_string_from_ascii() == "RIFF" and wav_bytes.slice(8, 12).get_string_from_ascii() == "WAVE":
+			wav_sent_valid["valid"] = true
+		return {"ok": true, "status": 200, "text": "Hola princesa Mía", "error": "", "elapsed_ms": 5}
+
+	var tone_block := PackedVector2Array()
+	tone_block.resize(1600)
+	for s_idx in range(1600):
+		var v := 0.25 * sin(2.0 * PI * 440.0 * float(s_idx) / 16000.0)
+		tone_block[s_idx] = Vector2(v, v)
+	var silence_block := PackedVector2Array()
+	silence_block.resize(1600)
+	silence_block.fill(Vector2.ZERO)
+
+	AudioManager.stop_voice()
+	if not vad_stt.start_listening("es-ES"):
+		vad_stt.queue_free()
+		_fail("ETAPA2: vad_stt start_listening failed")
+		return
+	for _b in range(5):
+		vad_stt.feed_pcm_frames_for_test(tone_block, 16000.0)
+	for _b in range(15):
+		vad_stt.feed_pcm_frames_for_test(silence_block, 16000.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	if vad_stt.is_listening() or not bool(wav_sent_valid["valid"]) or vad_finals != ["Hola princesa Mía"]:
+		_fail("ETAPA2: VAD+/stt pipeline failed (listening=%s valid=%s finals=%s errs=%s)" % [
+			str(vad_stt.is_listening()), str(wav_sent_valid["valid"]), str(vad_finals), str(vad_errs)
+		])
+		return
+
+	# Empty text from /stt -> empty_speech_detected without final_result or stt_error
+	vad_finals.clear()
+	vad_empties.clear()
+	vad_errs.clear()
+	vad_stt.stt_transport = func(_wav_bytes: PackedByteArray, _lang: String) -> Dictionary:
+		return {"ok": true, "status": 200, "text": "", "error": "", "elapsed_ms": 2}
+	if not vad_stt.start_listening("es-ES"):
+		_fail("ETAPA2: vad_stt second start_listening failed")
+		return
+	for _b in range(5):
+		vad_stt.feed_pcm_frames_for_test(tone_block, 16000.0)
+	for _b in range(15):
+		vad_stt.feed_pcm_frames_for_test(silence_block, 16000.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	if vad_empties.size() != 1 or not vad_finals.is_empty() or not vad_errs.is_empty():
+		_fail("ETAPA2: empty /stt handling failed (empties=%s finals=%s errs=%s)" % [
+			str(vad_empties), str(vad_finals), str(vad_errs)
+		])
+		return
+	vad_stt.queue_free()
+
+	# Main in Screen.CHAT continuous conversation
+	var chat_main := packed.instantiate() as Control
+	if chat_main == null:
+		_fail("ETAPA2: failed to instantiate Main.tscn for FREE_CHAT test")
+		return
+	add_child(chat_main)
+	await get_tree().process_frame
+
+	chat_main.chat_controller.skip_audio_wait_for_tests = true
+	chat_main.chat_controller.chat_transport = func(_text: String, _opts: Dictionary) -> Dictionary:
+		return {"ok": true, "status": 200, "text": "¡Qué lindo gatito! ¿Cómo se llama?", "error": "", "elapsed_ms": 2}
+	chat_main.chat_controller.tts_transport = func(_text: String) -> Dictionary:
+		return {"ok": true, "status": 200, "bytes": PackedByteArray(), "cached": false, "error": "", "elapsed_ms": 2}
+
+	chat_main.navigate_to(1) # Screen.CHAT
+	AudioManager.stop_voice()
+	await get_tree().process_frame
+
+	chat_main.big_mic_button.pressed.emit()
+	await get_tree().process_frame
+	if not chat_main.is_free_chat_mic_open() or chat_main.text_input_overlay.visible or not chat_main.stt_bridge.is_listening():
+		chat_main.queue_free()
+		_fail("ETAPA2: BigMicButton press did not open continuous mic cleanly (open=%s overlay=%s listening=%s)" % [
+			str(chat_main.is_free_chat_mic_open()), str(chat_main.text_input_overlay.visible), str(chat_main.stt_bridge.is_listening())
+		])
+		return
+
+	chat_main.stt_bridge.submit_text_input("Me gusta el gato")
+	var reopened := false
+	var wait_deadline_ms := Time.get_ticks_msec() + 1500
+	while Time.get_ticks_msec() < wait_deadline_ms:
+		await get_tree().create_timer(0.1).timeout
+		if chat_main.free_chat_reply_label.text.contains("¿Cómo se llama?") and chat_main.is_free_chat_mic_open() and chat_main.stt_bridge.is_listening() and chat_main.chat_controller.get_state() == ChatSessionController.TurnState.LISTENING:
+			reopened = true
+			break
+	if not reopened:
+		chat_main.queue_free()
+		_fail("ETAPA2: continuous mic did not auto-reopen after Mía reply (open=%s listening=%s state=%d)" % [
+			str(chat_main.is_free_chat_mic_open()), str(chat_main.stt_bridge.is_listening()), int(chat_main.chat_controller.get_state())
+		])
+		return
+
+	chat_main.big_mic_button.pressed.emit()
+	await get_tree().process_frame
+	if chat_main.is_free_chat_mic_open() or chat_main.stt_bridge.is_listening():
+		chat_main.queue_free()
+		_fail("ETAPA2: second BigMicButton press did not pause continuous mic (open=%s listening=%s)" % [
+			str(chat_main.is_free_chat_mic_open()), str(chat_main.stt_bridge.is_listening())
+		])
+		return
+
+	chat_main.navigate_to(0)
+	AudioManager.stop_voice()
+	chat_main.queue_free()
+	await get_tree().process_frame
+
 	print("SMOKE GOD-04: PASS")
 	get_tree().quit(0)

@@ -118,6 +118,9 @@ var _dragged_food_preview: SubViewportContainer
 var _dragged_food_pivot: Node3D
 var _dragged_food_models: Dictionary = {}
 var _food_spin_pivots: Array[Node3D] = []
+var _free_chat_mic_open: bool = false
+var _auto_reopen_seq: int = 0
+var _free_chat_error_streak: int = 0
 
 var stt_bridge: SttBridge
 var chat_controller: ChatSessionController
@@ -195,9 +198,17 @@ func get_current_screen() -> Screen:
 	return _current_screen
 
 
+func is_free_chat_mic_open() -> bool:
+	return _free_chat_mic_open
+
+
 func navigate_to(screen: Screen) -> void:
+	_free_chat_mic_open = false
+	_auto_reopen_seq += 1
+	_free_chat_error_streak = 0
 	if stt_bridge != null:
-		stt_bridge.stop_listening()
+		stt_bridge.cancel_all()
+	_refresh_free_chat_mic_button()
 	if _current_screen != screen and AudioManager.is_voice_busy():
 		AudioManager.stop_voice()
 
@@ -298,6 +309,10 @@ func _setup_chat_runtime() -> void:
 	stt_bridge.partial_result.connect(_on_stt_partial_result)
 	stt_bridge.final_result.connect(_on_stt_final_result)
 	stt_bridge.stt_error.connect(_on_stt_error)
+	stt_bridge.voice_level_changed.connect(_on_stt_voice_level)
+	stt_bridge.transcribing_started.connect(_on_stt_transcribing_started)
+	stt_bridge.empty_speech_detected.connect(_on_stt_empty_speech)
+	stt_bridge.permission_pending.connect(_on_stt_permission_pending)
 
 	chat_controller.state_changed.connect(_on_chat_state_changed)
 	chat_controller.subtitle_updated.connect(_on_chat_subtitle_updated)
@@ -493,6 +508,28 @@ func _on_choice_2_pressed() -> void:
 
 
 func _on_mic_pressed() -> void:
+	if _current_screen == Screen.CHAT:
+		if _free_chat_mic_open:
+			_free_chat_mic_open = false
+			_auto_reopen_seq += 1
+			_free_chat_error_streak = 0
+			stt_bridge.cancel_all()
+			_refresh_free_chat_mic_button()
+			subtitle_label.text = "Micrófono en pausa. Toca para hablar con Mía."
+			return
+		_free_chat_mic_open = true
+		_free_chat_error_streak = 0
+		if chat_controller.get_state() == ChatSessionController.TurnState.IDLE and AudioManager.is_voice_busy():
+			AudioManager.stop_voice()
+			stt_bridge.set_echo_blocked(false, 0)
+		if stt_bridge.is_echo_blocked():
+			_refresh_free_chat_mic_button()
+			subtitle_label.text = "🎙️ Micrófono abierto · te escucho al terminar Mía"
+			return
+		stt_bridge.start_listening("es-ES")
+		_refresh_free_chat_mic_button()
+		return
+
 	if stt_bridge.is_listening():
 		stt_bridge.stop_listening()
 		return
@@ -500,15 +537,14 @@ func _on_mic_pressed() -> void:
 		subtitle_label.text = "Un segundito mientras Mía termina..."
 		return
 	var started := stt_bridge.start_listening("es-ES")
-	if started and not stt_bridge.has_native_android_stt():
+	if started and not stt_bridge.can_use_voice_mic():
 		_open_text_input()
 
 
 func _on_stt_listening_started() -> void:
 	mic_button.text = "🎙️ Escuchando..."
 	mic_button.accent_color = Color(0.16, 0.85, 0.62, 1.0)
-	big_mic_button.text = "🎙️ Escuchando..."
-	big_mic_button.accent_color = Color(0.16, 0.85, 0.62, 1.0)
+	_refresh_free_chat_mic_button()
 	subtitle_label.text = "Te escucho... dime tu respuesta"
 	chat_controller.set_listening_state(true)
 
@@ -516,8 +552,7 @@ func _on_stt_listening_started() -> void:
 func _on_stt_listening_stopped() -> void:
 	mic_button.text = "🎙️ Hablar"
 	mic_button.accent_color = Color(0.08, 0.78, 0.88, 1.0)
-	big_mic_button.text = "🎙️ Toca para hablar"
-	big_mic_button.accent_color = Color(0.08, 0.78, 0.88, 1.0)
+	_refresh_free_chat_mic_button()
 	chat_controller.set_listening_state(false)
 
 
@@ -525,7 +560,19 @@ func _on_stt_partial_result(text: String) -> void:
 	subtitle_label.text = "“%s…”" % text
 
 
+func _on_stt_voice_level(_level: float, speech_active: bool) -> void:
+	if _current_screen == Screen.CHAT and _free_chat_mic_open and stt_bridge.is_listening() and speech_active:
+		subtitle_label.text = "🗣️ Te escucho... sigue hablando"
+
+
+func _on_stt_transcribing_started() -> void:
+	_refresh_free_chat_mic_button()
+	subtitle_label.text = "✨ Entendiendo tu voz..."
+
+
 func _on_stt_final_result(text: String) -> void:
+	_free_chat_error_streak = 0
+	subtitle_label.text = "“%s”" % text
 	text_input_overlay.visible = false
 	if _current_screen == Screen.PRACTICE:
 		practice_controller.submit_answer(text)
@@ -533,8 +580,78 @@ func _on_stt_final_result(text: String) -> void:
 		chat_controller.send_turn(text)
 
 
+func _on_stt_empty_speech() -> void:
+	_refresh_free_chat_mic_button()
+	if _current_screen == Screen.CHAT and _free_chat_mic_open:
+		subtitle_label.text = "🎙️ Sigo escuchando... cuéntame lo que quieras"
+		_schedule_free_chat_mic_reopen(0.25)
+
+
+func _on_stt_permission_pending() -> void:
+	subtitle_label.text = "🎙️ Permite el acceso al micrófono para hablar con Mía"
+	_refresh_free_chat_mic_button()
+
+
 func _on_stt_error(reason: String) -> void:
+	var low := reason.to_lower()
+	var is_perm := low.contains("permission") or low.contains("denied") or low.contains("not-allowed")
+	if is_perm:
+		_free_chat_mic_open = false
+		_auto_reopen_seq += 1
+		_refresh_free_chat_mic_button()
+		chat_controller.handle_stt_error(reason)
+		return
+	if _current_screen == Screen.CHAT and _free_chat_mic_open:
+		_free_chat_error_streak += 1
+		if _free_chat_error_streak <= 3:
+			subtitle_label.text = "No te escuché bien. Sigo escuchando..."
+			_refresh_free_chat_mic_button()
+			_schedule_free_chat_mic_reopen(1.2)
+		else:
+			_free_chat_mic_open = false
+			_auto_reopen_seq += 1
+			_refresh_free_chat_mic_button()
+			chat_controller.handle_stt_error(reason)
+		return
 	chat_controller.handle_stt_error(reason)
+
+
+func _refresh_free_chat_mic_button() -> void:
+	if big_mic_button == null:
+		return
+	if not _free_chat_mic_open:
+		big_mic_button.text = "🎙️ Toca para hablar"
+		big_mic_button.accent_color = Color(0.08, 0.78, 0.88, 1.0)
+	elif stt_bridge != null and stt_bridge.is_listening():
+		big_mic_button.text = "⏹️ Escuchando... (toca para pausar)"
+		big_mic_button.accent_color = Color(0.16, 0.85, 0.62, 1.0)
+	elif stt_bridge != null and stt_bridge.is_transcribing():
+		big_mic_button.text = "✨ Escuché tu voz... (toca para pausar)"
+		big_mic_button.accent_color = Color(0.96, 0.68, 0.16, 1.0)
+	else:
+		big_mic_button.text = "🎙️ Micrófono activo (Mía hablando)"
+		big_mic_button.accent_color = Color(0.14, 0.66, 0.74, 1.0)
+
+
+func _schedule_free_chat_mic_reopen(delay_sec: float) -> void:
+	_auto_reopen_seq += 1
+	var my_seq := _auto_reopen_seq
+	var tree := get_tree()
+	if tree == null:
+		return
+	tree.create_timer(delay_sec).timeout.connect(func() -> void:
+		if not is_instance_valid(self) or my_seq != _auto_reopen_seq or _current_screen != Screen.CHAT or not _free_chat_mic_open:
+			return
+		if chat_controller == null or stt_bridge == null:
+			return
+		if chat_controller.get_state() != ChatSessionController.TurnState.IDLE or stt_bridge.is_listening() or stt_bridge.is_transcribing():
+			return
+		if stt_bridge.is_echo_blocked() or AudioManager.is_voice_busy():
+			_schedule_free_chat_mic_reopen(0.25)
+			return
+		stt_bridge.start_listening("es-ES")
+		_refresh_free_chat_mic_button()
+	)
 
 
 func _is_chat_or_story_screen() -> bool:
@@ -555,21 +672,26 @@ func _on_chat_state_changed(new_state: ChatSessionController.TurnState) -> void:
 			choice_card_2.disabled = false
 			mic_button.disabled = false
 			big_mic_button.disabled = false
+			_refresh_free_chat_mic_button()
 			mia.set_state(MiaCharacter.State.TALKING if AudioManager.is_speaking() else MiaCharacter.State.IDLE)
 			if gatuno.get_state() != GatunoCharacter.State.CHEER:
 				gatuno.set_state(GatunoCharacter.State.IDLE)
+			if _current_screen == Screen.CHAT and _free_chat_mic_open:
+				_schedule_free_chat_mic_reopen(0.55)
 		ChatSessionController.TurnState.LISTENING:
 			choice_card_1.disabled = false
 			choice_card_2.disabled = false
 			mic_button.disabled = false
 			big_mic_button.disabled = false
+			_refresh_free_chat_mic_button()
 			mia.set_state(MiaCharacter.State.WAIT)
 			gatuno.set_state(GatunoCharacter.State.WAIT)
 		ChatSessionController.TurnState.BRIDGING_HTTP:
 			choice_card_1.disabled = true
 			choice_card_2.disabled = true
 			mic_button.disabled = true
-			big_mic_button.disabled = true
+			big_mic_button.disabled = (_current_screen != Screen.CHAT) or (not _free_chat_mic_open)
+			_refresh_free_chat_mic_button()
 			mia.set_state(MiaCharacter.State.WAIT)
 			gatuno.set_state(GatunoCharacter.State.WAIT)
 			subtitle_label.text = "✨ Mía está pensando..." if _current_screen == Screen.CHAT else "✨ Mía está pensando el cuento..."
@@ -577,7 +699,8 @@ func _on_chat_state_changed(new_state: ChatSessionController.TurnState) -> void:
 			choice_card_1.disabled = true
 			choice_card_2.disabled = true
 			mic_button.disabled = true
-			big_mic_button.disabled = true
+			big_mic_button.disabled = (_current_screen != Screen.CHAT) or (not _free_chat_mic_open)
+			_refresh_free_chat_mic_button()
 			mia.set_state(MiaCharacter.State.TALKING)
 		ChatSessionController.TurnState.GATUNO_REACT:
 			mia.set_state(MiaCharacter.State.CHEER)

@@ -17,6 +17,7 @@ Cloud Run). Rate limit por IP, corpo máximo 200 KB (/generate; 8 MB en /ocr),
 CORS restrito ao GitHub
 Pages do app. O front faz fallback offline (extractExercises) se isto cair.
 """
+import base64
 import glob
 import hashlib
 import json
@@ -77,6 +78,7 @@ PRIMARY_URL = (
 MODEL = os.environ.get("MODEL") or ("gemini-3.5-flash-lite" if USE_GEMINI else "openai/gpt-4o-mini")
 OCR_MODEL = os.environ.get("OCR_MODEL") or ("gemini-3.1-flash-lite" if USE_GEMINI else "google/gemini-2.5-flash")
 EXPLAIN_MODEL = os.environ.get("EXPLAIN_MODEL") or ("gemini-3.1-flash-lite" if USE_GEMINI else "google/gemini-2.5-flash")
+STT_MODEL = os.environ.get("STT_MODEL") or MODEL
 VERTEX_MODEL = os.environ.get("VERTEX_MODEL", "google/gemini-3.5-flash-lite")
 VERTEX_FLASH_MODEL = os.environ.get("VERTEX_FLASH_MODEL", "google/gemini-3.1-flash-lite")
 
@@ -446,12 +448,14 @@ MAX_BODY = 200_000
 MAX_BODY_CHAT_IMG = 2_000_000
 MAX_BODY_OCR = 8_000_000  # fotos comprimidas chegan a ~1 MB cada
 MAX_BODY_SYNC = 220_000
+MAX_BODY_STT = 2_500_000
 RATE_LIMIT = 30   # /generate e /ocr, por hora por IP
 CHAT_RATE = 120   # /chat, por hora por IP
 TTS_RATE = 300    # /tts, por hora por IP
 EXAM_RATE = 30    # /exam, por hora por IP
 EXPLAIN_RATE = 30  # /explain, por hora por IP
 SYNC_RATE = 120   # /sync/*, por hora por IP
+STT_RATE = 180    # /stt, por hora por IP
 WINDOW = 3600
 _hits = {}
 
@@ -1542,6 +1546,121 @@ def call_model(text, topics, subject=""):
     return parse_payload(content) or []
 
 
+STT_SYSTEM = (
+    "Eres un transcriptor fiel de voz infantil. El audio proviene de una niña de 7 a 8 años "
+    "en Galicia (España), que puede hablar en español o en gallego. "
+    "Devuelve ÚNICAMENTE el texto exacto que dijo, sin comillas, sin markdown y sin explicaciones. "
+    "Si solo hay silencio, respiración o ruido sin palabras inteligibles, devuelve una cadena vacía."
+)
+
+_SILENCE_STT_MARKERS = {
+    "[silencio]", "(silencio)", "[silêncio]", "(silêncio)", "[silence]", "(silence)",
+    "[ruido]", "(ruido)", "[ruído]", "(ruído)", "[noise]", "(noise)",
+    "[inaudible]", "(inaudible)", "silencio", "silence", "ruido", "...", "…",
+}
+
+
+def _clean_stt_text(raw):
+    s = clean_str(str(raw or ""), 500).strip("\"'«»").strip()
+    if s.lower() in _SILENCE_STT_MARKERS or re.fullmatch(r"[\s.\-_,;:!?¿¡()\[\]]*", s):
+        return ""
+    return s
+
+
+def _post_gemini_native_audio(audio_b64, audio_format, lang, timeout=30):
+    url = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{urllib.parse.quote(STT_MODEL, safe='')}:generateContent"
+    )
+    prompt_text = (
+        f"Idioma esperado: {lang}. Transcribe exactamente lo que dice la niña. "
+        "Si solo hay silencio o ruido sin palabras, responde vacío."
+    )
+    body = {
+        "system_instruction": {"parts": [{"text": STT_SYSTEM}]},
+        "contents": [
+            {
+                "parts": [
+                    {"text": prompt_text},
+                    {"inline_data": {"mime_type": f"audio/{audio_format}", "data": audio_b64}},
+                ]
+            }
+        ],
+        "generationConfig": {"temperature": 0.0, "maxOutputTokens": 160},
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": GEMINI_API_KEY,
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        data = json.loads(r.read().decode("utf-8", "ignore"))
+    try:
+        return data["candidates"][0]["content"]["parts"][0].get("text", "")
+    except (KeyError, IndexError, TypeError, AttributeError):
+        return ""
+
+
+def _is_silent_wav(raw_bytes, rms_threshold=0.005):
+    """True when a PCM16 WAV carries only dead silence (avoids LLM hallucinations)."""
+    import io, math, struct, wave
+    try:
+        with wave.open(io.BytesIO(raw_bytes), "rb") as w:
+            if w.getsampwidth() != 2:
+                return False
+            frames = w.readframes(w.getnframes())
+    except Exception:
+        return False
+    n = len(frames) // 2
+    if n <= 0:
+        return True
+    step = max(1, n // 4000)
+    total = 0.0
+    count = 0
+    for i in range(0, n, step):
+        sample = struct.unpack_from("<h", frames, i * 2)[0] / 32768.0
+        total += sample * sample
+        count += 1
+    return math.sqrt(total / max(1, count)) < rms_threshold
+
+
+def call_stt(audio_b64, audio_format="wav", lang="es-ES"):
+    prompt_text = (
+        f"Idioma esperado: {lang}. Transcribe exactamente lo que dice la niña. "
+        "Si solo hay silencio o ruido sin palabras, responde vacío."
+    )
+    payload = {
+        "model": STT_MODEL,
+        "temperature": 0.0,
+        "max_tokens": 160,
+        "messages": [
+            {"role": "system", "content": STT_SYSTEM},
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": prompt_text},
+                    {"type": "input_audio", "input_audio": {"data": audio_b64, "format": audio_format}},
+                ],
+            },
+        ],
+    }
+    try:
+        data = _llm_post(payload, timeout=30, use_flash_backup=True)
+    except urllib.error.HTTPError as e:
+        if e.code == 400 and USE_GEMINI and GEMINI_API_KEY:
+            raw = _post_gemini_native_audio(audio_b64, audio_format, lang, timeout=30)
+            return _clean_stt_text(raw)
+        raise
+    try:
+        raw = data["choices"][0]["message"]["content"] or ""
+    except (KeyError, IndexError, TypeError, AttributeError):
+        raw = ""
+    return _clean_stt_text(raw)
+
+
 class H(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -1735,7 +1854,7 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         sync_paths = ("/sync/push", "/sync/pull", "/sync/plans")
-        if self.path not in ("/generate", "/ocr", "/chat", "/exam", "/explain") + sync_paths:
+        if self.path not in ("/generate", "/ocr", "/chat", "/exam", "/explain", "/stt") + sync_paths:
             return self._json(404, {"error": "no encontrado"})
         ip = self.headers.get("X-Forwarded-For", "desconocido").split(",")[-1].strip()
         now = time.time()
@@ -1745,7 +1864,8 @@ class H(BaseHTTPRequestHandler):
             else (TTS_RATE if self.path == "/tts"
                   else (EXAM_RATE if self.path == "/exam"
                         else (EXPLAIN_RATE if self.path == "/explain"
-                              else (SYNC_RATE if self.path in sync_paths else RATE_LIMIT))))
+                              else (STT_RATE if self.path == "/stt"
+                                    else (SYNC_RATE if self.path in sync_paths else RATE_LIMIT)))))
         )
         hist = [t for t in _hits.get(key, []) if now - t < WINDOW]
         if len(hist) >= lim:
@@ -1757,7 +1877,8 @@ class H(BaseHTTPRequestHandler):
         limit = (
             MAX_BODY_OCR if self.path == "/ocr"
             else (MAX_BODY_CHAT_IMG if self.path == "/chat"
-                  else (MAX_BODY_SYNC if self.path in sync_paths else MAX_BODY))
+                  else (MAX_BODY_STT if self.path == "/stt"
+                        else (MAX_BODY_SYNC if self.path in sync_paths else MAX_BODY)))
         )
         if n <= 0 or n > limit:
             return self._json(400, {"error": "cuerpo inválido o demasiado grande"})
@@ -1775,6 +1896,8 @@ class H(BaseHTTPRequestHandler):
             return self._do_exam(reqj)
         if self.path == "/explain":
             return self._do_explain(reqj)
+        if self.path == "/stt":
+            return self._do_stt(reqj)
         if self.path == "/sync/push":
             return self._do_sync_push(reqj)
         if self.path == "/sync/pull":
@@ -1782,6 +1905,39 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/sync/plans":
             return self._do_sync_plans(reqj)
         self._do_generate(reqj)
+
+    def _do_stt(self, reqj):
+        raw_audio = reqj.get("audio")
+        fmt = clean_str(str(reqj.get("format") or "wav"), 10).lower()
+        lang = clean_str(str(reqj.get("lang") or "es-ES"), 16) or "es-ES"
+        if fmt not in ("wav", "mp3", "ogg", "webm") or not isinstance(raw_audio, str) or not raw_audio.strip():
+            return self._json(400, {"error": "audio inválido"})
+        b64 = re.sub(r"^data:audio/[a-zA-Z0-9.+-]+;base64,", "", raw_audio.strip())
+        b64 = re.sub(r"\s+", "", b64)
+        if not b64:
+            return self._json(400, {"error": "audio inválido"})
+        try:
+            raw_bytes = base64.b64decode(b64, validate=True)
+        except Exception:
+            return self._json(400, {"error": "base64 inválido"})
+        if not (100 <= len(raw_bytes) <= 1_800_000):
+            return self._json(400, {"error": "audio inválido"})
+        if fmt == "wav" and (raw_bytes[:4] != b"RIFF" or raw_bytes[8:12] != b"WAVE"):
+            return self._json(400, {"error": "audio inválido"})
+        if fmt == "wav" and _is_silent_wav(raw_bytes):
+            return self._json(200, {"text": ""})
+        if not API_KEY:
+            return self._json(503, {"error": "stt no configurado"})
+        try:
+            transcript = call_stt(b64, audio_format=fmt, lang=lang)
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", "ignore")[:300]
+            return self._json(502, {"error": "IA " + str(e.code), "detalle": body})
+        except VertexBudgetError:
+            return self._json(503, {"error": "límite mensual del respaldo alcanzado"})
+        except Exception as e:
+            return self._json(502, {"error": "fallo del stt: " + type(e).__name__})
+        self._json(200, {"text": transcript})
 
     def _do_chat(self, reqj):
         mode = clean_str(str(reqj.get("mode") or ""), 20).lower()

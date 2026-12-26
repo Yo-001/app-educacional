@@ -321,6 +321,29 @@ func send_exam(text: String, topics: String = "", subject: String = "") -> Dicti
 	}
 
 
+func send_stt(wav_bytes: PackedByteArray, lang: String = "es-ES") -> Dictionary:
+	if wav_bytes.size() < 44:
+		return {
+			"ok": false,
+			"status": 0,
+			"text": "",
+			"error": "empty_audio",
+			"elapsed_ms": 0,
+		}
+	var b64 := Marshalls.raw_to_base64(wav_bytes)
+	var res: Dictionary = await _post_json("/stt", {"audio": b64, "format": "wav", "lang": lang}, 25.0)
+	var raw_data: Variant = res.get("data", {})
+	var data: Dictionary = raw_data if raw_data is Dictionary else {}
+	var ok := bool(res.get("ok", false)) and data.has("text")
+	return {
+		"ok": ok,
+		"status": int(res.get("status", 0)),
+		"text": str(data.get("text", "")),
+		"error": "" if ok else str(res.get("error", "stt_failed")),
+		"elapsed_ms": int(res.get("elapsed_ms", 0)),
+	}
+
+
 func sync_pull(code: String) -> Dictionary:
 	return await _post_json("/sync/pull", {"code": code}, 20.0)
 
