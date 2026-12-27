@@ -12,3 +12,9 @@ teste-videos/slide*.png
 teste-videos/mia_512*
 teste-videos/resultados.json
 .antigravity_sessions/
+piloto-video-mat/audio/
+piloto-video-mat/clips/
+piloto-video-mat/musica/
+piloto-video-mat/tmp/
+piloto-video-mat/out/
+piloto-video-mat/ingredientes/

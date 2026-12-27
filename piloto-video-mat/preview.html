@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Piloto Matemáticas — Introducción a la multiplicación</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #24334d;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-2: #fbbf24;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --border: rgba(148, 163, 184, 0.25);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      gap: 24px;
+    }
+    header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    h1 { margin: 10px 0 4px; font-size: 26px; }
+    h2 { margin: 0 0 12px; font-size: 20px; }
+    p { margin: 0 0 10px; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+    }
+    video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #020617;
+      border-radius: 12px;
+      display: block;
+    }
+    .note {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.55);
+      border-left: 3px solid var(--accent-2);
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+    .quiz-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .quiz-q {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .quiz-opts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button.opt {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    button.opt:hover { border-color: var(--accent); }
+    button.opt.ok { background: rgba(34, 197, 94, 0.22); border-color: var(--ok); }
+    button.opt.bad { background: rgba(239, 68, 68, 0.22); border-color: var(--bad); }
+    .quiz-fb {
+      margin-top: 8px;
+      font-size: 13px;
+      min-height: 18px;
+    }
+    .quiz-fb.ok { color: #86efac; }
+    .quiz-fb.bad { color: #fca5a5; }
+    .prompt-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .prompt-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .prompt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .prompt-title {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 15px;
+    }
+    .prompt-text {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      color: #e2e8f0;
+      background: #0f172a;
+      padding: 10px 12px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    button.copy-btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    button.copy-btn:hover { opacity: 0.9; }
+    code {
+      background: rgba(15, 23, 42, 0.7);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">Matemáticas · Piloto de Vídeo</span>
+      <h1>Introducción a la multiplicación</h1>
+      <p>Prévia local do piloto narrado em espanhol (Maitê) com suporte a Google Flow e Google Music.</p>
+    </header>
+
+    <section class="card">
+      <h2>1. Reproductor del piloto</h2>
+      <video controls playsinline src="out/mat-mult-piloto.mp4"></video>
+      <div class="note">
+        <strong>Nota sobre Godot (.ogv):</strong> O mesmo vídeo também é exportado em
+        <code>out/mat-mult-piloto.ogv</code> (Theora + Vorbis) pronto para reprodução nativa no Godot 4.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Mini-quiz (3 preguntas muy fáciles)</h2>
+      <div id="quiz-root"></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Prompts para Google Flow e Google Music</h2>
+      <p>Copie cada prompt abaixo e salve os arquivos gerados em <code>clips/cena1.mp4</code>..<code>cena5.mp4</code> e <code>musica/trilha.mp3</code>.</p>
+      <div id="prompts-root" class="prompt-grid"></div>
+    </section>
+  </div>
+
+  <script>
+    const QUIZ = [
+      {
+        question: "1. Si tienes 3 cestas con 4 manzanas cada una, ¿cuál es el atajo para saber cuántas hay en total?",
+        options: ["3 + 4 = 7", "3 × 4 = 12", "4 × 4 = 16"],
+        correctIndex: 1,
+        explanation: "¡Correcto! Tres cestas con cuatro manzanas cada una es 3 × 4 = 12."
+      },
+      {
+        question: "2. En la receta de 3 × 4 = 12, los números 3 y 4 son los factores. ¿Cuál es el producto?",
+        options: ["3", "4", "12"],
+        correctIndex: 2,
+        explanation: "¡Muy bien! El producto es el resultado final: 12."
+      },
+      {
+        question: "3. Dando saltos de rana de 5 en 5, ¿cuánto es 3 × 5?",
+        options: ["10", "15", "20"],
+        correctIndex: 1,
+        explanation: "¡Genial! Tres saltos de 5 son 5, 10, 15. Así que 3 × 5 = 15."
+      }
+    ];
+
+    const PROMPTS = [
+      {
+        title: "Google Flow — Cena 1 (clips/cena1.mp4)",
+        text: "16:9 720p, 3D Pixar animated style, warm cozy magical study room, @Mia is a cheerful young girl smiling excitedly and pointing gently toward the air with sparkles of curiosity, @Gatuno is a cute orange tabby cat sitting beside her tilting his head playfully, soft golden sunlight, vibrant child-friendly colors, gentle camera push-in, no text, no letters, no numbers, no speech, soft ambient sound only"
+      },
+      {
+        title: "Google Flow — Cena 2 (clips/cena2.mp4)",
+        text: "16:9 720p, 3D Pixar animated style, bright wooden table in a cozy kitchen, three woven baskets neatly arranged in a row, each basket holds four shiny red apples, @Mia counts the baskets happily while @Gatuno peeks curiously into one basket, warm lighting, smooth side tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+      },
+      {
+        title: "Google Flow — Cena 3 (clips/cena3.mp4)",
+        text: "16:9 720p, 3D Pixar animated style, charming whimsical kitchen counter, @Mia mixes colorful glowing fruit ingredients in a bowl and then opens a warm oven revealing a delicious golden apple pie with gentle steam, @Gatuno watches amazed wearing a tiny chef pose, cozy warm colors, soft medium shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+      },
+      {
+        title: "Google Flow — Cena 4 (clips/cena4.mp4)",
+        text: "16:9 720p, 3D Pixar animated style, sunny magical garden pond with green lily pads in a neat path, a cute friendly green frog hops rhythmically from pad to pad in joyful leaps while @Mia claps gently and @Gatuno watches the frog with big bright eyes, soft daylight, playful low-angle shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+      },
+      {
+        title: "Google Flow — Cena 5 (clips/cena5.mp4)",
+        text: "16:9 720p, 3D Pixar animated style, warm cozy magical study room with soft golden sparkles in the air, @Mia gives a friendly encouraging wave and high-fives @Gatuno who purrs happily, joyful celebratory atmosphere, smooth slow zoom out, no text, no letters, no numbers, no speech, soft ambient sound only"
+      },
+      {
+        title: "Google Music / Lyria — Trilha (musica/trilha.mp3)",
+        text: "Cheerful, gentle, magical children's educational background music, soft acoustic piano, warm marimba, light pizzicato strings, calm playful tempo around 100 BPM, pure instrumental, no vocals, loop-friendly, 60 seconds"
+      }
+    ];
+
+    function renderQuiz() {
+      const root = document.getElementById("quiz-root");
+      QUIZ.forEach((item) => {
+        const box = document.createElement("div");
+        box.className = "quiz-item";
+
+        const q = document.createElement("div");
+        q.className = "quiz-q";
+        q.textContent = item.question;
+        box.appendChild(q);
+
+        const opts = document.createElement("div");
+        opts.className = "quiz-opts";
+        const fb = document.createElement("div");
+        fb.className = "quiz-fb";
+
+        item.options.forEach((label, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt";
+          btn.textContent = label;
+          btn.addEventListener("click", () => {
+            Array.from(opts.children).forEach((b) => {
+              b.classList.remove("ok", "bad");
+            });
+            if (idx === item.correctIndex) {
+              btn.classList.add("ok");
+              fb.className = "quiz-fb ok";
+              fb.textContent = item.explanation;
+            } else {
+              btn.classList.add("bad");
+              fb.className = "quiz-fb bad";
+              fb.textContent = "Casi... ¡intenta otra opción!";
+            }
+          });
+          opts.appendChild(btn);
+        });
+
+        box.appendChild(opts);
+        box.appendChild(fb);
+        root.appendChild(box);
+      });
+    }
+
+    function copyText(text, btn) {
+      const done = () => {
+        const prev = btn.textContent;
+        btn.textContent = "Copiado!";
+        setTimeout(() => { btn.textContent = prev; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, done) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+      done();
+    }
+
+    function renderPrompts() {
+      const root = document.getElementById("prompts-root");
+      PROMPTS.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "prompt-card";
+
+        const head = document.createElement("div");
+        head.className = "prompt-head";
+
+        const title = document.createElement("div");
+        title.className = "prompt-title";
+        title.textContent = item.title;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.textContent = "Copiar";
+        btn.addEventListener("click", () => copyText(item.text, btn));
+
+        head.appendChild(title);
+        head.appendChild(btn);
+
+        const body = document.createElement("div");
+        body.className = "prompt-text";
+        body.textContent = item.text;
+
+        card.appendChild(head);
+        card.appendChild(body);
+        root.appendChild(card);
+      });
+    }
+
+    renderQuiz();
+    renderPrompts();
+  </script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+{
+  "id": "mat-mult",
+  "materia": "Matemáticas",
+  "titulo": "Introducción a la multiplicación",
+  "idioma": "es",
+  "musica_prompt": "Cheerful, gentle, magical children's educational background music, soft acoustic piano, warm marimba, light pizzicato strings, calm playful tempo around 100 BPM, pure instrumental, no vocals, loop-friendly, 60 seconds",
+  "scenes": [
+    {
+      "id": "cena1",
+      "badge": "Secreto mágico",
+      "title": "Un atajo divertido",
+      "formula": "3 × 4 = 12",
+      "bullets": [
+        "Cestas de manzanas",
+        "Receta de la tarta",
+        "Saltos de rana"
+      ],
+      "narration": "¡Hola, Maitê! Hoy te cuento un secreto divertido: un atajo mágico para sumar rápido sin cansarte. No hay que memorizar tablas, solo descubrir el truco.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, warm cozy magical study room, @Mia is a cheerful young girl smiling excitedly and pointing gently toward the air with sparkles of curiosity, @Gatuno is a cute orange tabby cat sitting beside her tilting his head playfully, soft golden sunlight, vibrant child-friendly colors, gentle camera push-in, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena2",
+      "badge": "Idea 1",
+      "title": "Las cestas de manzanas",
+      "formula": "3 × 4 = 12",
+      "bullets": [
+        "3 cestas con 4 manzanas",
+        "4 + 4 + 4 = 12",
+        "Atajo: 3 × 4 = 12"
+      ],
+      "narration": "Imagina tres cestas con cuatro manzanas cada una. Sumarías cuatro más cuatro más cuatro, que da doce. Con el atajo de la multiplicación lo escribes en un segundo: tres por cuatro, igual a doce.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, bright wooden table in a cozy kitchen, three woven baskets neatly arranged in a row, each basket holds four shiny red apples, @Mia counts the baskets happily while @Gatuno peeks curiously into one basket, warm lighting, smooth side tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena3",
+      "badge": "Idea 2",
+      "title": "Una tarta de números",
+      "formula": "Factores (3 y 4) → Producto (12)",
+      "bullets": [
+        "Factores: los ingredientes (3 y 4)",
+        "Producto: la tarta lista (12)"
+      ],
+      "narration": "Es como hacer una tarta. Los ingredientes que mezclas se llaman factores, que son el tres y el cuatro. Y la tarta lista que sale del horno es el producto, el doce.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, charming whimsical kitchen counter, @Mia mixes colorful glowing fruit ingredients in a bowl and then opens a warm oven revealing a delicious golden apple pie with gentle steam, @Gatuno watches amazed wearing a tiny chef pose, cozy warm colors, soft medium shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena4",
+      "badge": "Idea 3",
+      "title": "Saltos de rana muy fáciles",
+      "formula": "× 2 = doble  ·  × 5 = 5, 10, 15",
+      "bullets": [
+        "Por 2: hacer el doble (2 + 2)",
+        "Por 5: dedos de una mano",
+        "Saltos: 5, 10, 15"
+      ],
+      "narration": "Ahora damos saltos de rana. Multiplicar por dos es hacer el doble, como dos más dos. Y multiplicar por cinco es contar con los dedos de una mano: cinco, diez, quince.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, sunny magical garden pond with green lily pads in a neat path, a cute friendly green frog hops rhythmically from pad to pad in joyful leaps while @Mia claps gently and @Gatuno watches the frog with big bright eyes, soft daylight, playful low-angle shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena5",
+      "badge": "¡Muy bien!",
+      "title": "¡Ya conoces el atajo!",
+      "formula": "3 preguntas muy fáciles",
+      "bullets": [
+        "Cestas de manzanas",
+        "Factores y producto",
+        "Saltos de rana"
+      ],
+      "narration": "¡Fantástico! Hoy solo era para conocer este atajo mágico de las cestas y los saltos. Ahora prueba con tres preguntas muy fáciles para terminar.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, warm cozy magical study room with soft golden sparkles in the air, @Mia gives a friendly encouraging wave and high-fives @Gatuno who purrs happily, joyful celebratory atmosphere, smooth slow zoom out, no text, no letters, no numbers, no speech, soft ambient sound only"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Si tienes 3 cestas con 4 manzanas cada una, ¿cuál es el atajo para saber cuántas hay en total?",
+      "options": [
+        "3 + 4 = 7",
+        "3 × 4 = 12",
+        "4 × 4 = 16"
+      ],
+      "correct_index": 1,
+      "explanation": "Tres cestas con cuatro manzanas cada una es sumar 4 + 4 + 4, que con el atajo se escribe 3 × 4 = 12."
+    },
+    {
+      "question": "En la receta de 3 × 4 = 12, los números 3 y 4 son los factores. ¿Cuál es el producto?",
+      "options": [
+        "3",
+        "4",
+        "12"
+      ],
+      "correct_index": 2,
+      "explanation": "El producto es el resultado final, la tarta lista que sale del horno: 12."
+    },
+    {
+      "question": "Dando saltos de rana de 5 en 5, ¿cuánto es 3 × 5?",
+      "options": [
+        "10",
+        "15",
+        "20"
+      ],
+      "correct_index": 1,
+      "explanation": "Tres saltos de 5 en 5 son 5, 10, 15. ¡Así que 3 × 5 = 15!"
+    }
+  ]
+}
