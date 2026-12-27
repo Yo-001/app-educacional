@@ -1,6 +1,6 @@
 extends Control
 
-enum Screen { HOME, CHAT, STORY, PRACTICE, HOMEWORK, PET_GATUNO }
+enum Screen { HOME, CHAT, STORY, PRACTICE, HOMEWORK, PET_GATUNO, EXERCISES_HUB, EXPLORE, REPASO, SHOP }
 
 const BG_PATH := "res://assets/bg/castle_room.jpg"
 const DARK_OUTLINE := Color(0.14, 0.10, 0.22, 1.0)
@@ -25,6 +25,7 @@ const FOOD_ITEMS: Array[Dictionary] = [
 @onready var coins_label: Label = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/CoinsPill/CoinsLabel
 @onready var diag_button: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/TopHUD/DiagButton
 
+@onready var stage_node: Control = $Center/SafeZone/SafeMargin/LayoutVBox/Stage
 @onready var mia: MiaCharacter = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/MiaCharacter
 @onready var gatuno: GatunoCharacter = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoCharacter
 @onready var gatuno_bubble: PanelContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/GatunoBubble
@@ -34,6 +35,10 @@ const FOOD_ITEMS: Array[Dictionary] = [
 @onready var home_grid: GridContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid
 @onready var hub_story_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid/HubStoryCard
 @onready var hub_practice_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid/HubPracticeCard
+@onready var hub_explore_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid/HubExploreCard
+@onready var hub_repaso_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid/HubRepasoCard
+@onready var hub_shop_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid/HubShopCard
+@onready var hub_blitz_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid/HubBlitzCard
 @onready var hub_homework_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid/HubHomeworkCard
 @onready var hub_pet_card: CartoonButton = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid/HubPetCard
 @onready var right_area: VBoxContainer = $Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea
@@ -73,6 +78,8 @@ const FOOD_ITEMS: Array[Dictionary] = [
 
 @onready var diag_overlay: ColorRect = $DiagOverlay
 @onready var diag_panel: PanelContainer = $DiagOverlay/DiagCenter/DiagPanel
+@onready var diag_vbox: VBoxContainer = $DiagOverlay/DiagCenter/DiagPanel/DiagVBox
+@onready var diag_title: Label = $DiagOverlay/DiagCenter/DiagPanel/DiagVBox/DiagTitle
 @onready var health_button: CartoonButton = $DiagOverlay/DiagCenter/DiagPanel/DiagVBox/HealthButton
 @onready var local_fx_button: CartoonButton = $DiagOverlay/DiagCenter/DiagPanel/DiagVBox/LocalFxButton
 @onready var tts_button: CartoonButton = $DiagOverlay/DiagCenter/DiagPanel/DiagVBox/TtsButton
@@ -128,21 +135,54 @@ var progress_store: ProgressStore
 var exercise_bank: ExerciseBank
 var practice_controller: PracticeController
 var family_sync: FamilySyncManager
+var explore_controller: ExploreController
+var wave1_ui: Wave1TabsUI
 var _stall_timer: Timer
+var _skip_next_default_practice_start: bool = false
+
+var _wear_mia_hat: Label
+var _wear_mia_eyes: Label
+var _wear_mia_mouth: Label
+var _wear_mia_dress: Label
+var _wear_gatuno_outfit: Label
+var _wear_gatuno_acc: Label
+
+var _parents_unlocked: bool = false
+var _parent_gate_a: int = 6
+var _parent_gate_b: int = 7
+var _parent_rng := RandomNumberGenerator.new()
+var _parent_gate_box: VBoxContainer
+var _parent_gate_prompt: Label
+var _parent_gate_edit: LineEdit
+var _parent_gate_btn: CartoonButton
+var _parent_gate_err: Label
+var _parent_summary_label: Label
+var _open_parent_web_btn: CartoonButton
+var _parent_exam_photo_btn: CartoonButton
 
 
 func _ready() -> void:
+	_parent_rng.randomize()
 	_ensure_background_texture()
 	_apply_hud_styles()
 	_setup_food_tray()
 	_setup_practice_runtime()
+	_setup_wave1_runtime()
+	_setup_wear_overlays()
+	_refresh_wear_overlays()
+	_setup_parents_overlay()
+	_set_parents_locked(true)
 	_setup_chat_runtime()
 	_refresh_hud()
 
 	home_button.pressed.connect(func() -> void: navigate_to(Screen.HOME))
 	hub_chat_card.pressed.connect(func() -> void: navigate_to(Screen.CHAT))
 	hub_story_card.pressed.connect(func() -> void: navigate_to(Screen.STORY))
-	hub_practice_card.pressed.connect(func() -> void: navigate_to(Screen.PRACTICE))
+	hub_practice_card.pressed.connect(func() -> void: navigate_to(Screen.EXERCISES_HUB))
+	hub_explore_card.pressed.connect(func() -> void: navigate_to(Screen.EXPLORE))
+	hub_repaso_card.pressed.connect(func() -> void: navigate_to(Screen.REPASO))
+	hub_shop_card.pressed.connect(func() -> void: navigate_to(Screen.SHOP))
+	hub_blitz_card.pressed.connect(_on_hub_blitz_pressed)
 	hub_homework_card.pressed.connect(func() -> void: navigate_to(Screen.HOMEWORK))
 	hub_pet_card.pressed.connect(func() -> void: navigate_to(Screen.PET_GATUNO))
 
@@ -209,6 +249,8 @@ func navigate_to(screen: Screen) -> void:
 	if stt_bridge != null:
 		stt_bridge.cancel_all()
 	_refresh_free_chat_mic_button()
+	if _current_screen == Screen.EXPLORE and screen != Screen.EXPLORE and explore_controller != null:
+		explore_controller.stop_playback()
 	if _current_screen != screen and AudioManager.is_voice_busy():
 		AudioManager.stop_voice()
 
@@ -217,7 +259,16 @@ func navigate_to(screen: Screen) -> void:
 
 	home_button.visible = (screen != Screen.HOME)
 	diag_button.visible = (screen == Screen.HOME)
-	stars_bar.visible = (screen == Screen.HOME or screen == Screen.CHAT or screen == Screen.STORY or screen == Screen.HOMEWORK)
+	stars_bar.visible = (
+		screen == Screen.HOME
+		or screen == Screen.CHAT
+		or screen == Screen.STORY
+		or screen == Screen.HOMEWORK
+		or screen == Screen.EXERCISES_HUB
+		or screen == Screen.EXPLORE
+		or screen == Screen.REPASO
+		or screen == Screen.SHOP
+	)
 	practice_progress_pill.visible = (screen == Screen.PRACTICE)
 	pet_meter_bar.visible = (screen == Screen.PET_GATUNO)
 
@@ -229,6 +280,13 @@ func navigate_to(screen: Screen) -> void:
 	choice_cards.visible = (screen == Screen.STORY or screen == Screen.PRACTICE)
 	homework_cards.visible = (screen == Screen.HOMEWORK)
 	food_tray_panel.visible = false
+	if wave1_ui != null:
+		wave1_ui.visible = (
+			screen == Screen.EXERCISES_HUB
+			or screen == Screen.EXPLORE
+			or screen == Screen.REPASO
+			or screen == Screen.SHOP
+		)
 
 	mia.visible = (screen != Screen.PET_GATUNO)
 	if screen == Screen.PET_GATUNO:
@@ -279,7 +337,9 @@ func navigate_to(screen: Screen) -> void:
 			if not AudioManager.is_voice_busy():
 				AudioManager.play_local_fx("chat_hola_maite")
 		Screen.PRACTICE:
-			if practice_controller != null and not practice_controller.start_session(6):
+			if _skip_next_default_practice_start:
+				_skip_next_default_practice_start = false
+			elif practice_controller != null and not practice_controller.start_session(6):
 				practice_progress_label.text = "Pregunta 0 / 0"
 				practice_question_label.text = "No hay ejercicios disponibles ahora."
 				subtitle_label.text = "No hay ejercicios disponibles ahora."
@@ -292,6 +352,23 @@ func navigate_to(screen: Screen) -> void:
 		Screen.PET_GATUNO:
 			pet_progress_bar.value = gatuno.get_pet_progress() * 100.0
 			subtitle_label.text = "¡Acaricia a Gatuno con el dedo o dale un premio!"
+		Screen.EXERCISES_HUB:
+			if wave1_ui != null and exercise_bank != null:
+				wave1_ui.show_exercises_hub(exercise_bank.get_subject_catalog())
+			subtitle_label.text = "¡Elige una materia o juega al Relámpago!"
+		Screen.EXPLORE:
+			if wave1_ui != null and explore_controller != null:
+				wave1_ui.show_explore_list(explore_controller.get_topics(), progress_store)
+			subtitle_label.text = "¡Descubre los próximos temas con Mía!"
+		Screen.REPASO:
+			if wave1_ui != null and exercise_bank != null:
+				var plans := progress_store.get_exam_plans() if progress_store != null else []
+				wave1_ui.show_repaso(exercise_bank.get_revisao_blocks(), plans)
+			subtitle_label.text = "¡Repasamos juntas para tus exámenes!"
+		Screen.SHOP:
+			if wave1_ui != null:
+				wave1_ui.show_shop(progress_store, wave1_ui.get_shop_category())
+			subtitle_label.text = "¡Tienda de recompensas para Mía y Gatuno!"
 
 
 func _setup_chat_runtime() -> void:
@@ -1123,6 +1200,410 @@ func _on_voice_finished(_label: String) -> void:
 
 func _on_diag_toggle() -> void:
 	diag_overlay.visible = not diag_overlay.visible
+	if diag_overlay.visible:
+		_regenerate_parent_gate()
+		_set_parents_locked(true)
+
+
+func _setup_wave1_runtime() -> void:
+	explore_controller = ExploreController.new()
+	explore_controller.name = "ExploreController"
+	add_child(explore_controller)
+	explore_controller.setup(progress_store)
+	explore_controller.load_topics()
+
+	wave1_ui = Wave1TabsUI.new()
+	wave1_ui.name = "Wave1TabsUI"
+	wave1_ui.visible = false
+	wave1_ui.anchor_left = 0.52
+	wave1_ui.anchor_top = 0.04
+	wave1_ui.anchor_right = 0.98
+	wave1_ui.anchor_bottom = 0.96
+	wave1_ui.mouse_filter = Control.MOUSE_FILTER_PASS
+	stage_node.add_child(wave1_ui)
+
+	wave1_ui.subject_practice_requested.connect(_on_wave1_subject_practice_requested)
+	wave1_ui.revisao_requested.connect(_on_wave1_revisao_requested)
+	wave1_ui.exam_plan_requested.connect(_on_wave1_exam_plan_requested)
+	wave1_ui.explore_topic_selected.connect(_on_wave1_explore_topic_selected)
+	wave1_ui.explore_prev_requested.connect(func() -> void:
+		if explore_controller != null:
+			explore_controller.prev_scene()
+	)
+	wave1_ui.explore_repeat_requested.connect(func() -> void:
+		if explore_controller != null:
+			explore_controller.repeat_scene()
+	)
+	wave1_ui.explore_next_requested.connect(func() -> void:
+		if explore_controller != null:
+			explore_controller.next_scene()
+	)
+	wave1_ui.explore_back_to_list_requested.connect(_on_wave1_explore_back_to_list)
+	wave1_ui.explore_quiz_choice_selected.connect(func(choice: String) -> void:
+		if explore_controller != null:
+			explore_controller.submit_quiz_answer(choice)
+	)
+	wave1_ui.shop_item_action_requested.connect(_on_wave1_shop_item_action)
+
+	explore_controller.scene_presented.connect(_on_explore_scene_presented)
+	explore_controller.quiz_presented.connect(_on_explore_quiz_presented)
+	explore_controller.quiz_feedback.connect(_on_explore_quiz_feedback)
+	explore_controller.topic_completed.connect(_on_explore_topic_completed)
+
+
+func _on_hub_blitz_pressed() -> void:
+	if practice_controller != null and practice_controller.start_subject_session("all", 12, "Relámpago", true):
+		_skip_next_default_practice_start = true
+		navigate_to(Screen.PRACTICE)
+	else:
+		subtitle_label.text = "No hay ejercicios disponibles ahora."
+
+
+func _on_wave1_subject_practice_requested(subject: String, count: int, label: String, is_blitz: bool) -> void:
+	if practice_controller == null:
+		return
+	var ok := false
+	if subject == "__srs__":
+		var srs_items := exercise_bank.build_srs_queue(progress_store, count) if exercise_bank != null else []
+		ok = practice_controller.start_custom_queue(srs_items, label, is_blitz)
+	else:
+		ok = practice_controller.start_subject_session(subject, count, label, is_blitz)
+	if ok:
+		_skip_next_default_practice_start = true
+		navigate_to(Screen.PRACTICE)
+	else:
+		subtitle_label.text = "No hay ejercicios disponibles ahora."
+
+
+func _on_wave1_revisao_requested(rev_id: String, label: String) -> void:
+	if practice_controller != null and practice_controller.start_revisao_session(rev_id, 10, label):
+		_skip_next_default_practice_start = true
+		navigate_to(Screen.PRACTICE)
+	else:
+		subtitle_label.text = "No hay ejercicios disponibles para este repaso."
+
+
+func _on_wave1_exam_plan_requested(plan: Dictionary) -> void:
+	if practice_controller == null or exercise_bank == null:
+		return
+	var items := exercise_bank.build_exam_plan_queue(plan, progress_store, 10)
+	var title := str(plan.get("title", "Examen"))
+	if practice_controller.start_custom_queue(items, title, false):
+		_skip_next_default_practice_start = true
+		navigate_to(Screen.PRACTICE)
+	else:
+		subtitle_label.text = "Este plan aún no tiene preguntas listas."
+
+
+func _on_wave1_explore_topic_selected(topic_id: String) -> void:
+	if explore_controller != null:
+		explore_controller.start_topic(topic_id)
+
+
+func _on_wave1_explore_back_to_list() -> void:
+	if explore_controller != null:
+		explore_controller.stop_playback()
+		if wave1_ui != null:
+			wave1_ui.show_explore_list(explore_controller.get_topics(), progress_store)
+	subtitle_label.text = "¡Elige otro tema para explorar!"
+
+
+func _on_explore_scene_presented(scene: Dictionary, idx: int, total: int) -> void:
+	if wave1_ui != null and explore_controller != null:
+		wave1_ui.show_explore_scene(explore_controller.get_current_topic(), scene, idx, total)
+	subtitle_label.text = str(scene.get("narration", "Escucha a Mía..."))
+
+
+func _on_explore_quiz_presented(question: Dictionary, idx: int, total: int) -> void:
+	if wave1_ui != null and explore_controller != null:
+		wave1_ui.show_explore_quiz(explore_controller.get_current_topic(), question, idx, total)
+	subtitle_label.text = "¡Mini-Quiz! Elige la mejor opción."
+
+
+func _on_explore_quiz_feedback(text: String, is_correct: bool) -> void:
+	subtitle_label.text = text
+	if is_correct:
+		mia.set_state(MiaCharacter.State.CHEER)
+		gatuno.trigger_cheer_delayed(0.05)
+		_show_gatuno_bubble("🐱 ¡Muy bien! ♥")
+		_schedule_gatuno_settle()
+
+
+func _on_explore_topic_completed(_topic_id: String, correct_count: int, total_questions: int, coins_earned: int) -> void:
+	if progress_store != null:
+		_stars = progress_store.get_stars()
+		_coins = progress_store.get_coins()
+		_refresh_hud()
+	mia.set_state(MiaCharacter.State.CHEER)
+	gatuno.trigger_cheer_delayed(0.05)
+	_show_gatuno_bubble("🐱 ¡Tema listo! +%d 🪙" % coins_earned)
+	_schedule_gatuno_settle()
+	if wave1_ui != null and explore_controller != null:
+		wave1_ui.show_explore_done(explore_controller.get_current_topic(), correct_count, total_questions, coins_earned)
+	subtitle_label.text = "¡Genial! +%d monedas por explorar 🌟" % coins_earned
+
+
+func _on_wave1_shop_item_action(item_id: String) -> void:
+	if progress_store == null:
+		return
+	var item := ShopCatalog.get_item(item_id)
+	if item.is_empty() or bool(item.get("coming_soon", false)):
+		return
+	var slot := str(item.get("slot", ""))
+	var price := int(item.get("price", 0))
+	var item_name := str(item.get("name", ""))
+
+	if progress_store.has_owned_item(item_id):
+		if slot == "sticker":
+			subtitle_label.text = "¡Qué bonita pegatina %s %s!" % [str(item.get("em", "")), item_name]
+		else:
+			if progress_store.get_worn_item(slot) == item_id:
+				progress_store.set_worn_item(slot, "")
+				subtitle_label.text = "Guardamos %s en el armario." % item_name
+			else:
+				progress_store.set_worn_item(slot, item_id)
+				subtitle_label.text = "¡%s equipado! Mira qué bien queda ✨" % item_name
+			_refresh_wear_overlays()
+		if wave1_ui != null:
+			wave1_ui.show_shop(progress_store, wave1_ui.get_shop_category())
+		return
+
+	if progress_store.buy_item(item_id, price):
+		AudioManager.play_sfx_wav("coin_bling")
+		_coins = progress_store.get_coins()
+		_refresh_hud()
+		mia.set_state(MiaCharacter.State.CHEER)
+		gatuno.trigger_cheer_delayed(0.05)
+		_show_gatuno_bubble("🐱 ¡Nuevo regalo! ♥")
+		_schedule_gatuno_settle()
+		if slot != "sticker" and slot != "game" and not slot.is_empty():
+			progress_store.set_worn_item(slot, item_id)
+			_refresh_wear_overlays()
+		subtitle_label.text = "¡Compraste %s! ✨" % item_name
+		if wave1_ui != null:
+			wave1_ui.show_shop(progress_store, wave1_ui.get_shop_category())
+	else:
+		var missing := maxi(1, price - progress_store.get_coins())
+		AudioManager.play_sfx_wav("meow_soft")
+		subtitle_label.text = "Te faltan %d monedas 🪙 ¡Haz más ejercicios!" % missing
+
+
+func _make_wear_badge(parent_ctrl: Control, name_str: String, al: float, at: float, ar: float, ab: float, font_size: int) -> Label:
+	var lbl := Label.new()
+	lbl.name = name_str
+	lbl.anchor_left = al
+	lbl.anchor_top = at
+	lbl.anchor_right = ar
+	lbl.anchor_bottom = ab
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", font_size)
+	lbl.visible = false
+	parent_ctrl.add_child(lbl)
+	return lbl
+
+
+func _setup_wear_overlays() -> void:
+	_wear_mia_hat = _make_wear_badge(mia, "WearMiaHat", 0.25, 0.0, 0.75, 0.18, 32)
+	_wear_mia_eyes = _make_wear_badge(mia, "WearMiaEyes", 0.25, 0.16, 0.75, 0.30, 26)
+	_wear_mia_mouth = _make_wear_badge(mia, "WearMiaMouth", 0.36, 0.28, 0.70, 0.40, 22)
+	_wear_mia_dress = _make_wear_badge(mia, "WearMiaDress", 0.26, 0.52, 0.74, 0.64, 22)
+	_wear_gatuno_outfit = _make_wear_badge(gatuno, "WearGatunoOutfit", 0.25, 0.48, 0.75, 0.66, 26)
+	_wear_gatuno_acc = _make_wear_badge(gatuno, "WearGatunoAcc", 0.58, 0.28, 0.94, 0.48, 24)
+
+
+func _apply_wear_slot(lbl: Label, slot: String) -> void:
+	if lbl == null:
+		return
+	var item_id := progress_store.get_worn_item(slot) if progress_store != null else ""
+	if item_id.is_empty():
+		lbl.text = ""
+		lbl.visible = false
+		return
+	var item := ShopCatalog.get_item(item_id)
+	if item.is_empty():
+		lbl.text = ""
+		lbl.visible = false
+		return
+	lbl.text = str(item.get("em", "✨"))
+	lbl.visible = true
+
+
+func _refresh_wear_overlays() -> void:
+	_apply_wear_slot(_wear_mia_hat, "mia_hat")
+	_apply_wear_slot(_wear_mia_eyes, "mia_eyes")
+	_apply_wear_slot(_wear_mia_mouth, "mia_mouth")
+	_apply_wear_slot(_wear_mia_dress, "mia_dress")
+	_apply_wear_slot(_wear_gatuno_outfit, "gatuno_outfit")
+	_apply_wear_slot(_wear_gatuno_acc, "gatuno_acc")
+
+
+func _setup_parents_overlay() -> void:
+	diag_vbox.add_theme_constant_override("separation", 5)
+	for ch in diag_vbox.get_children():
+		if ch is CartoonButton:
+			(ch as CartoonButton).custom_minimum_size.y = 38
+			(ch as CartoonButton).add_theme_font_size_override("font_size", 15)
+		elif ch is LineEdit:
+			(ch as LineEdit).custom_minimum_size.y = 38
+			(ch as LineEdit).add_theme_font_size_override("font_size", 15)
+
+	_parent_gate_box = VBoxContainer.new()
+	_parent_gate_box.name = "ParentGateBox"
+	_parent_gate_box.add_theme_constant_override("separation", 8)
+	diag_vbox.add_child(_parent_gate_box)
+	diag_vbox.move_child(_parent_gate_box, 1)
+
+	_parent_gate_prompt = Label.new()
+	_parent_gate_prompt.name = "ParentGatePrompt"
+	_parent_gate_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_parent_gate_prompt.add_theme_font_size_override("font_size", 20)
+	_parent_gate_box.add_child(_parent_gate_prompt)
+
+	_parent_gate_edit = LineEdit.new()
+	_parent_gate_edit.name = "ParentGateEdit"
+	_parent_gate_edit.custom_minimum_size = Vector2(260, 44)
+	_parent_gate_edit.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_parent_gate_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_parent_gate_edit.placeholder_text = "Resultado (solo adultos)"
+	_parent_gate_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	_parent_gate_edit.add_theme_font_size_override("font_size", 18)
+	_parent_gate_edit.text_submitted.connect(func(txt: String) -> void: submit_parent_gate_answer(txt))
+	_parent_gate_box.add_child(_parent_gate_edit)
+
+	_parent_gate_btn = CartoonButton.new()
+	_parent_gate_btn.name = "ParentGateUnlockButton"
+	_parent_gate_btn.accent_color = Color(0.20, 0.72, 0.44, 1.0)
+	_parent_gate_btn.text = "🔓 Entrar"
+	_parent_gate_btn.custom_minimum_size = Vector2(240, 48)
+	_parent_gate_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_parent_gate_btn.add_theme_font_size_override("font_size", 18)
+	_parent_gate_btn.pressed.connect(func() -> void: submit_parent_gate_answer(_parent_gate_edit.text))
+	_parent_gate_box.add_child(_parent_gate_btn)
+
+	_parent_gate_err = Label.new()
+	_parent_gate_err.name = "ParentGateErrorLabel"
+	_parent_gate_err.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_parent_gate_err.add_theme_font_size_override("font_size", 14)
+	_parent_gate_err.add_theme_color_override("font_color", Color(1.0, 0.52, 0.52, 1.0))
+	_parent_gate_err.visible = false
+	_parent_gate_box.add_child(_parent_gate_err)
+
+	_parent_summary_label = Label.new()
+	_parent_summary_label.name = "ParentSummaryLabel"
+	_parent_summary_label.custom_minimum_size = Vector2(460, 36)
+	_parent_summary_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_parent_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_parent_summary_label.add_theme_font_size_override("font_size", 14)
+	diag_vbox.add_child(_parent_summary_label)
+	diag_vbox.move_child(_parent_summary_label, 2)
+
+	_open_parent_web_btn = CartoonButton.new()
+	_open_parent_web_btn.name = "OpenParentWebButton"
+	_open_parent_web_btn.accent_color = Color(0.18, 0.62, 0.88, 1.0)
+	_open_parent_web_btn.text = "🌐 Abrir área dos pais (Web)"
+	_open_parent_web_btn.custom_minimum_size = Vector2(360, 38)
+	_open_parent_web_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_open_parent_web_btn.add_theme_font_size_override("font_size", 15)
+	_open_parent_web_btn.pressed.connect(_on_open_parent_web_pressed)
+	diag_vbox.add_child(_open_parent_web_btn)
+	diag_vbox.move_child(_open_parent_web_btn, copy_parent_link_button.get_index() + 1)
+
+	_parent_exam_photo_btn = CartoonButton.new()
+	_parent_exam_photo_btn.name = "ParentExamPhotoButton"
+	_parent_exam_photo_btn.accent_color = Color(0.55, 0.42, 0.96, 1.0)
+	_parent_exam_photo_btn.text = "📷 Enviar foto de prueba"
+	_parent_exam_photo_btn.custom_minimum_size = Vector2(360, 38)
+	_parent_exam_photo_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_parent_exam_photo_btn.add_theme_font_size_override("font_size", 15)
+	_parent_exam_photo_btn.pressed.connect(_on_parent_exam_photo_pressed)
+	diag_vbox.add_child(_parent_exam_photo_btn)
+	diag_vbox.move_child(_parent_exam_photo_btn, _open_parent_web_btn.get_index() + 1)
+
+	_regenerate_parent_gate()
+
+
+func _regenerate_parent_gate() -> void:
+	_parent_gate_a = _parent_rng.randi_range(4, 9)
+	_parent_gate_b = _parent_rng.randi_range(4, 9)
+	if _parent_gate_prompt != null:
+		_parent_gate_prompt.text = "Para entrar, resuelve: %d × %d = ?" % [_parent_gate_a, _parent_gate_b]
+	if _parent_gate_edit != null:
+		_parent_gate_edit.text = ""
+	if _parent_gate_err != null:
+		_parent_gate_err.visible = false
+
+
+func _set_parents_locked(locked: bool) -> void:
+	_parents_unlocked = not locked
+	diag_title.text = "🔒 Área dos Papás" if locked else "👨‍👩‍👧 Área dos Papás"
+	if _parent_gate_box != null:
+		_parent_gate_box.visible = locked
+	if not locked and _parent_summary_label != null:
+		var ex_done := progress_store.get_ex_done() if progress_store != null else 0
+		var ex_right := progress_store.get_ex_right() if progress_store != null else 0
+		var sessions := progress_store.get_session_log().size() if progress_store != null else 0
+		var intro_cnt := progress_store.get_intro_done().size() if progress_store != null else 0
+		_parent_summary_label.text = "📊 Boletim: %d acertos de %d ejercicios · %d sesiones · %d temas explorados" % [
+			ex_right, ex_done, sessions, intro_cnt
+		]
+	var unlocked_nodes: Array[Control] = [
+		_parent_summary_label,
+		health_button,
+		local_fx_button,
+		tts_button,
+		status_label,
+		family_code_edit,
+		gen_family_code_button,
+		sync_now_button,
+		copy_parent_link_button,
+		_open_parent_web_btn,
+		_parent_exam_photo_btn,
+		sync_status_label,
+	]
+	for ctrl in unlocked_nodes:
+		if ctrl != null:
+			ctrl.visible = not locked
+	close_diag_button.visible = true
+
+
+func is_parents_unlocked() -> bool:
+	return _parents_unlocked
+
+
+func get_parent_gate_answer() -> int:
+	return _parent_gate_a * _parent_gate_b
+
+
+func submit_parent_gate_answer(answer_text: String) -> bool:
+	var clean := answer_text.strip_edges()
+	if clean.is_valid_int() and clean.to_int() == get_parent_gate_answer():
+		_set_parents_locked(false)
+		return true
+	if _parent_gate_err != null:
+		_parent_gate_err.text = "Respuesta incorrecta. Intenta otra vez."
+		_parent_gate_err.visible = true
+	_set_parents_locked(true)
+	return false
+
+
+func _on_open_parent_web_pressed() -> void:
+	if family_sync == null:
+		return
+	var raw := family_code_edit.text.strip_edges()
+	if raw.is_empty() and progress_store != null:
+		raw = progress_store.get_family_code()
+	var url := family_sync.get_parent_web_url(raw)
+	if url.is_empty():
+		url = "https://leonardocorrea-dev.github.io/app-educacional/"
+	OS.shell_open(url)
+
+
+func _on_parent_exam_photo_pressed() -> void:
+	diag_overlay.visible = false
+	navigate_to(Screen.HOMEWORK)
+	_on_exam_photo_pressed()
 
 
 func _on_hint_pressed() -> void:

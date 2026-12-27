@@ -4,7 +4,17 @@ extends RefCounted
 const LIBRO_PATH := "res://assets/content/ejercicios-libro.json"
 const REVISOES_PATH := "res://assets/content/revisoes-provas.json"
 
+const SUBJECT_META: Array[Dictionary] = [
+	{"id": "ingles", "em": "🟦", "name": "Inglés"},
+	{"id": "mat", "em": "➕", "name": "Matemáticas"},
+	{"id": "cast", "em": "🟥", "name": "Castellano"},
+	{"id": "gal", "em": "🟨", "name": "Gallego"},
+	{"id": "nat", "em": "🌿", "name": "Naturales"},
+	{"id": "soc", "em": "🗺️", "name": "Sociales"},
+]
+
 var _items: Array[Dictionary] = []
+var _revisao_blocks: Array[Dictionary] = []
 var _exam_seq: int = 0
 
 
@@ -67,6 +77,7 @@ func _build_item(raw: Dictionary, id: String, source: String, subject: String, a
 
 func load_all() -> bool:
 	_items.clear()
+	_revisao_blocks.clear()
 
 	var libro_data: Variant = _read_json_file(LIBRO_PATH)
 	if libro_data is Dictionary:
@@ -96,12 +107,22 @@ func load_all() -> bool:
 			if not (exs is Array):
 				continue
 			var ex_list: Array = exs
+			var playable_cnt := 0
 			for i in range(ex_list.size()):
 				if not (ex_list[i] is Dictionary):
 					continue
 				var item := _build_item(ex_list[i] as Dictionary, "revisao:%s:%d" % [rev_id, i], "revisao", rev_id)
 				if not item.is_empty():
 					_items.append(item)
+					playable_cnt += 1
+			_revisao_blocks.append({
+				"id": rev_id,
+				"materia": str(block_dict.get("materia", rev_id)),
+				"data": str(block_dict.get("data", "")),
+				"em": str(block_dict.get("em", "📚")),
+				"playable_count": playable_cnt,
+				"total_count": ex_list.size(),
+			})
 
 	return not _items.is_empty()
 
@@ -146,8 +167,75 @@ func get_all_items() -> Array[Dictionary]:
 	return _items.duplicate(true)
 
 
+func get_subject_catalog() -> Array[Dictionary]:
+	var counts: Dictionary = {}
+	for item in _items:
+		if str(item.get("source", "")) == "libro":
+			var subj := str(item.get("subject", ""))
+			counts[subj] = int(counts.get(subj, 0)) + 1
+	var out: Array[Dictionary] = []
+	for meta in SUBJECT_META:
+		var entry := meta.duplicate(true)
+		var sid := str(entry.get("id", ""))
+		entry["count"] = int(counts.get(sid, 0))
+		out.append(entry)
+	return out
+
+
+func get_revisao_blocks() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for block in _revisao_blocks:
+		out.append(block.duplicate(true))
+	return out
+
+
 func build_srs_queue(store: ProgressStore, count: int = 8, now_unix: int = -1, mix_sources: bool = true) -> Array[Dictionary]:
-	if count <= 0 or _items.is_empty():
+	return _build_filtered_srs_queue(_items, store, count, now_unix, mix_sources)
+
+
+func build_subject_queue(subject: String, store: ProgressStore, count: int = 8, now_unix: int = -1) -> Array[Dictionary]:
+	var target := subject.strip_edges()
+	var pool: Array[Dictionary] = []
+	for item in _items:
+		if str(item.get("source", "")) != "libro":
+			continue
+		if target == "all" or str(item.get("subject", "")) == target:
+			pool.append(item)
+	return _build_filtered_srs_queue(pool, store, count, now_unix, false)
+
+
+func build_revisao_queue(rev_id: String, store: ProgressStore, count: int = 10, now_unix: int = -1) -> Array[Dictionary]:
+	var target := rev_id.strip_edges()
+	var pool: Array[Dictionary] = []
+	for item in _items:
+		if str(item.get("source", "")) == "revisao" and str(item.get("subject", "")) == target:
+			pool.append(item)
+	return _build_filtered_srs_queue(pool, store, count, now_unix, false)
+
+
+func build_exam_plan_queue(plan: Dictionary, store: ProgressStore, count: int = 10) -> Array[Dictionary]:
+	var raw_exs: Variant = plan.get("exercises", [])
+	if not (raw_exs is Array):
+		return []
+	var plan_id := str(plan.get("id", plan.get("subject", "plan"))).strip_edges()
+	if plan_id.is_empty():
+		plan_id = "plan"
+	var subj := str(plan.get("subject", "exam")).strip_edges()
+	if subj.is_empty():
+		subj = "exam"
+	var pool: Array[Dictionary] = []
+	var ex_list: Array = raw_exs
+	for i in range(ex_list.size()):
+		if not (ex_list[i] is Dictionary):
+			continue
+		var item := _build_item(ex_list[i] as Dictionary, "plan:%s:%d" % [plan_id, i], "exam", subj, true)
+		if not item.is_empty():
+			pool.append(item)
+	return _build_filtered_srs_queue(pool, store, count, -1, false)
+
+
+func _build_filtered_srs_queue(pool: Array[Dictionary], store: ProgressStore, count: int, now_unix: int, mix_sources: bool) -> Array[Dictionary]:
+	if count <= 0 or pool.is_empty():
 		return []
 	var now := int(Time.get_unix_time_from_system()) if now_unix < 0 else now_unix
 
@@ -159,7 +247,7 @@ func build_srs_queue(store: ProgressStore, count: int = 8, now_unix: int = -1, m
 	var unseen_all: Array[Dictionary] = []
 	var future_list: Array[Dictionary] = []
 
-	for item in _items:
+	for item in pool:
 		var ex_id := str(item.get("id", ""))
 		var entry: Dictionary = store.get_srs_entry(ex_id) if store != null else {}
 		if entry.is_empty():

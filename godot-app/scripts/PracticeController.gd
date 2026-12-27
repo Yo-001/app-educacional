@@ -21,6 +21,8 @@ var _index: int = 0
 var _correct_count: int = 0
 var _hint_step: int = 0
 var _active: bool = false
+var _session_label: String = "Práctica"
+var _is_blitz: bool = false
 
 
 func setup(bank: ExerciseBank, store: ProgressStore) -> void:
@@ -32,6 +34,14 @@ func is_active() -> bool:
 	return _active
 
 
+func get_session_label() -> String:
+	return _session_label
+
+
+func is_blitz_mode() -> bool:
+	return _is_blitz
+
+
 func get_current_exercise() -> Dictionary:
 	if _active and _index >= 0 and _index < _queue.size():
 		return _queue[_index]
@@ -41,13 +51,36 @@ func get_current_exercise() -> Dictionary:
 func start_session(count: int = 6) -> bool:
 	if _bank == null:
 		return false
-	_queue = _bank.build_srs_queue(_store, count)
-	if _queue.is_empty():
+	var items := _bank.build_srs_queue(_store, count)
+	return start_custom_queue(items, "Práctica", false)
+
+
+func start_subject_session(subject: String, count: int = 8, label: String = "", is_blitz: bool = false) -> bool:
+	if _bank == null:
+		return false
+	var items := _bank.build_subject_queue(subject, _store, count)
+	return start_custom_queue(items, label, is_blitz)
+
+
+func start_revisao_session(rev_id: String, count: int = 10, label: String = "") -> bool:
+	if _bank == null:
+		return false
+	var items := _bank.build_revisao_queue(rev_id, _store, count)
+	return start_custom_queue(items, label, false)
+
+
+func start_custom_queue(items: Array[Dictionary], label: String = "Práctica", is_blitz: bool = false) -> bool:
+	if items.is_empty():
+		_queue = []
 		_active = false
 		return false
+	_queue = items.duplicate(true)
 	_index = 0
 	_correct_count = 0
 	_hint_step = 0
+	var clean_label := label.strip_edges()
+	_session_label = clean_label if not clean_label.is_empty() else "Práctica"
+	_is_blitz = is_blitz
 	_active = true
 	_present_current()
 	return true

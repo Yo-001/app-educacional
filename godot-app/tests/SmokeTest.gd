@@ -118,7 +118,16 @@ func _check_screen_layout(main_inst: Control, screen: int, target_size: Vector2i
 			if chat_card == null or not chat_card.visible:
 				return "HOME missing/hidden card HubChatCard"
 			stage_entries.append(["HubChatCard", chat_card])
-			for card_name in ["HubStoryCard", "HubPracticeCard", "HubHomeworkCard", "HubPetCard"]:
+			for card_name in [
+				"HubPracticeCard",
+				"HubExploreCard",
+				"HubRepasoCard",
+				"HubShopCard",
+				"HubStoryCard",
+				"HubBlitzCard",
+				"HubHomeworkCard",
+				"HubPetCard",
+			]:
 				var card := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeGrid/" + card_name) as Control
 				if card == null or not card.visible:
 					return "HOME missing/hidden card " + card_name
@@ -172,6 +181,16 @@ func _check_screen_layout(main_inst: Control, screen: int, target_size: Vector2i
 				return "PET_GATUNO should hide MiaCharacter"
 			if not gatuno.visible:
 				return "PET_GATUNO should show GatunoCharacter"
+		6, 7, 8, 9: # EXERCISES_HUB, EXPLORE, REPASO, SHOP
+			var stage_ctrl := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage") as Control
+			var wui := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/Wave1TabsUI") as Control
+			if stage_ctrl == null or wui == null or not wui.visible:
+				return "Wave1 screen %d missing/hidden Wave1TabsUI" % screen
+			if not stage_ctrl.get_global_rect().encloses(wui.get_global_rect()):
+				return "Wave1TabsUI (%s) overflows Stage (%s) on screen %d at %s" % [
+					str(wui.get_global_rect()), str(stage_ctrl.get_global_rect()), screen, str(target_size)
+				]
+			stage_entries.append(["Wave1TabsUI", wui])
 
 	var rects: Array[Rect2] = []
 	var names: Array[String] = []
@@ -318,9 +337,9 @@ func _run_smoke() -> void:
 			_fail("GOD-01: Gatuno state mismatch")
 			return
 
-	# Verify all 6 screens at BOTH 1280x720 and 1600x720
+	# Verify all 10 screens at BOTH 1280x720 and 1600x720
 	for vp_size in [Vector2i(1280, 720), Vector2i(1600, 720)]:
-		for scr in [0, 1, 2, 3, 4, 5]:
+		for scr in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]:
 			var layout_err := await _check_screen_layout(main_inst, scr, vp_size)
 			if not layout_err.is_empty():
 				main_inst.queue_free()
@@ -1132,6 +1151,146 @@ func _run_smoke() -> void:
 			str(chat_main.is_free_chat_mic_open()), str(chat_main.stt_bridge.is_listening())
 		])
 		return
+
+	# WAVE-1: ExerciseBank catalog + subject/revisao queues
+	var w1_bank := ExerciseBank.new()
+	if not w1_bank.load_all():
+		_fail("WAVE-1: ExerciseBank.load_all failed")
+		return
+	var subj_cat := w1_bank.get_subject_catalog()
+	var subj_sum := 0
+	for entry in subj_cat:
+		subj_sum += int(entry.get("count", 0))
+	if subj_cat.size() != 6 or subj_sum <= 0:
+		_fail("WAVE-1: get_subject_catalog invalid (size=%d sum=%d)" % [subj_cat.size(), subj_sum])
+		return
+	var mat_q := w1_bank.build_subject_queue("mat", null, 6)
+	if mat_q.is_empty():
+		_fail("WAVE-1: build_subject_queue('mat') empty")
+		return
+	for ex_m in mat_q:
+		if str(ex_m.get("source", "")) != "libro" or str(ex_m.get("subject", "")) != "mat":
+			_fail("WAVE-1: build_subject_queue('mat') invalid item: " + str(ex_m))
+			return
+	var rev_blocks := w1_bank.get_revisao_blocks()
+	if rev_blocks.size() != 5:
+		_fail("WAVE-1: get_revisao_blocks expected 5, got %d" % rev_blocks.size())
+		return
+	var rev_mat_q := w1_bank.build_revisao_queue("mat", null, 6)
+	if rev_mat_q.is_empty():
+		_fail("WAVE-1: build_revisao_queue('mat') empty")
+		return
+	for ex_r in rev_mat_q:
+		if str(ex_r.get("source", "")) != "revisao":
+			_fail("WAVE-1: build_revisao_queue('mat') non-revisao item: " + str(ex_r))
+			return
+
+	# WAVE-1: ShopCatalog + ProgressStore + FamilySyncManager
+	var w1_prog_path := "user://smoke_wave1_progress.json"
+	var w1_abs_path := ProjectSettings.globalize_path(w1_prog_path)
+	if FileAccess.file_exists(w1_prog_path):
+		DirAccess.remove_absolute(w1_abs_path)
+	var w1_store := ProgressStore.new(w1_prog_path)
+	var roupa1 := ShopCatalog.get_item("roupa1")
+	var roupa1_price := int(roupa1.get("price", 30))
+	if w1_store.buy_item("roupa1", roupa1_price):
+		_fail("WAVE-1: buy_item succeeded with 0 coins")
+		return
+	w1_store.add_rewards(0, 50)
+	if not w1_store.buy_item("roupa1", roupa1_price):
+		_fail("WAVE-1: buy_item failed with 50 coins")
+		return
+	if w1_store.get_coins() != 50 - roupa1_price:
+		_fail("WAVE-1: coins not deducted after buy_item")
+		return
+	w1_store.set_worn_item("mia_hat", "roupa1")
+	var w1_reloaded := ProgressStore.new(w1_prog_path)
+	if not w1_reloaded.load_progress() or not w1_reloaded.has_owned_item("roupa1") or w1_reloaded.get_worn_item("mia_hat") != "roupa1":
+		_fail("WAVE-1: shop owned/worn persistence failed")
+		return
+	var w1_fsm := FamilySyncManager.new()
+	add_child(w1_fsm)
+	w1_fsm.setup(w1_reloaded, w1_bank)
+	var w1_remote := w1_fsm.build_remote_state()
+	for rk in w1_remote.keys():
+		if not sync_safe_keys.has(str(rk)):
+			w1_fsm.queue_free()
+			_fail("WAVE-1: unsafe key in build_remote_state: " + str(rk))
+			return
+	if not w1_remote.has("owned") or not w1_remote.has("worn"):
+		w1_fsm.queue_free()
+		_fail("WAVE-1: build_remote_state missing owned or worn")
+		return
+	w1_fsm.queue_free()
+
+	# WAVE-1: ExploreController full topic -> Mini-Quiz -> completion
+	var exp_ctrl := ExploreController.new()
+	exp_ctrl.skip_audio_wait_for_tests = true
+	add_child(exp_ctrl)
+	exp_ctrl.setup(w1_store)
+	if not exp_ctrl.load_topics() or exp_ctrl.get_topics().size() != 6:
+		exp_ctrl.queue_free()
+		_fail("WAVE-1: ExploreController.load_topics expected 6 topics")
+		return
+	var current_quiz_q := {"q": {}}
+	var exp_completed := []
+	exp_ctrl.quiz_presented.connect(func(q_dict: Dictionary, _i: int, _t: int) -> void:
+		current_quiz_q["q"] = q_dict
+	)
+	exp_ctrl.topic_completed.connect(func(tid: String, ok_cnt: int, tot: int, earned: int) -> void:
+		exp_completed.append([tid, ok_cnt, tot, earned])
+	)
+	if not exp_ctrl.start_topic("soc-s3"):
+		exp_ctrl.queue_free()
+		_fail("WAVE-1: start_topic('soc-s3') failed")
+		return
+	var scene_steps := 0
+	while not exp_ctrl.is_in_quiz() and scene_steps < 20:
+		exp_ctrl.next_scene()
+		scene_steps += 1
+	if not exp_ctrl.is_in_quiz():
+		exp_ctrl.queue_free()
+		_fail("WAVE-1: ExploreController did not enter quiz after scenes")
+		return
+	var coins_pre_explore := w1_store.get_coins()
+	for _q_i in range(3):
+		var ans := str((current_quiz_q["q"] as Dictionary).get("a", ""))
+		if not exp_ctrl.submit_quiz_answer(ans):
+			exp_ctrl.queue_free()
+			_fail("WAVE-1: ExploreController quiz answer rejected: " + ans)
+			return
+	if exp_completed.size() != 1 or exp_completed[0][0] != "soc-s3" or int(exp_completed[0][1]) != 3 or int(exp_completed[0][2]) != 3:
+		exp_ctrl.queue_free()
+		_fail("WAVE-1: ExploreController topic_completed mismatch: " + str(exp_completed))
+		return
+	if w1_store.get_coins() <= coins_pre_explore or not w1_store.is_intro_done("soc-s3"):
+		exp_ctrl.queue_free()
+		_fail("WAVE-1: ExploreController did not reward coins or mark intro_done")
+		return
+	exp_ctrl.queue_free()
+
+	if FileAccess.file_exists(w1_prog_path):
+		DirAccess.remove_absolute(w1_abs_path)
+
+	# WAVE-1: Adult lock in Papás (DiagOverlay) on Main
+	chat_main.navigate_to(0)
+	await get_tree().process_frame
+	chat_main.diag_button.pressed.emit()
+	await get_tree().process_frame
+	if not chat_main.diag_overlay.visible or chat_main.is_parents_unlocked():
+		chat_main.queue_free()
+		_fail("WAVE-1: Papás modal did not start locked")
+		return
+	if chat_main.submit_parent_gate_answer("9999") or chat_main.is_parents_unlocked():
+		chat_main.queue_free()
+		_fail("WAVE-1: Papás unlocked on wrong answer")
+		return
+	var gate_ans := str(chat_main.get_parent_gate_answer())
+	if not chat_main.submit_parent_gate_answer(gate_ans) or not chat_main.is_parents_unlocked():
+		chat_main.queue_free()
+		_fail("WAVE-1: Papás did not unlock on correct answer " + gate_ans)
+		return
+	chat_main.close_diag_button.pressed.emit()
 
 	chat_main.navigate_to(0)
 	AudioManager.stop_voice()

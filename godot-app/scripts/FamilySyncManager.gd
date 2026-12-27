@@ -66,6 +66,8 @@ func build_remote_state() -> Dictionary:
 			"coins": 0,
 			"exDone": 0,
 			"exRight": 0,
+			"owned": [],
+			"worn": {},
 			"sessionLog": [],
 			"examSrs": {},
 		}
@@ -75,6 +77,8 @@ func build_remote_state() -> Dictionary:
 		"coins": _store.get_coins(),
 		"exDone": _store.get_ex_done(),
 		"exRight": _store.get_ex_right(),
+		"owned": _store.get_owned_items(),
+		"worn": _store.get_worn_items(),
 		"sessionLog": _store.get_session_log(),
 		"examSrs": _store.srs.duplicate(true),
 	}
@@ -101,6 +105,20 @@ func apply_remote_pull(data: Dictionary) -> int:
 			for k in r_dict.keys():
 				if not _store.srs.has(k) and r_dict[k] is Dictionary:
 					_store.srs[k] = (r_dict[k] as Dictionary).duplicate(true)
+		var rem_owned: Variant = rem_state.get("owned", null)
+		if rem_owned is Array:
+			for raw_item in (rem_owned as Array):
+				var item_id := str(raw_item).strip_edges()
+				if not item_id.is_empty() and not _store.owned_items.has(item_id):
+					_store.owned_items.append(item_id)
+		var rem_worn: Variant = rem_state.get("worn", null)
+		if rem_worn is Dictionary and _store.worn_items.is_empty():
+			var w_dict := rem_worn as Dictionary
+			for slot_key in w_dict.keys():
+				var s_slot := str(slot_key).strip_edges()
+				var s_val := str(w_dict[slot_key]).strip_edges()
+				if not s_slot.is_empty() and not s_val.is_empty():
+					_store.worn_items[s_slot] = s_val
 		if rem_updated > _store.get_last_sync_updated_at():
 			_store.last_sync_updated_at = rem_updated
 		var raw_plans: Variant = data.get("examPlans", null)

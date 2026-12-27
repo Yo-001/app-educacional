@@ -14,6 +14,9 @@ var ex_done: int = 0
 var ex_right: int = 0
 var session_log: Array = []
 var exam_plans: Array = []
+var owned_items: Array[String] = []
+var worn_items: Dictionary = {}
+var intro_done: Dictionary = {}
 
 
 func _init(p_save_path: String = "user://progress.json") -> void:
@@ -61,6 +64,28 @@ func load_progress() -> bool:
 	ex_right = maxi(0, int(data.get("ex_right", 0)))
 	session_log = _cap_session_log(data.get("session_log", []))
 	exam_plans = _clone_exam_plans(data.get("exam_plans", []))
+	owned_items.clear()
+	var raw_owned: Variant = data.get("owned_items", [])
+	if raw_owned is Array:
+		for item in (raw_owned as Array):
+			var s := str(item).strip_edges()
+			if not s.is_empty() and not owned_items.has(s):
+				owned_items.append(s)
+	worn_items = {}
+	var raw_worn: Variant = data.get("worn_items", {})
+	if raw_worn is Dictionary:
+		for k in (raw_worn as Dictionary).keys():
+			var sk := str(k).strip_edges()
+			var sv := str((raw_worn as Dictionary)[k]).strip_edges()
+			if not sk.is_empty() and not sv.is_empty():
+				worn_items[sk] = sv
+	intro_done = {}
+	var raw_intro: Variant = data.get("intro_done", {})
+	if raw_intro is Dictionary:
+		for k in (raw_intro as Dictionary).keys():
+			var sk := str(k).strip_edges()
+			if not sk.is_empty() and bool((raw_intro as Dictionary)[k]):
+				intro_done[sk] = true
 	return true
 
 
@@ -79,6 +104,9 @@ func save_progress() -> bool:
 		"ex_right": ex_right,
 		"session_log": session_log,
 		"exam_plans": exam_plans,
+		"owned_items": owned_items,
+		"worn_items": worn_items,
+		"intro_done": intro_done,
 	}
 	file.store_string(JSON.stringify(payload))
 	file.close()
@@ -198,3 +226,69 @@ func get_srs_entry(ex_id: String) -> Dictionary:
 	if srs.has(ex_id) and srs[ex_id] is Dictionary:
 		return (srs[ex_id] as Dictionary).duplicate()
 	return {}
+
+
+func get_owned_items() -> Array[String]:
+	var out: Array[String] = []
+	for item_id in owned_items:
+		out.append(item_id)
+	return out
+
+
+func has_owned_item(item_id: String) -> bool:
+	return owned_items.has(item_id)
+
+
+func add_owned_item(item_id: String) -> void:
+	var clean := item_id.strip_edges()
+	if clean.is_empty():
+		return
+	if not owned_items.has(clean):
+		owned_items.append(clean)
+	save_progress()
+
+
+func buy_item(item_id: String, price: int) -> bool:
+	var clean := item_id.strip_edges()
+	if clean.is_empty() or price < 0 or coins < price or has_owned_item(clean):
+		return false
+	coins -= price
+	owned_items.append(clean)
+	save_progress()
+	return true
+
+
+func get_worn_items() -> Dictionary:
+	return worn_items.duplicate(true)
+
+
+func set_worn_item(slot: String, item_id: String) -> void:
+	var clean_slot := slot.strip_edges()
+	if clean_slot.is_empty():
+		return
+	var clean_id := item_id.strip_edges()
+	if clean_id.is_empty():
+		worn_items.erase(clean_slot)
+	else:
+		worn_items[clean_slot] = clean_id
+	save_progress()
+
+
+func get_worn_item(slot: String) -> String:
+	return str(worn_items.get(slot, ""))
+
+
+func is_intro_done(topic_id: String) -> bool:
+	return bool(intro_done.get(topic_id, false))
+
+
+func mark_intro_done(topic_id: String) -> void:
+	var clean := topic_id.strip_edges()
+	if clean.is_empty():
+		return
+	intro_done[clean] = true
+	save_progress()
+
+
+func get_intro_done() -> Dictionary:
+	return intro_done.duplicate(true)
