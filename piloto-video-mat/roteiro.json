@@ -3,16 +3,21 @@
   "materia": "Matemáticas",
   "titulo": "Introducción a la multiplicación",
   "idioma": "es",
-  "musica_prompt": "Cheerful, gentle, magical children's educational background music, soft acoustic piano, warm marimba, light pizzicato strings, calm playful tempo around 100 BPM, pure instrumental, no vocals, loop-friendly, 60 seconds",
+  "musica_prompt": "Cheerful, gentle, magical children's educational background music, soft acoustic piano, warm marimba, light pizzicato strings, calm playful tempo around 104 BPM, transitioning to an upbeat playful school beat at 116 BPM for the 67 song, pure instrumental, no vocals, loop-friendly, 90 seconds",
   "scenes": [
     {
       "id": "cena1",
+      "visual_type": "intro",
+      "images": [
+        "cena1_intro.png"
+      ],
       "badge": "Secreto mágico",
       "title": "Un atajo divertido",
       "formula": "3 × 4 = 12",
       "bullets": [
         "Cestas de manzanas",
         "Receta de la tarta",
+        "Canción del 67",
         "Saltos de rana"
       ],
       "narration": "¡Hola, Maitê! Hoy te cuento un secreto divertido: un atajo mágico para sumar rápido sin cansarte. No hay que memorizar tablas, solo descubrir el truco.",
@@ -20,6 +25,10 @@
     },
     {
       "id": "cena2",
+      "visual_type": "cestas",
+      "images": [
+        "cena2_cestas.png"
+      ],
       "badge": "Idea 1",
       "title": "Las cestas de manzanas",
       "formula": "3 × 4 = 12",
@@ -33,6 +42,11 @@
     },
     {
       "id": "cena3",
+      "visual_type": "tarta",
+      "images": [
+        "cena3a_ingredientes.png",
+        "cena3b_tarta.png"
+      ],
       "badge": "Idea 2",
       "title": "Una tarta de números",
       "formula": "Factores (3 y 4) → Producto (12)",
@@ -45,6 +59,29 @@
     },
     {
       "id": "cena4",
+      "visual_type": "sixseven",
+      "images": [
+        "cena4_sixseven.png"
+      ],
+      "music_style": "beat67",
+      "badge": "¡Canción del 67!",
+      "title": "20 + 20 + 20 + 7 = 67",
+      "formula": "3 × 20 + 7 = 67",
+      "bullets": [
+        "20 + 20 + 20 + 7 = 67",
+        "3 × 20 = 60",
+        "60 + 7 = 67"
+      ],
+      "narration": "¿Conoces la canción de la escuela? ¡Veinte, más veinte, más veinte, más siete! ¡Ay, qué fácil profe, es sesenta y siete! Mira el truco: tres veces veinte es tres por veinte igual a sesenta, más siete... ¡sesenta y siete!",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, bright cheerful elementary classroom with colorful wooden desks and sunlit chalkboard, @Mia dances rhythmically while clapping to a fun school beat and @Gatuno bounces happily beside her on a desk with joyful musical sparkles in the air, vibrant warm colors, dynamic smooth camera pan, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena5",
+      "visual_type": "rana",
+      "images": [
+        "cena5a_rana.png",
+        "cena5b_mao.png"
+      ],
       "badge": "Idea 3",
       "title": "Saltos de rana muy fáciles",
       "formula": "× 2 = doble  ·  × 5 = 5, 10, 15",
@@ -57,16 +94,21 @@
       "flow_prompt": "16:9 720p, 3D Pixar animated style, sunny magical garden pond with green lily pads in a neat path, a cute friendly green frog hops rhythmically from pad to pad in joyful leaps while @Mia claps gently and @Gatuno watches the frog with big bright eyes, soft daylight, playful low-angle shot, no text, no letters, no numbers, no speech, soft ambient sound only"
     },
     {
-      "id": "cena5",
+      "id": "cena6",
+      "visual_type": "outro",
+      "images": [
+        "cena6_outro.png"
+      ],
       "badge": "¡Muy bien!",
       "title": "¡Ya conoces el atajo!",
-      "formula": "3 preguntas muy fáciles",
+      "formula": "¡4 preguntas fáciles!",
       "bullets": [
         "Cestas de manzanas",
         "Factores y producto",
+        "Canción del 67",
         "Saltos de rana"
       ],
-      "narration": "¡Fantástico! Hoy solo era para conocer este atajo mágico de las cestas y los saltos. Ahora prueba con tres preguntas muy fáciles para terminar.",
+      "narration": "¡Fantástico! Ya conoces las cestas, la tarta, la canción del sesenta y siete y los saltos de rana. Ahora juega con cuatro preguntas muy fáciles.",
       "flow_prompt": "16:9 720p, 3D Pixar animated style, warm cozy magical study room with soft golden sparkles in the air, @Mia gives a friendly encouraging wave and high-fives @Gatuno who purrs happily, joyful celebratory atmosphere, smooth slow zoom out, no text, no letters, no numbers, no speech, soft ambient sound only"
     }
   ],
@@ -90,6 +132,16 @@
       ],
       "correct_index": 2,
       "explanation": "El producto es el resultado final, la tarta lista que sale del horno: 12."
+    },
+    {
+      "question": "En la canción de 20 + 20 + 20 + 7 = 67, ¿cuánto es 3 × 20 antes de sumar el 7?",
+      "options": [
+        "40",
+        "60",
+        "67"
+      ],
+      "correct_index": 1,
+      "explanation": "Tres veces veinte es 20 + 20 + 20 = 60, y luego 60 + 7 = 67."
     },
     {
       "question": "Dando saltos de rana de 5 en 5, ¿cuánto es 3 × 5?",

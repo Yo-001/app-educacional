@@ -174,7 +174,7 @@
 
     <section class="card">
       <h2>1. Reproductor del piloto</h2>
-      <video controls playsinline src="out/mat-mult-piloto.mp4"></video>
+      <video controls playsinline src="out/mat-mult-piloto.mp4?v=2"></video>
       <div class="note">
         <strong>Nota sobre Godot (.ogv):</strong> O mesmo vídeo também é exportado em
         <code>out/mat-mult-piloto.ogv</code> (Theora + Vorbis) pronto para reprodução nativa no Godot 4.
@@ -182,13 +182,13 @@
     </section>
 
     <section class="card">
-      <h2>2. Mini-quiz (3 preguntas muy fáciles)</h2>
+      <h2>2. Mini-quiz (4 preguntas muy fáciles)</h2>
       <div id="quiz-root"></div>
     </section>
 
     <section class="card">
       <h2>3. Prompts para Google Flow e Google Music</h2>
-      <p>Copie cada prompt abaixo e salve os arquivos gerados em <code>clips/cena1.mp4</code>..<code>cena5.mp4</code> e <code>musica/trilha.mp3</code>.</p>
+      <p>Copie cada prompt abaixo e salve os arquivos gerados em <code>clips/cena1.mp4</code>..<code>cena6.mp4</code> ou <code>musica/trilha_usuario.mp3</code>.</p>
       <div id="prompts-root" class="prompt-grid"></div>
     </section>
   </div>
@@ -208,7 +208,13 @@
         explanation: "¡Muy bien! El producto es el resultado final: 12."
       },
       {
-        question: "3. Dando saltos de rana de 5 en 5, ¿cuánto es 3 × 5?",
+        question: "3. En la canción de 20 + 20 + 20 + 7 = 67, ¿cuánto es 3 × 20 antes de sumar el 7?",
+        options: ["40", "60", "67"],
+        correctIndex: 1,
+        explanation: "¡Exacto! Tres veces veinte es 20 + 20 + 20 = 60, y luego 60 + 7 = 67."
+      },
+      {
+        question: "4. Dando saltos de rana de 5 en 5, ¿cuánto es 3 × 5?",
         options: ["10", "15", "20"],
         correctIndex: 1,
         explanation: "¡Genial! Tres saltos de 5 son 5, 10, 15. Así que 3 × 5 = 15."
@@ -229,16 +235,20 @@
         text: "16:9 720p, 3D Pixar animated style, charming whimsical kitchen counter, @Mia mixes colorful glowing fruit ingredients in a bowl and then opens a warm oven revealing a delicious golden apple pie with gentle steam, @Gatuno watches amazed wearing a tiny chef pose, cozy warm colors, soft medium shot, no text, no letters, no numbers, no speech, soft ambient sound only"
       },
       {
-        title: "Google Flow — Cena 4 (clips/cena4.mp4)",
-        text: "16:9 720p, 3D Pixar animated style, sunny magical garden pond with green lily pads in a neat path, a cute friendly green frog hops rhythmically from pad to pad in joyful leaps while @Mia claps gently and @Gatuno watches the frog with big bright eyes, soft daylight, playful low-angle shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+        title: "Google Flow — Cena 4 · Canción del 67 (clips/cena4.mp4)",
+        text: "16:9 720p, 3D Pixar animated style, bright cheerful elementary classroom with colorful wooden desks and sunlit chalkboard, @Mia dances rhythmically while clapping to a fun school beat and @Gatuno bounces happily beside her on a desk with joyful musical sparkles in the air, vibrant warm colors, dynamic smooth camera pan, no text, no letters, no numbers, no speech, soft ambient sound only"
       },
       {
         title: "Google Flow — Cena 5 (clips/cena5.mp4)",
+        text: "16:9 720p, 3D Pixar animated style, sunny magical garden pond with green lily pads in a neat path, a cute friendly green frog hops rhythmically from pad to pad in joyful leaps while @Mia claps gently and @Gatuno watches the frog with big bright eyes, soft daylight, playful low-angle shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+      },
+      {
+        title: "Google Flow — Cena 6 (clips/cena6.mp4)",
         text: "16:9 720p, 3D Pixar animated style, warm cozy magical study room with soft golden sparkles in the air, @Mia gives a friendly encouraging wave and high-fives @Gatuno who purrs happily, joyful celebratory atmosphere, smooth slow zoom out, no text, no letters, no numbers, no speech, soft ambient sound only"
       },
       {
-        title: "Google Music / Lyria — Trilha (musica/trilha.mp3)",
-        text: "Cheerful, gentle, magical children's educational background music, soft acoustic piano, warm marimba, light pizzicato strings, calm playful tempo around 100 BPM, pure instrumental, no vocals, loop-friendly, 60 seconds"
+        title: "Google Music / Lyria — Trilha (musica/trilha_usuario.mp3)",
+        text: "Cheerful, gentle, magical children's educational background music, soft acoustic piano, warm marimba, light pizzicato strings, calm playful tempo around 104 BPM, transitioning to an upbeat playful school beat at 116 BPM for the 67 song, pure instrumental, no vocals, loop-friendly, 90 seconds"
       }
     ];
 
