@@ -159,17 +159,30 @@ func _check_screen_layout(main_inst: Control, screen: int, target_size: Vector2i
 				]
 		3: # PRACTICE
 			var qcard := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/PracticeQuestionCard") as Control
+			var ccards := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards") as Control
 			var c1 := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards/ChoiceCard1") as Control
 			var c2 := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards/ChoiceCard2") as Control
-			if qcard == null or not qcard.visible or c1 == null or not c1.visible or c2 == null or not c2.visible:
-				return "PRACTICE missing/hidden question or choice cards"
+			var extra_ui := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/PracticeExtraUI") as Control
+			if qcard == null or not qcard.visible:
+				return "PRACTICE missing/hidden PracticeQuestionCard"
 			stage_entries.append(["PracticeQuestionCard", qcard])
-			stage_entries.append(["ChoiceCard1", c1])
-			stage_entries.append(["ChoiceCard2", c2])
-			if qcard.get_global_rect().end.y > c1.get_global_rect().position.y + 2.0:
-				return "PRACTICE PracticeQuestionCard (end.y=%.1f) not above ChoiceCard1 (pos.y=%.1f) at %s" % [
-					qcard.get_global_rect().end.y, c1.get_global_rect().position.y, str(target_size)
-				]
+			var has_choices := ccards != null and ccards.visible and c1 != null and c1.visible and c2 != null and c2.visible
+			var has_extra := extra_ui != null and extra_ui.visible
+			if not has_choices and not has_extra:
+				return "PRACTICE missing visible ChoiceCards or PracticeExtraUI"
+			if has_choices:
+				stage_entries.append(["ChoiceCard1", c1])
+				stage_entries.append(["ChoiceCard2", c2])
+				if qcard.get_global_rect().end.y > c1.get_global_rect().position.y + 2.0:
+					return "PRACTICE PracticeQuestionCard (end.y=%.1f) not above ChoiceCard1 (pos.y=%.1f) at %s" % [
+						qcard.get_global_rect().end.y, c1.get_global_rect().position.y, str(target_size)
+					]
+			if has_extra:
+				stage_entries.append(["PracticeExtraUI", extra_ui])
+				if qcard.get_global_rect().end.y > extra_ui.get_global_rect().position.y + 2.0:
+					return "PRACTICE PracticeQuestionCard (end.y=%.1f) not above PracticeExtraUI (pos.y=%.1f) at %s" % [
+						qcard.get_global_rect().end.y, extra_ui.get_global_rect().position.y, str(target_size)
+					]
 		4: # HOMEWORK
 			for card_name in ["HomeworkHeaderCard", "HomeworkPhotoCard", "ExamPhotoCard"]:
 				var card := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomeworkCards/" + card_name) as Control
@@ -1293,6 +1306,9 @@ func _run_smoke() -> void:
 		DirAccess.remove_absolute(w1_abs_path)
 
 	# WAVE-1: Adult lock in Papás (DiagOverlay) on Main
+	var prev_w1_pin: String = chat_main.progress_store.get_parent_pin()
+	if not prev_w1_pin.is_empty():
+		chat_main.progress_store.set_parent_pin("")
 	chat_main.navigate_to(0)
 	await get_tree().process_frame
 	chat_main.diag_button.pressed.emit()
@@ -1428,6 +1444,641 @@ func _run_smoke() -> void:
 	w2_fsm.queue_free()
 	if FileAccess.file_exists(w2_prog_path):
 		DirAccess.remove_absolute(w2_abs_path)
+
+	# ETAPA 1: Icon, ApiClient methods, ProgressStore child_name/pending_video_errors, PracticeController errors, ExploreController start_custom_lesson, AndroidPhotoPicker
+	if not FileAccess.file_exists("res://assets/icon.png"):
+		_fail("ETAPA1: missing res://assets/icon.png")
+		return
+	for api_m in ["send_explain", "sync_plans"]:
+		if not ApiClient.has_method(api_m):
+			_fail("ETAPA1: missing ApiClient method " + api_m)
+			return
+
+	var e1_prog_path := "user://smoke_etapa1_progress.json"
+	var e1_abs_path := ProjectSettings.globalize_path(e1_prog_path)
+	if FileAccess.file_exists(e1_prog_path):
+		DirAccess.remove_absolute(e1_abs_path)
+	var e1_store := ProgressStore.new(e1_prog_path)
+	if e1_store.get_child_name() != "Maitê":
+		_fail("ETAPA1: ProgressStore default child_name mismatch")
+		return
+	e1_store.set_child_name("Sofía")
+	e1_store.set_pending_video_errors([
+		{"subj": "mat", "subjNm": "Matemáticas", "tema": "mat", "q": "2+2", "expected": "4", "given": "5"},
+	])
+	var e1_reloaded := ProgressStore.new(e1_prog_path)
+	if not e1_reloaded.load_progress() or e1_reloaded.get_child_name() != "Sofía" or e1_reloaded.get_pending_video_errors().size() != 1:
+		_fail("ETAPA1: ProgressStore child_name/pending_video_errors persistence failed")
+		return
+	e1_reloaded.clear_pending_video_errors()
+	if not e1_reloaded.get_pending_video_errors().is_empty():
+		_fail("ETAPA1: ProgressStore clear_pending_video_errors failed")
+		return
+
+	var e1_pctrl := PracticeController.new()
+	e1_pctrl.skip_audio_wait_for_tests = true
+	add_child(e1_pctrl)
+	e1_pctrl.setup(w1_bank, e1_reloaded)
+	var e1_q: Array[Dictionary] = [
+		{"id": "e1:1", "subject": "mat", "q": "¿2+2?", "a": "4", "opts": ["4", "5"]},
+	]
+	if not e1_pctrl.start_custom_queue(e1_q, "Matemáticas", false):
+		e1_pctrl.queue_free()
+		_fail("ETAPA1: PracticeController start_custom_queue failed")
+		return
+	if e1_pctrl.submit_answer("5"):
+		e1_pctrl.queue_free()
+		_fail("ETAPA1: PracticeController accepted wrong answer")
+		return
+	if e1_pctrl.get_last_session_errors().size() != 1 or e1_reloaded.get_pending_video_errors().size() != 1:
+		e1_pctrl.queue_free()
+		_fail("ETAPA1: PracticeController did not record/persist pending_video_errors")
+		return
+	e1_pctrl.queue_free()
+
+	var e1_exp := ExploreController.new()
+	e1_exp.skip_audio_wait_for_tests = true
+	add_child(e1_exp)
+	e1_exp.setup(e1_reloaded)
+	var e1_lesson := {
+		"title": "Repaso de errores",
+		"summary": "Repaso de sumas",
+		"scenes": [
+			{"kind": "explain", "badge": "Repaso", "title": "Suma", "narration": "2 más 2 son 4.", "visual": {"icon": "🎬", "highlight": "2+2=4", "beats": []}},
+		],
+		"quiz": [
+			{"q": "¿2+2?", "opts": ["4", "5"], "a": "4"},
+		],
+	}
+	var e1_exp_done := []
+	e1_exp.topic_completed.connect(func(tid: String, ok_cnt: int, tot: int, earned: int) -> void:
+		e1_exp_done.append([tid, ok_cnt, tot, earned])
+	)
+	if not e1_exp.start_custom_lesson(e1_lesson, "Repaso de errores", "__explain__"):
+		e1_exp.queue_free()
+		_fail("ETAPA1: ExploreController.start_custom_lesson failed")
+		return
+	e1_exp.next_scene()
+	if not e1_exp.is_in_quiz() or not e1_exp.submit_quiz_answer("4"):
+		e1_exp.queue_free()
+		_fail("ETAPA1: ExploreController custom lesson quiz failed")
+		return
+	if e1_exp_done.size() != 1 or e1_exp_done[0][0] != "__explain__" or int(e1_exp_done[0][3]) != 10 or e1_reloaded.is_intro_done("__explain__"):
+		e1_exp.queue_free()
+		_fail("ETAPA1: ExploreController __explain__ completion invalid: " + str(e1_exp_done))
+		return
+	e1_exp.queue_free()
+
+	var picker := AndroidPhotoPicker.new()
+	add_child(picker)
+	await get_tree().process_frame
+	var picked_paths: Array[Array] = []
+	picker.photos_selected.connect(func(paths: Array[String]) -> void:
+		picked_paths.append(paths.duplicate())
+	)
+	var test_paths: Array[String] = ["user://fake_a.jpg", "user://fake_b.png"]
+	picker.open_with_paths_for_test(test_paths, false)
+	if not picker.visible or picker.get_listed_count() != 2 or picker.get_item_buttons().size() != 2:
+		picker.queue_free()
+		_fail("ETAPA1: AndroidPhotoPicker open_with_paths_for_test failed")
+		return
+	picker.get_item_buttons()[0].pressed.emit()
+	await get_tree().process_frame
+	if picker.visible or picked_paths.size() != 1 or picked_paths[0] != ["user://fake_a.jpg"]:
+		picker.queue_free()
+		_fail("ETAPA1: AndroidPhotoPicker photos_selected emission mismatch: " + str(picked_paths))
+		return
+	picker.queue_free()
+
+	if FileAccess.file_exists(e1_prog_path):
+		DirAccess.remove_absolute(e1_abs_path)
+
+	# ETAPA 2 (Profundidade Pedagógica): ExerciseGenerators, 5 formatos, adaptive dif, subjectStats, daily plan, Relámpago timer, layouts 1280x720 + 1600x720
+	for gen_subj in ["mat", "ingles", "cast", "gal", "nat", "soc"]:
+		for gen_lvl in [1, 2, 3]:
+			var gen_items := ExerciseGenerators.generate_for_subject(gen_subj, 5, gen_lvl)
+			if gen_items.size() != 5:
+				_fail("ETAPA2_PED: generate_for_subject(%s, 5, %d) returned %d" % [gen_subj, gen_lvl, gen_items.size()])
+				return
+			for gi in range(gen_items.size()):
+				var gitem := gen_items[gi]
+				if str(gitem.get("id", "")) != "gen:%s:%d" % [gen_subj, gi] or str(gitem.get("source", "")) != "gen" or str(gitem.get("subject", "")) != gen_subj or int(gitem.get("dif", 0)) != gen_lvl:
+					_fail("ETAPA2_PED: invalid generated item metadata: " + str(gitem))
+					return
+				if str(gitem.get("q", "")).is_empty() or str(gitem.get("a", "")).is_empty():
+					_fail("ETAPA2_PED: empty q/a in generated item: " + str(gitem))
+					return
+				if str(gitem.get("tipo", "")) == "ordenar" and (not (gitem.get("words", []) is Array) or (gitem["words"] as Array).size() < 2):
+					_fail("ETAPA2_PED: ordenar item missing words: " + str(gitem))
+					return
+
+	var filled_mat := w1_bank.fill_with_generated([], "mat", 6, 2)
+	if filled_mat.size() != 6:
+		_fail("ETAPA2_PED: fill_with_generated expected 6, got %d" % filled_mat.size())
+		return
+	var mc4_opts := w1_bank.get_choice_options({"id": "opt:1", "a": "Sol", "opts": ["Sol", "Luna", "Marte", "Venus"]}, 4)
+	if mc4_opts.size() != 4 or not mc4_opts.has("Sol"):
+		_fail("ETAPA2_PED: get_choice_options(4) failed: " + str(mc4_opts))
+		return
+
+	var saw_ordenar := false
+	var saw_parejas := false
+	var saw_papel := false
+	for b_item in w1_bank.get_all_items():
+		match str(b_item.get("tipo", "")):
+			"ordenar":
+				saw_ordenar = true
+			"parejas":
+				saw_parejas = true
+			"papel":
+				saw_papel = true
+	if not saw_ordenar or not saw_parejas or not saw_papel:
+		_fail("ETAPA2_PED: ExerciseBank missing new tipos (ordenar=%s parejas=%s papel=%s)" % [str(saw_ordenar), str(saw_parejas), str(saw_papel)])
+		return
+
+	var e2_prog_path := "user://smoke_etapa2_ped_progress.json"
+	var e2_abs_path := ProjectSettings.globalize_path(e2_prog_path)
+	if FileAccess.file_exists(e2_prog_path):
+		DirAccess.remove_absolute(e2_abs_path)
+	var e2_store := ProgressStore.new(e2_prog_path)
+	if e2_store.get_cur_dif() != 1:
+		_fail("ETAPA2_PED: default cur_dif != 1")
+		return
+	e2_store.update_adaptive_difficulty(true)
+	e2_store.update_adaptive_difficulty(true)
+	if e2_store.update_adaptive_difficulty(true) != 2:
+		_fail("ETAPA2_PED: 3 right did not raise cur_dif to 2")
+		return
+	e2_store.update_adaptive_difficulty(true)
+	e2_store.update_adaptive_difficulty(true)
+	if e2_store.update_adaptive_difficulty(true) != 3:
+		_fail("ETAPA2_PED: 6 right did not raise cur_dif to 3")
+		return
+	e2_store.update_adaptive_difficulty(false)
+	if e2_store.update_adaptive_difficulty(false) != 2:
+		_fail("ETAPA2_PED: 2 wrong did not lower cur_dif to 2")
+		return
+	e2_store.update_adaptive_difficulty(false)
+	if e2_store.update_adaptive_difficulty(false) != 1:
+		_fail("ETAPA2_PED: 4 wrong did not lower cur_dif to 1")
+		return
+
+	e2_store.record_subject_answer("mat", true)
+	e2_store.record_subject_answer("mat", false)
+	e2_store.increment_exam_daily_done("2026-12-27")
+	e2_store.set_exam_plans([
+		{
+			"id": "p_later",
+			"subject": "soc",
+			"title": "Sociales",
+			"date": "2099-12-20",
+			"exercises": [{"q": "¿Plan lejano?", "a": "Si", "opts": ["Si", "No"]}],
+		},
+		{
+			"id": "p_soon",
+			"subject": "nat",
+			"title": "Naturales",
+			"date": "2099-10-05",
+			"exercises": [
+				{"q": "¿Raíz absorbe agua?", "a": "Si", "opts": ["Si", "No"]},
+				{"q": "¿Planta necesita sol?", "a": "Si", "opts": ["Si", "No"]},
+			],
+		},
+	])
+	e2_store.record_result("plan:p_soon:1", false, t0)
+
+	var e2_reloaded := ProgressStore.new(e2_prog_path)
+	if not e2_reloaded.load_progress():
+		_fail("ETAPA2_PED: ProgressStore load_progress failed")
+		return
+	var mat_st: Dictionary = e2_reloaded.get_subject_stats().get("mat", {})
+	if int(mat_st.get("done", 0)) != 2 or int(mat_st.get("right", 0)) != 1 or e2_reloaded.get_exam_daily_done_today("2026-12-27") != 1:
+		_fail("ETAPA2_PED: subject_stats or exam_daily_done persistence mismatch: " + str(mat_st))
+		return
+
+	var daily_plan := w1_bank.build_daily_exam_plan_queue(e2_reloaded, 8)
+	var dp_items: Array = daily_plan.get("items", [])
+	if str(daily_plan.get("closest_title", "")) != "Naturales" or dp_items.is_empty() or str((dp_items[0] as Dictionary).get("id", "")) != "plan:p_soon:1":
+		_fail("ETAPA2_PED: build_daily_exam_plan_queue did not prioritize closest date + SRS error: " + str(daily_plan))
+		return
+
+	var e2_fsm := FamilySyncManager.new()
+	add_child(e2_fsm)
+	e2_fsm.setup(e2_reloaded, w1_bank)
+	var e2_rem := e2_fsm.build_remote_state()
+	for req_k in ["curDif", "difStreak", "subjectStats", "examDailyDone"]:
+		if not e2_rem.has(req_k):
+			e2_fsm.queue_free()
+			_fail("ETAPA2_PED: build_remote_state missing " + req_k)
+			return
+	e2_fsm.apply_remote_pull({
+		"updatedAt": 9999,
+		"state": {
+			"curDif": 3,
+			"difStreak": 1,
+			"subjectStats": {"ingles": {"done": 4, "right": 3}},
+			"examDailyDone": {"2026-12-27": 5},
+		},
+	})
+	if e2_reloaded.get_cur_dif() != 3 or int((e2_reloaded.get_subject_stats().get("ingles", {}) as Dictionary).get("done", 0)) != 4 or e2_reloaded.get_exam_daily_done_today("2026-12-27") != 5:
+		e2_fsm.queue_free()
+		_fail("ETAPA2_PED: apply_remote_pull merge failed")
+		return
+	e2_fsm.queue_free()
+
+	# PracticeController with escri, ordenar, parejas, papel + daily_exam_session
+	var e2_pctrl := PracticeController.new()
+	e2_pctrl.skip_audio_wait_for_tests = true
+	add_child(e2_pctrl)
+	e2_pctrl.setup(w1_bank, e2_reloaded)
+	var fmt_queue: Array[Dictionary] = [
+		{"id": "f:escri", "subject": "mat", "q": "2+3=?", "a": "5", "opts": [], "tipo": "escri", "dif": 1},
+		{"id": "f:ordenar", "subject": "cast", "q": "Ordena:", "words": ["El", "sol", "brilla"], "a": "El sol brilla", "opts": [], "tipo": "ordenar", "dif": 1},
+		{"id": "f:parejas", "subject": "gal", "q": "Une:", "pares": [["Alto", "Baixo"], ["Día", "Noite"]], "a": "Alto-Día", "opts": [], "tipo": "parejas", "dif": 1},
+		{"id": "f:papel", "subject": "nat", "q": "Dibuja una planta", "instrucao": "En tu cuaderno", "a": "Raíz, tallo y hojas", "opts": [], "tipo": "papel", "dif": 1},
+	]
+	var daily_before := e2_reloaded.get_exam_daily_done_today()
+	if not e2_pctrl.start_daily_exam_session(fmt_queue, "Meta Test"):
+		e2_pctrl.queue_free()
+		_fail("ETAPA2_PED: start_daily_exam_session failed")
+		return
+	if not e2_pctrl.submit_answer("5") or not e2_pctrl.submit_answer("El sol brilla") or not e2_pctrl.submit_answer("Alto-Día") or not e2_pctrl.submit_answer("Raíz, tallo y hojas"):
+		e2_pctrl.queue_free()
+		_fail("ETAPA2_PED: 4 format answers failed in PracticeController")
+		return
+	if e2_reloaded.get_exam_daily_done_today() != daily_before + 4:
+		e2_pctrl.queue_free()
+		_fail("ETAPA2_PED: exam_daily_done did not increment 4 times")
+		return
+	e2_pctrl.queue_free()
+
+	# Main layout & UI checks for 5 formats, Relámpago timer, and Repaso meta button at 1280x720 + 1600x720
+	var e2_main := packed.instantiate() as Control
+	if e2_main == null:
+		_fail("ETAPA2_PED: Main.tscn instantiate failed")
+		return
+	add_child(e2_main)
+	await get_tree().process_frame
+
+	var format_samples: Array[Dictionary] = [
+		{"id": "ui:mc4", "subject": "mat", "q": "¿2+2?", "a": "4", "opts": ["4", "3", "5", "6"], "tipo": "mc", "dif": 1},
+		{"id": "ui:escri", "subject": "mat", "q": "Escribe 5:", "a": "5", "opts": [], "tipo": "escri", "dif": 1},
+		{"id": "ui:ordenar", "subject": "cast", "q": "Ordena:", "words": ["El", "gato", "salta"], "a": "El gato salta", "opts": [], "tipo": "ordenar", "dif": 1},
+		{"id": "ui:parejas", "subject": "gal", "q": "Une:", "pares": [["A", "1"], ["B", "2"]], "a": "A-B", "opts": [], "tipo": "parejas", "dif": 1},
+		{"id": "ui:papel", "subject": "nat", "q": "En papel:", "instrucao": "Dibuja un árbol", "a": "Árbol", "opts": [], "tipo": "papel", "dif": 1},
+	]
+	for vp_size in [Vector2i(1280, 720), Vector2i(1600, 720)]:
+		for sample_ex in format_samples:
+			var one_q: Array[Dictionary] = [sample_ex]
+			e2_main.practice_controller.start_custom_queue(one_q, "Formato", false)
+			e2_main._skip_next_default_practice_start = true
+			var layout_err := await _check_screen_layout(e2_main, 3, vp_size)
+			if not layout_err.is_empty():
+				e2_main.queue_free()
+				_fail("ETAPA2_PED layout (%s): %s" % [str(sample_ex.get("tipo", "")), layout_err])
+				return
+
+	# Relámpago timer check
+	var blitz_q: Array[Dictionary] = [format_samples[0], format_samples[1]]
+	e2_main.practice_controller.start_custom_queue(blitz_q, "Relámpago", true)
+	e2_main._skip_next_default_practice_start = true
+	e2_main.navigate_to(3)
+	await get_tree().process_frame
+	if not e2_main.practice_progress_label.text.begins_with("⚡ 1/2 · ⏱ "):
+		e2_main.queue_free()
+		_fail("ETAPA2_PED: Relámpago progress label mismatch: " + e2_main.practice_progress_label.text)
+		return
+
+	# Wave1TabsUI Repaso daily plan button check
+	e2_main.progress_store.set_exam_plans([
+		{"id": "p_ui", "subject": "mat", "title": "Mates", "date": "2099-11-01", "exercises": [{"q": "¿1+1?", "a": "2", "opts": ["2", "3"]}]},
+	])
+	e2_main.navigate_to(8) # Screen.REPASO
+	await get_tree().process_frame
+	var daily_sig_seen := {"fired": false}
+	e2_main.wave1_ui.daily_exam_plan_requested.connect(func() -> void: daily_sig_seen["fired"] = true)
+	var daily_btn := e2_main.wave1_ui.find_child("DailyExamPlanButton", true, false) as Button
+	if daily_btn == null or not daily_btn.text.begins_with("▶ Empezar meta de hoy"):
+		e2_main.queue_free()
+		_fail("ETAPA2_PED: DailyExamPlanButton missing in Repaso")
+		return
+	daily_btn.pressed.emit()
+	await get_tree().process_frame
+	if not bool(daily_sig_seen["fired"]) or e2_main.get_current_screen() != 3:
+		e2_main.queue_free()
+		_fail("ETAPA2_PED: DailyExamPlanButton did not start daily exam practice")
+		return
+
+	AudioManager.stop_voice()
+	e2_main.navigate_to(0)
+	e2_main.queue_free()
+	await get_tree().process_frame
+
+	if FileAccess.file_exists(e2_prog_path):
+		DirAccess.remove_absolute(e2_abs_path)
+
+	# ETAPA 3: Simon animal SFX, Shoes + Mural + totalEarned/totalSpent/board sync, Colorear 8 arts/4 modes/album, FreeChat evolved, parent_pin + ParentsWizardView (3 steps), 12-screen layout 1280x720 & 1600x720
+	for simon_sfx in ["simon_cat", "simon_frog", "simon_butterfly", "simon_bee"]:
+		if not AudioManager.play_sfx_wav(simon_sfx):
+			_fail("ETAPA3: play_sfx_wav failed for " + simon_sfx)
+			return
+	var pad_sfx: Array[String] = []
+	for p in MinigamesView.SIMON_PADS:
+		pad_sfx.append(str(p.get("sfx", "")))
+	if pad_sfx != ["simon_cat", "simon_frog", "simon_butterfly", "simon_bee"]:
+		_fail("ETAPA3: MinigamesView.SIMON_PADS sfx mismatch: " + str(pad_sfx))
+		return
+
+	var mia_shoes_cnt := 0
+	var gatuno_shoes_cnt := 0
+	for it in ShopCatalog.get_all_items():
+		if str(it.get("slot", "")) == "mia_shoes":
+			mia_shoes_cnt += 1
+		elif str(it.get("slot", "")) == "gatuno_shoes":
+			gatuno_shoes_cnt += 1
+	if mia_shoes_cnt != 6 or gatuno_shoes_cnt != 3:
+		_fail("ETAPA3: ShopCatalog shoe counts mismatch (mia=%d gatuno=%d)" % [mia_shoes_cnt, gatuno_shoes_cnt])
+		return
+
+	var e3_prog_path := "user://smoke_etapa3_progress.json"
+	var e3_abs_path := ProjectSettings.globalize_path(e3_prog_path)
+	if FileAccess.file_exists(e3_prog_path):
+		DirAccess.remove_absolute(e3_abs_path)
+	var e3_store := ProgressStore.new(e3_prog_path)
+	e3_store.add_rewards(0, 120)
+	if not e3_store.buy_item("shoe_princesa_rosa", 35) or not e3_store.buy_item("pet_shoe_tenis", 35) or not e3_store.buy_item("selva1", 15):
+		_fail("ETAPA3: failed buying shoes/sticker")
+		return
+	e3_store.set_worn_item("mia_shoes", "shoe_princesa_rosa")
+	e3_store.set_worn_item("gatuno_shoes", "pet_shoe_tenis")
+	e3_store.add_board_sticker("selva1", 25.0, 35.0)
+	if e3_store.set_parent_pin("12"):
+		_fail("ETAPA3: set_parent_pin accepted invalid 2-digit PIN")
+		return
+	if not e3_store.set_parent_pin("2468") or not e3_store.has_parent_pin():
+		_fail("ETAPA3: set_parent_pin('2468') failed")
+		return
+
+	var e3_reloaded := ProgressStore.new(e3_prog_path)
+	if not e3_reloaded.load_progress():
+		_fail("ETAPA3: ProgressStore reload failed")
+		return
+	if e3_reloaded.get_total_earned() != 120 or e3_reloaded.get_total_spent() != 85 or e3_reloaded.get_sticker_board().size() != 1 or e3_reloaded.get_parent_pin() != "2468":
+		_fail("ETAPA3: ProgressStore fields mismatch (earned=%d spent=%d board=%d pin=%s)" % [
+			e3_reloaded.get_total_earned(), e3_reloaded.get_total_spent(), e3_reloaded.get_sticker_board().size(), e3_reloaded.get_parent_pin()
+		])
+		return
+
+	var e3_fsm := FamilySyncManager.new()
+	add_child(e3_fsm)
+	e3_fsm.setup(e3_reloaded, w1_bank)
+	var e3_rem := e3_fsm.build_remote_state()
+	if int(e3_rem.get("totalEarned", -1)) != 120 or int(e3_rem.get("totalSpent", -1)) != 85 or not (e3_rem.get("board", []) is Array) or (e3_rem["board"] as Array).size() != 1:
+		e3_fsm.queue_free()
+		_fail("ETAPA3: build_remote_state missing totalEarned/totalSpent/board: " + str(e3_rem))
+		return
+	e3_fsm.apply_remote_pull({
+		"updatedAt": 5000,
+		"state": {
+			"totalEarned": 200,
+			"totalSpent": 95,
+			"board": [{"id": "selva1", "x": 10.0, "y": 20.0}, {"id": "selva2", "x": 50.0, "y": 40.0}],
+		},
+	})
+	if e3_reloaded.get_total_earned() != 200 or e3_reloaded.get_total_spent() != 95 or e3_reloaded.get_sticker_board().size() != 2:
+		e3_fsm.queue_free()
+		_fail("ETAPA3: apply_remote_pull merge failed for totalEarned/totalSpent/board")
+		return
+	e3_fsm.queue_free()
+
+	# ColorearView: 8 drawings, 4 modes, album toggle
+	var e3_cv := ColorearView.new()
+	add_child(e3_cv)
+	await get_tree().process_frame
+	if e3_cv.get_art_defs().size() != 8 or e3_cv.get_modes().size() != 4:
+		e3_cv.queue_free()
+		_fail("ETAPA3: ColorearView expected 8 drawings & 4 modes")
+		return
+	e3_cv.open_colorear(w1_bank, e3_reloaded)
+	e3_cv.set_mode("revelar")
+	e3_cv.select_art("gato")
+	for _pi in range(6):
+		var cq := e3_cv.get_current_question()
+		if not e3_cv.submit_answer(str(cq.get("a", ""))):
+			e3_cv.queue_free()
+			_fail("ETAPA3: ColorearView revelar failed on gato")
+			return
+	if not e3_reloaded.has_colored_art("gato"):
+		e3_cv.queue_free()
+		_fail("ETAPA3: ColorearView did not mark gato in album")
+		return
+	e3_cv.set_mode("descubrir")
+	e3_cv.select_art("estrela")
+	for _pi in range(6):
+		var cq := e3_cv.get_current_question()
+		if not e3_cv.submit_answer(str(cq.get("a", ""))):
+			e3_cv.queue_free()
+			_fail("ETAPA3: ColorearView descubrir failed on estrela")
+			return
+	if not e3_reloaded.has_colored_art("estrela"):
+		e3_cv.queue_free()
+		_fail("ETAPA3: ColorearView did not mark estrela in album")
+		return
+	e3_cv.set_mode("sombra")
+	e3_cv.select_art("bolboreta")
+	if not e3_cv.submit_answer("Mariposa") or not e3_reloaded.has_colored_art("bolboreta"):
+		e3_cv.queue_free()
+		_fail("ETAPA3: ColorearView sombra failed on bolboreta")
+		return
+	e3_cv.toggle_album()
+	if not e3_cv.is_album_open():
+		e3_cv.queue_free()
+		_fail("ETAPA3: ColorearView toggle_album failed")
+		return
+	e3_cv.queue_free()
+
+	# ParentsWizardView (3 steps with mock transports)
+	var wiz := ParentsWizardView.new()
+	add_child(wiz)
+	await get_tree().process_frame
+	e3_reloaded.set_family_code("FAM-WIZ1-TEST")
+	wiz.setup(e3_reloaded, w1_bank)
+	var wiz_calls := {"ocr": 0, "exam": 0, "sync": 0}
+	wiz.ocr_transport = func(imgs: Array) -> Dictionary:
+		wiz_calls["ocr"] = int(wiz_calls["ocr"]) + 1
+		return {"ok": true, "status": 200, "text": "Texto OCR foto %d (%d img)" % [int(wiz_calls["ocr"]), imgs.size()], "error": ""}
+	wiz.exam_transport = func(txt: String, topics: String, subj: String) -> Dictionary:
+		wiz_calls["exam"] = int(wiz_calls["exam"]) + 1
+		if txt.is_empty() or subj != "nat":
+			return {"ok": false, "ejercicios": [], "error": "bad_args"}
+		return {
+			"ok": true,
+			"status": 200,
+			"ejercicios": [
+				{"q": "¿Qué parte absorbe el agua? (%s)" % topics, "a": "La raíz", "opts": ["La raíz", "La flor"]},
+				{"q": "¿Qué necesita la planta?", "a": "Luz solar", "opts": ["Luz solar", "Piedras"]},
+			],
+			"error": "",
+		}
+	wiz.sync_plans_transport = func(code: String, plans: Array) -> Dictionary:
+		wiz_calls["sync"] = int(wiz_calls["sync"]) + 1
+		return {"ok": code == "FAM-WIZ1-TEST" and not plans.is_empty(), "status": 200}
+
+	wiz.open_wizard()
+	if not wiz.visible or wiz.get_current_step() != 1:
+		wiz.queue_free()
+		_fail("ETAPA3: ParentsWizardView step 1 init failed")
+		return
+	wiz.set_step1_data("nat", "Plantas T3", "2099-05-15")
+	wiz.go_to_step(2)
+	await wiz.process_ocr_images(["data:image/jpeg;base64,AAA"])
+	await wiz.process_ocr_images(["data:image/jpeg;base64,BBB"])
+	if int(wiz_calls["ocr"]) != 2 or not wiz.get_ocr_text().contains("foto 1") or not wiz.get_ocr_text().contains("foto 2"):
+		wiz.queue_free()
+		_fail("ETAPA3: ParentsWizardView cumulative OCR failed: " + wiz.get_ocr_text())
+		return
+	wiz.set_step2_text(wiz.get_ocr_text(), "fotosíntesis")
+	wiz.go_to_step(3)
+	var gen_res: Dictionary = await wiz.generate_step3_exercises()
+	if not bool(gen_res.get("ok", false)) or wiz.get_generated_exercises().size() != 2:
+		wiz.queue_free()
+		_fail("ETAPA3: ParentsWizardView step 3 generate failed: " + str(gen_res))
+		return
+	var bank_before_wiz := int(w1_bank.get_counts().get("exam", 0))
+	var save_res: Dictionary = await wiz.confirm_and_save_plan()
+	if not bool(save_res.get("ok", false)) or int(save_res.get("added", 0)) != 2 or not bool(save_res.get("synced", false)) or int(wiz_calls["sync"]) != 1 or int(w1_bank.get_counts().get("exam", 0)) != bank_before_wiz + 2 or e3_reloaded.get_exam_plans().is_empty():
+		wiz.queue_free()
+		_fail("ETAPA3: ParentsWizardView save/inject/sync failed: " + str(save_res))
+		return
+	wiz.queue_free()
+
+	# Main integration: Shop Goal + Mural, FreeChat evolved, DiagOverlay PIN + Forgot PIN, all 12 screens layout
+	var e3_main := packed.instantiate() as Control
+	if e3_main == null:
+		_fail("ETAPA3: Main.tscn instantiate failed")
+		return
+	add_child(e3_main)
+	await get_tree().process_frame
+
+	# Check FreeChat controls + child name propagation + history scroll at 1280x720 and 1600x720
+	var prev_e3_name: String = e3_main.progress_store.get_child_name()
+	e3_main.navigate_to(1) # Screen.CHAT
+	await get_tree().process_frame
+	e3_main.set_child_name_from_ui("Lucía")
+	if e3_main.progress_store.get_child_name() != "Lucía" or e3_main.chat_controller.get_child_name() != "Lucía":
+		e3_main.progress_store.set_child_name(prev_e3_name)
+		e3_main.queue_free()
+		_fail("ETAPA3: child_name did not propagate to ProgressStore/ChatSessionController")
+		return
+	e3_main.progress_store.set_child_name(prev_e3_name)
+	e3_main.chat_controller.skip_audio_wait_for_tests = true
+	e3_main.chat_controller.chat_transport = func(_t: String, _o: Dictionary) -> Dictionary:
+		return {"ok": true, "status": 200, "text": "¡Hola Lucía! Qué bien.", "error": ""}
+	e3_main.chat_controller.tts_transport = func(_t: String) -> Dictionary:
+		return {"ok": true, "status": 200, "bytes": PackedByteArray(), "cached": false, "error": ""}
+	e3_main.stt_bridge.submit_text_input("Hola Mía")
+	await get_tree().create_timer(0.2).timeout
+	var hist_vbox := e3_main.find_child("FreeChatHistoryVBox", true, false) as VBoxContainer
+	if hist_vbox == null or hist_vbox.get_child_count() < 2:
+		e3_main.queue_free()
+		_fail("ETAPA3: FreeChatHistoryVBox did not record conversation messages")
+		return
+	for vp_size in [Vector2i(1280, 720), Vector2i(1600, 720)]:
+		var fc_err := await _check_screen_layout(e3_main, 1, vp_size)
+		if not fc_err.is_empty():
+			e3_main.queue_free()
+			_fail("ETAPA3 FreeChat layout: " + fc_err)
+			return
+		var fcard: Control = e3_main.free_chat_card
+		var bmic: Control = e3_main.big_mic_button
+		var edit_btn := e3_main.find_child("FreeChatEditNameButton", true, false) as Control
+		var photo_btn := e3_main.find_child("FreeChatPhotoButton", true, false) as Control
+		var hist_scroll := e3_main.find_child("FreeChatHistoryScroll", true, false) as Control
+		if edit_btn == null or photo_btn == null or hist_scroll == null:
+			e3_main.queue_free()
+			_fail("ETAPA3: missing FreeChat evolved controls")
+			return
+		var frect: Rect2 = fcard.get_global_rect()
+		for sub_c in [edit_btn, photo_btn, hist_scroll, bmic]:
+			if not frect.encloses(sub_c.get_global_rect()):
+				e3_main.queue_free()
+				_fail("ETAPA3: %s overflows FreeChatCard at %s" % [sub_c.name, str(vp_size)])
+				return
+
+	# Check Shop Goal Bar + 5th tab Mural at 1280x720 and 1600x720
+	e3_main.navigate_to(9) # Screen.SHOP
+	await get_tree().process_frame
+	if e3_main.wave1_ui.find_child("ShopGoalBarCard", true, false) == null or e3_main.wave1_ui.find_child("ShopTab_Mural", true, false) == null:
+		e3_main.queue_free()
+		_fail("ETAPA3: missing ShopGoalBarCard or ShopTab_Mural")
+		return
+	e3_main.wave1_ui.show_shop(e3_main.progress_store, "Mural")
+	await get_tree().process_frame
+	for vp_size in [Vector2i(1280, 720), Vector2i(1600, 720)]:
+		var shop_err := await _check_screen_layout(e3_main, 9, vp_size)
+		if not shop_err.is_empty():
+			e3_main.queue_free()
+			_fail("ETAPA3 Shop Mural layout: " + shop_err)
+			return
+
+	# Check Colorear layout with 8 drawings + 4 modes at 1280x720 and 1600x720
+	for vp_size in [Vector2i(1280, 720), Vector2i(1600, 720)]:
+		var col_err := await _check_screen_layout(e3_main, 10, vp_size)
+		if not col_err.is_empty():
+			e3_main.queue_free()
+			_fail("ETAPA3 Colorear layout: " + col_err)
+			return
+
+	# Check DiagOverlay PIN lock + Esqueci o PIN + unlocked DiagPanel fits 1280x720
+	var prev_e3_pin: String = e3_main.progress_store.get_parent_pin()
+	e3_main.progress_store.set_parent_pin("4321")
+	e3_main.navigate_to(0)
+	e3_main.diag_button.pressed.emit()
+	await get_tree().process_frame
+	if e3_main.is_parents_unlocked():
+		e3_main.progress_store.set_parent_pin(prev_e3_pin)
+		e3_main.queue_free()
+		_fail("ETAPA3: DiagOverlay with PIN started unlocked")
+		return
+	if e3_main.submit_parent_gate_answer("0000") or e3_main.is_parents_unlocked():
+		e3_main.progress_store.set_parent_pin(prev_e3_pin)
+		e3_main.queue_free()
+		_fail("ETAPA3: DiagOverlay unlocked with wrong PIN")
+		return
+	if not e3_main.submit_parent_gate_answer("4321") or not e3_main.is_parents_unlocked():
+		e3_main.progress_store.set_parent_pin(prev_e3_pin)
+		e3_main.queue_free()
+		_fail("ETAPA3: DiagOverlay failed to unlock with correct PIN")
+		return
+	await get_tree().process_frame
+	var dp_rect: Rect2 = e3_main.diag_panel.get_global_rect()
+	var root_r := e3_main.get_global_rect()
+	if not root_r.encloses(dp_rect):
+		e3_main.progress_store.set_parent_pin(prev_e3_pin)
+		e3_main.queue_free()
+		_fail("ETAPA3: unlocked DiagPanel (%s) overflows root (%s)" % [str(dp_rect), str(root_r)])
+		return
+	# Re-open and test "Esqueci o PIN" recovery with A x B
+	e3_main.close_diag_button.pressed.emit()
+	e3_main.diag_button.pressed.emit()
+	await get_tree().process_frame
+	e3_main.open_pin_recovery()
+	var rec_ans := str(e3_main.get_parent_gate_answer())
+	if not e3_main.submit_parent_gate_answer(rec_ans) or not e3_main.is_parents_unlocked():
+		e3_main.progress_store.set_parent_pin(prev_e3_pin)
+		e3_main.queue_free()
+		_fail("ETAPA3: DiagOverlay Esqueci o PIN recovery failed")
+		return
+	e3_main.progress_store.set_parent_pin(prev_e3_pin)
+	e3_main.close_diag_button.pressed.emit()
+
+	AudioManager.stop_voice()
+	e3_main.navigate_to(0)
+	e3_main.queue_free()
+	await get_tree().process_frame
+
+	if FileAccess.file_exists(e3_prog_path):
+		DirAccess.remove_absolute(e3_abs_path)
 
 	print("SMOKE GOD-04: PASS")
 	get_tree().quit(0)

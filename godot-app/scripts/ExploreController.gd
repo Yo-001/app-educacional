@@ -110,6 +110,50 @@ func start_topic(topic_id: String) -> bool:
 	return true
 
 
+func start_custom_lesson(lesson_dict: Dictionary, title: String = "Repaso de errores", topic_id: String = "__explain__") -> bool:
+	var clean_id := topic_id.strip_edges()
+	if clean_id.is_empty():
+		clean_id = "__explain__"
+	var clean_title := title.strip_edges()
+	if clean_title.is_empty():
+		clean_title = "Repaso de errores"
+
+	var raw_scenes: Variant = lesson_dict.get("scenes", [])
+	var parsed_scenes: Array[Dictionary] = []
+	if raw_scenes is Array:
+		for s in (raw_scenes as Array):
+			if s is Dictionary:
+				parsed_scenes.append((s as Dictionary).duplicate(true))
+	if parsed_scenes.is_empty():
+		return false
+
+	var parsed_quiz: Array[Dictionary] = []
+	var raw_quiz: Variant = lesson_dict.get("quiz", [])
+	if raw_quiz is Array:
+		for q in (raw_quiz as Array):
+			if q is Dictionary:
+				parsed_quiz.append((q as Dictionary).duplicate(true))
+
+	_current_topic = {
+		"id": clean_id,
+		"materia": clean_title,
+		"em": "🎬",
+		"unidad": str(lesson_dict.get("summary", clean_title)),
+		"lesson": lesson_dict.duplicate(true),
+	}
+	_scenes = parsed_scenes
+	_quiz = parsed_quiz
+	_scene_idx = 0
+	_in_quiz = false
+	_quiz_idx = 0
+	_quiz_correct = 0
+	_epoch += 1
+
+	topic_opened.emit(_current_topic.duplicate(true))
+	_present_scene(0)
+	return true
+
+
 func next_scene() -> void:
 	if _current_topic.is_empty() or _in_quiz:
 		return
@@ -225,11 +269,13 @@ func submit_quiz_answer(choice: String) -> bool:
 func _complete_topic() -> void:
 	_in_quiz = false
 	var topic_id := str(_current_topic.get("id", ""))
-	var already_done := _store != null and _store.is_intro_done(topic_id)
-	var coins_earned := 5 if already_done else 10
+	var is_explain := topic_id == "__explain__"
+	var already_done := (not is_explain) and _store != null and _store.is_intro_done(topic_id)
+	var coins_earned := 10 if is_explain else (5 if already_done else 10)
 	if _store != null:
 		_store.add_rewards(1, coins_earned)
-		_store.mark_intro_done(topic_id)
+		if not is_explain:
+			_store.mark_intro_done(topic_id)
 	topic_completed.emit(topic_id, _quiz_correct, _quiz.size(), coins_earned)
 
 

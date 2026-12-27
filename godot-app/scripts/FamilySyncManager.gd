@@ -64,25 +64,39 @@ func build_remote_state() -> Dictionary:
 			"v": 1,
 			"name": "Maitê",
 			"coins": 0,
+			"totalEarned": 0,
+			"totalSpent": 0,
 			"exDone": 0,
 			"exRight": 0,
 			"owned": [],
 			"worn": {},
+			"board": [],
 			"sessionLog": [],
 			"examSrs": {},
 			"simonBest": 0,
+			"curDif": 1,
+			"difStreak": 0,
+			"subjectStats": {},
+			"examDailyDone": {},
 		}
 	return {
 		"v": 1,
-		"name": "Maitê",
+		"name": _store.get_child_name(),
 		"coins": _store.get_coins(),
+		"totalEarned": _store.get_total_earned(),
+		"totalSpent": _store.get_total_spent(),
 		"exDone": _store.get_ex_done(),
 		"exRight": _store.get_ex_right(),
 		"owned": _store.get_owned_items(),
 		"worn": _store.get_worn_items(),
+		"board": _store.get_sticker_board(),
 		"sessionLog": _store.get_session_log(),
 		"examSrs": _store.srs.duplicate(true),
 		"simonBest": _store.get_simon_best(),
+		"curDif": _store.get_cur_dif(),
+		"difStreak": _store.dif_streak,
+		"subjectStats": _store.get_subject_stats(),
+		"examDailyDone": _store.exam_daily_done.duplicate(true),
 	}
 
 
@@ -94,12 +108,44 @@ func apply_remote_pull(data: Dictionary) -> int:
 	if _store != null:
 		if rem_state.has("coins"):
 			_store.coins = maxi(_store.get_coins(), maxi(0, int(rem_state.get("coins", 0))))
+		if rem_state.has("totalEarned"):
+			_store.total_earned = maxi(_store.get_total_earned(), maxi(0, int(rem_state.get("totalEarned", 0))))
+		if rem_state.has("totalSpent"):
+			_store.total_spent = maxi(_store.get_total_spent(), maxi(0, int(rem_state.get("totalSpent", 0))))
+		if rem_state.has("name"):
+			var rem_name := str(rem_state.get("name", "")).strip_edges()
+			if not rem_name.is_empty() and (_store.get_child_name() == "Maitê" or rem_updated > _store.get_last_sync_updated_at()):
+				_store.child_name = rem_name
 		if rem_state.has("exDone"):
 			_store.ex_done = maxi(_store.get_ex_done(), maxi(0, int(rem_state.get("exDone", 0))))
 		if rem_state.has("exRight"):
 			_store.ex_right = maxi(_store.get_ex_right(), maxi(0, int(rem_state.get("exRight", 0))))
 		if rem_state.has("simonBest"):
 			_store.simon_best = maxi(_store.get_simon_best(), maxi(0, int(rem_state.get("simonBest", 0))))
+		if rem_state.has("curDif") and (rem_updated > _store.get_last_sync_updated_at() or _store.get_ex_done() == 0):
+			_store.cur_dif = clampi(int(rem_state.get("curDif", 1)), 1, 3)
+		if rem_state.has("difStreak") and (rem_updated > _store.get_last_sync_updated_at() or _store.get_ex_done() == 0):
+			_store.dif_streak = int(rem_state.get("difStreak", 0))
+		var rem_stats: Variant = rem_state.get("subjectStats", null)
+		if rem_stats is Dictionary:
+			var st_dict := rem_stats as Dictionary
+			for subj_k in st_dict.keys():
+				var sk := str(subj_k).strip_edges()
+				if sk.is_empty() or not (st_dict[subj_k] is Dictionary):
+					continue
+				var rem_entry := st_dict[subj_k] as Dictionary
+				var loc_entry: Dictionary = _store.subject_stats[sk] if (_store.subject_stats.has(sk) and _store.subject_stats[sk] is Dictionary) else {"done": 0, "right": 0}
+				_store.subject_stats[sk] = {
+					"done": maxi(int(loc_entry.get("done", 0)), maxi(0, int(rem_entry.get("done", 0)))),
+					"right": maxi(int(loc_entry.get("right", 0)), maxi(0, int(rem_entry.get("right", 0)))),
+				}
+		var rem_daily: Variant = rem_state.get("examDailyDone", null)
+		if rem_daily is Dictionary:
+			var d_dict := rem_daily as Dictionary
+			for day_k in d_dict.keys():
+				var dk := str(day_k).strip_edges()
+				if not dk.is_empty():
+					_store.exam_daily_done[dk] = maxi(int(_store.exam_daily_done.get(dk, 0)), maxi(0, int(d_dict[day_k])))
 		var rem_log: Variant = rem_state.get("sessionLog", null)
 		if rem_log is Array and _store.get_session_log().is_empty():
 			_store.session_log = (rem_log as Array).duplicate(true)
@@ -123,6 +169,9 @@ func apply_remote_pull(data: Dictionary) -> int:
 				var s_val := str(w_dict[slot_key]).strip_edges()
 				if not s_slot.is_empty() and not s_val.is_empty():
 					_store.worn_items[s_slot] = s_val
+		var rem_board: Variant = rem_state.get("board", null)
+		if rem_board is Array and (_store.sticker_board.is_empty() or rem_updated > _store.get_last_sync_updated_at()):
+			_store.sticker_board = _store._sanitize_board(rem_board)
 		if rem_updated > _store.get_last_sync_updated_at():
 			_store.last_sync_updated_at = rem_updated
 		var raw_plans: Variant = data.get("examPlans", null)

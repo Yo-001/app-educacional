@@ -2,8 +2,10 @@ class_name Wave1TabsUI
 extends Control
 
 signal subject_practice_requested(subject: String, count: int, label: String, is_blitz: bool)
+signal explain_video_requested
 signal revisao_requested(rev_id: String, label: String)
 signal exam_plan_requested(plan: Dictionary)
+signal daily_exam_plan_requested
 signal explore_topic_selected(topic_id: String)
 signal explore_prev_requested
 signal explore_repeat_requested
@@ -11,6 +13,7 @@ signal explore_next_requested
 signal explore_back_to_list_requested
 signal explore_quiz_choice_selected(choice: String)
 signal shop_item_action_requested(item_id: String)
+signal shop_board_changed
 signal colorear_requested
 signal minigame_launch_requested(game_id: String)
 
@@ -22,6 +25,8 @@ const MUTED_TEXT := Color(0.30, 0.25, 0.40, 1.0)
 var _root_vbox: VBoxContainer
 var _active_mode: String = ""
 var _shop_category: String = "Pegatinas"
+var _selected_board_sticker_id: String = ""
+var _selected_board_idx: int = -1
 
 
 func _ready() -> void:
@@ -129,13 +134,20 @@ func _make_label(text: String, font_size: int = 16, color: Color = DARK_OUTLINE,
 	return lbl
 
 
-func show_exercises_hub(subject_catalog: Array[Dictionary]) -> void:
+func show_exercises_hub(subject_catalog: Array[Dictionary], pending_errors_count: int = 0) -> void:
 	_clear_root()
 	_active_mode = "exercises_hub"
 	_root_vbox.add_child(_make_header("⭐ Ejercicios · Elige una materia", Color(0.36, 0.24, 0.72, 1.0)))
 
 	var list_parts := _make_scroll_list()
 	var content_vbox: VBoxContainer = list_parts["vbox"]
+
+	if pending_errors_count > 0:
+		var explain_btn := _make_button("🎬 Vídeo de repaso (%d errores)" % pending_errors_count, Color(0.96, 0.48, 0.16, 1.0), 62, 18)
+		explain_btn.pressed.connect(func() -> void:
+			explain_video_requested.emit()
+		)
+		content_vbox.add_child(explain_btn)
 
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -380,13 +392,21 @@ func show_explore_done(topic: Dictionary, correct: int, total: int, coins: int) 
 	vbox.add_child(back_btn)
 
 
-func show_repaso(revisao_blocks: Array[Dictionary], exam_plans: Array) -> void:
+func show_repaso(revisao_blocks: Array[Dictionary], exam_plans: Array, daily_done: int = 0, daily_target: int = 8) -> void:
 	_clear_root()
 	_active_mode = "repaso"
 	_root_vbox.add_child(_make_header("📚 Repaso del examen", Color(0.18, 0.36, 0.74, 1.0)))
 
 	var list_parts := _make_scroll_list()
 	var content_vbox: VBoxContainer = list_parts["vbox"]
+
+	if not exam_plans.is_empty():
+		var daily_btn := _make_button("▶ Empezar meta de hoy (%d/%d)" % [daily_done, daily_target], Color(0.16, 0.74, 0.44, 1.0), 58, 17)
+		daily_btn.name = "DailyExamPlanButton"
+		daily_btn.pressed.connect(func() -> void:
+			daily_exam_plan_requested.emit()
+		)
+		content_vbox.add_child(daily_btn)
 
 	var plans_header := _make_label("📅 Planes de examen (Papás)", 17, Color(1.0, 0.94, 0.78, 1.0))
 	content_vbox.add_child(plans_header)
@@ -454,13 +474,65 @@ func show_shop(store: ProgressStore, active_category: String = "Pegatinas") -> v
 	_clear_root()
 	_active_mode = "shop"
 	var valid_cats := ShopCatalog.get_categories()
+	valid_cats.append("Mural")
 	_shop_category = active_category if valid_cats.has(active_category) else "Pegatinas"
 
 	_root_vbox.add_child(_make_header("🛍️ Tienda de recompensas", Color(0.76, 0.34, 0.12, 1.0)))
 
+	# Barra de meta do próximo prêmio
+	var coins := store.get_coins() if store != null else 0
+	var next_item := _find_next_goal_item(store)
+	var goal_card := PanelContainer.new()
+	goal_card.name = "ShopGoalBarCard"
+	goal_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	goal_card.add_theme_stylebox_override("panel", _make_card_style(SUB_CARD_BG, 14, 10, 6))
+	_root_vbox.add_child(goal_card)
+
+	var goal_vbox := VBoxContainer.new()
+	goal_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	goal_vbox.add_theme_constant_override("separation", 4)
+	goal_card.add_child(goal_vbox)
+
+	var goal_lbl := _make_label("", 13, DARK_OUTLINE, HORIZONTAL_ALIGNMENT_CENTER)
+	goal_lbl.name = "ShopGoalLabel"
+	var goal_pb := ProgressBar.new()
+	goal_pb.name = "ShopGoalProgress"
+	goal_pb.custom_minimum_size = Vector2(0, 12)
+	goal_pb.show_percentage = false
+	var pb_bg := StyleBoxFlat.new()
+	pb_bg.bg_color = Color(0.84, 0.79, 0.70, 1.0)
+	pb_bg.corner_radius_top_left = 6
+	pb_bg.corner_radius_top_right = 6
+	pb_bg.corner_radius_bottom_left = 6
+	pb_bg.corner_radius_bottom_right = 6
+	goal_pb.add_theme_stylebox_override("background", pb_bg)
+	var pb_fill := StyleBoxFlat.new()
+	pb_fill.bg_color = Color(0.96, 0.62, 0.14, 1.0)
+	pb_fill.corner_radius_top_left = 6
+	pb_fill.corner_radius_top_right = 6
+	pb_fill.corner_radius_bottom_left = 6
+	pb_fill.corner_radius_bottom_right = 6
+	goal_pb.add_theme_stylebox_override("fill", pb_fill)
+
+	if next_item.is_empty():
+		goal_lbl.text = "🎉 ¡Tienes todos los premios de la tienda!"
+		goal_pb.value = 100.0
+	else:
+		var target_price := maxi(1, int(next_item.get("price", 1)))
+		var pct := clampf(float(coins) / float(target_price) * 100.0, 0.0, 100.0)
+		var missing := maxi(0, target_price - coins)
+		if missing == 0:
+			goal_lbl.text = "🎁 ¡Ya puedes comprar %s %s (%d 🪙)!" % [str(next_item.get("em", "")), str(next_item.get("name", "")), target_price]
+		else:
+			goal_lbl.text = "🎯 Próximo premio: %s %s · %d/%d 🪙 (faltan %d)" % [str(next_item.get("em", "")), str(next_item.get("name", "")), coins, target_price, missing]
+		goal_pb.value = pct
+	goal_vbox.add_child(goal_lbl)
+	goal_vbox.add_child(goal_pb)
+
 	var tabs_row := HBoxContainer.new()
+	tabs_row.name = "ShopTabsRow"
 	tabs_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tabs_row.add_theme_constant_override("separation", 6)
+	tabs_row.add_theme_constant_override("separation", 4)
 	_root_vbox.add_child(tabs_row)
 
 	var tab_defs: Array[Array] = [
@@ -468,12 +540,23 @@ func show_shop(store: ProgressStore, active_category: String = "Pegatinas") -> v
 		["Ropa", "👗 Ropa"],
 		["Accesorios", "🕶️ Accesorios"],
 		["Juegos", "🎮 Juegos"],
+		["Mural", "🖼️ Mural"],
 	]
 	for tdef in tab_defs:
 		var cat_id: String = tdef[0]
 		var cat_label: String = tdef[1]
 		var is_cur := (cat_id == _shop_category)
-		var tbtn := _make_button(cat_label, Color(0.96, 0.54, 0.22, 1.0) if is_cur else Color(0.42, 0.38, 0.62, 1.0), 54, 13)
+		var tbtn := _make_button(cat_label, Color(0.96, 0.54, 0.22, 1.0) if is_cur else Color(0.42, 0.38, 0.62, 1.0), 44, 12)
+		tbtn.name = "ShopTab_" + cat_id
+		tbtn.clip_text = true
+		tbtn.autowrap_mode = TextServer.AUTOWRAP_OFF
+		for st_name in ["normal", "hover", "pressed", "disabled"]:
+			var sb: Variant = tbtn.get_theme_stylebox(st_name)
+			if sb is StyleBoxFlat:
+				var sb_copy := (sb as StyleBoxFlat).duplicate() as StyleBoxFlat
+				sb_copy.content_margin_left = 6
+				sb_copy.content_margin_right = 6
+				tbtn.add_theme_stylebox_override(st_name, sb_copy)
 		tbtn.pressed.connect(func() -> void:
 			show_shop(store, cat_id)
 		)
@@ -481,6 +564,10 @@ func show_shop(store: ProgressStore, active_category: String = "Pegatinas") -> v
 
 	var list_parts := _make_scroll_list()
 	var content_vbox: VBoxContainer = list_parts["vbox"]
+
+	if _shop_category == "Mural":
+		_build_shop_mural(content_vbox, store)
+		return
 
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -490,7 +577,6 @@ func show_shop(store: ProgressStore, active_category: String = "Pegatinas") -> v
 	content_vbox.add_child(grid)
 
 	var items := ShopCatalog.get_items_by_category(_shop_category)
-	var coins := store.get_coins() if store != null else 0
 
 	for item in items:
 		var iid := str(item.get("id", ""))
@@ -531,3 +617,173 @@ func show_shop(store: ProgressStore, active_category: String = "Pegatinas") -> v
 				shop_item_action_requested.emit(iid)
 			)
 			grid.add_child(bbtn)
+
+
+func _find_next_goal_item(store: ProgressStore) -> Dictionary:
+	var best: Dictionary = {}
+	var best_price := 999999
+	for item in ShopCatalog.get_all_items():
+		if bool(item.get("coming_soon", false)):
+			continue
+		var iid := str(item.get("id", ""))
+		if store != null and store.has_owned_item(iid):
+			continue
+		var price := int(item.get("price", 0))
+		if price > 0 and price < best_price:
+			best_price = price
+			best = item
+	return best
+
+
+func _build_shop_mural(content_vbox: VBoxContainer, store: ProgressStore) -> void:
+	var owned_stickers: Array[Dictionary] = []
+	for item in ShopCatalog.get_items_by_category("Pegatinas"):
+		var iid := str(item.get("id", ""))
+		if store != null and store.has_owned_item(iid):
+			owned_stickers.append(item)
+
+	if not _selected_board_sticker_id.is_empty():
+		var still_owned := store != null and store.has_owned_item(_selected_board_sticker_id)
+		if not still_owned:
+			_selected_board_sticker_id = ""
+	if _selected_board_sticker_id.is_empty() and not owned_stickers.is_empty():
+		_selected_board_sticker_id = str(owned_stickers[0].get("id", ""))
+
+	var bar_card := PanelContainer.new()
+	bar_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar_card.add_theme_stylebox_override("panel", _make_card_style(CARD_BG, 16, 10, 8))
+	content_vbox.add_child(bar_card)
+
+	var bar_vbox := VBoxContainer.new()
+	bar_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar_vbox.add_theme_constant_override("separation", 6)
+	bar_card.add_child(bar_vbox)
+
+	if owned_stickers.is_empty():
+		bar_vbox.add_child(_make_label("Compra pegatinas en la pestaña 🐾 Pegatinas para decorar tu mural.", 14, MUTED_TEXT, HORIZONTAL_ALIGNMENT_CENTER))
+	else:
+		bar_vbox.add_child(_make_label("Elige una pegatina y toca el mural para pegarla:", 13, DARK_OUTLINE))
+		var stk_flow := HFlowContainer.new()
+		stk_flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		stk_flow.add_theme_constant_override("h_separation", 6)
+		stk_flow.add_theme_constant_override("v_separation", 6)
+		bar_vbox.add_child(stk_flow)
+
+		for st in owned_stickers:
+			var sid := str(st.get("id", ""))
+			var is_pick := (sid == _selected_board_sticker_id)
+			var sbtn := _make_button(str(st.get("em", "⭐")), Color(0.96, 0.64, 0.18, 1.0) if is_pick else Color(0.46, 0.58, 0.96, 1.0), 42, 20)
+			sbtn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			sbtn.custom_minimum_size = Vector2(52, 42)
+			sbtn.pressed.connect(func() -> void:
+				_selected_board_sticker_id = sid
+				_selected_board_idx = -1
+				show_shop(store, "Mural")
+			)
+			stk_flow.add_child(sbtn)
+
+	var board_panel := PanelContainer.new()
+	board_panel.name = "StickerMuralBoard"
+	board_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	board_panel.custom_minimum_size = Vector2(0, 190)
+	board_panel.add_theme_stylebox_override("panel", _make_card_style(Color(1.0, 0.97, 0.90, 1.0), 18, 8, 8))
+	content_vbox.add_child(board_panel)
+
+	var board_canvas := Control.new()
+	board_canvas.name = "StickerMuralCanvas"
+	board_canvas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	board_canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	board_canvas.custom_minimum_size = Vector2(0, 174)
+	board_canvas.clip_contents = true
+	board_panel.add_child(board_canvas)
+
+	board_canvas.gui_input.connect(func(ev: InputEvent) -> void:
+		if store == null or _selected_board_sticker_id.is_empty():
+			return
+		var tapped := false
+		var pos := Vector2.ZERO
+		if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and (ev as InputEventMouseButton).pressed:
+			tapped = true
+			pos = (ev as InputEventMouseButton).position
+		elif ev is InputEventScreenTouch and (ev as InputEventScreenTouch).pressed:
+			tapped = true
+			pos = (ev as InputEventScreenTouch).position
+		if tapped:
+			var bw := maxf(100.0, board_canvas.size.x)
+			var bh := maxf(100.0, board_canvas.size.y)
+			var xp := clampf((pos.x - 18.0) / bw * 100.0, 0.0, 88.0)
+			var yp := clampf((pos.y - 18.0) / bh * 100.0, 0.0, 84.0)
+			store.add_board_sticker(_selected_board_sticker_id, xp, yp)
+			_selected_board_idx = -1
+			shop_board_changed.emit()
+			show_shop(store, "Mural")
+	)
+
+	var placed: Array = store.get_sticker_board() if store != null else []
+	if placed.is_empty():
+		var hint_lbl := _make_label("🖼️ Tu mural está listo para tus pegatinas", 14, MUTED_TEXT, HORIZONTAL_ALIGNMENT_CENTER)
+		hint_lbl.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		board_canvas.add_child(hint_lbl)
+	else:
+		for idx in range(placed.size()):
+			var entry: Dictionary = placed[idx]
+			var item := ShopCatalog.get_item(str(entry.get("id", "")))
+			if item.is_empty():
+				continue
+			var x_pct := clampf(float(entry.get("x", 15.0)), 0.0, 88.0) / 100.0
+			var y_pct := clampf(float(entry.get("y", 20.0)), 0.0, 84.0) / 100.0
+			var stk_btn := Button.new()
+			stk_btn.flat = true
+			stk_btn.text = str(item.get("em", "⭐"))
+			stk_btn.add_theme_font_size_override("font_size", 28)
+			stk_btn.anchor_left = x_pct
+			stk_btn.anchor_top = y_pct
+			stk_btn.anchor_right = x_pct
+			stk_btn.anchor_bottom = y_pct
+			stk_btn.offset_right = 44
+			stk_btn.offset_bottom = 44
+			if idx == _selected_board_idx:
+				stk_btn.modulate = Color(1.0, 0.85, 0.45, 1.0)
+			var captured_idx := idx
+			stk_btn.pressed.connect(func() -> void:
+				_selected_board_idx = -1 if _selected_board_idx == captured_idx else captured_idx
+				show_shop(store, "Mural")
+			)
+			board_canvas.add_child(stk_btn)
+
+	var actions := HBoxContainer.new()
+	actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_theme_constant_override("separation", 8)
+	content_vbox.add_child(actions)
+
+	var add_btn := _make_button("➕ Pegar aquí", Color(0.20, 0.74, 0.42, 1.0), 44, 14)
+	add_btn.disabled = _selected_board_sticker_id.is_empty()
+	add_btn.pressed.connect(func() -> void:
+		if store != null and not _selected_board_sticker_id.is_empty():
+			store.add_board_sticker(_selected_board_sticker_id)
+			shop_board_changed.emit()
+			show_shop(store, "Mural")
+	)
+	actions.add_child(add_btn)
+
+	var del_btn := _make_button("🗑️ Quitar", Color(0.92, 0.44, 0.36, 1.0), 44, 14)
+	del_btn.disabled = (_selected_board_idx < 0 or _selected_board_idx >= placed.size())
+	del_btn.pressed.connect(func() -> void:
+		if store != null and _selected_board_idx >= 0:
+			store.remove_board_sticker(_selected_board_idx)
+			_selected_board_idx = -1
+			shop_board_changed.emit()
+			show_shop(store, "Mural")
+	)
+	actions.add_child(del_btn)
+
+	var clr_btn := _make_button("🧹 Limpiar", Color(0.45, 0.42, 0.68, 1.0), 44, 14)
+	clr_btn.disabled = placed.is_empty()
+	clr_btn.pressed.connect(func() -> void:
+		if store != null:
+			store.clear_sticker_board()
+			_selected_board_idx = -1
+			shop_board_changed.emit()
+			show_shop(store, "Mural")
+	)
+	actions.add_child(clr_btn)

@@ -6,6 +6,8 @@ const MAX_SESSION_LOG := 30
 
 var save_path: String = "user://progress.json"
 var coins: int = 0
+var total_earned: int = 0
+var total_spent: int = 0
 var stars: int = 0
 var srs: Dictionary = {}
 var family_code: String = ""
@@ -16,9 +18,17 @@ var session_log: Array = []
 var exam_plans: Array = []
 var owned_items: Array[String] = []
 var worn_items: Dictionary = {}
+var sticker_board: Array = []
 var intro_done: Dictionary = {}
 var simon_best: int = 0
 var colored_album: Array[String] = []
+var child_name: String = "Maitê"
+var parent_pin: String = ""
+var pending_video_errors: Array = []
+var cur_dif: int = 1
+var dif_streak: int = 0
+var subject_stats: Dictionary = {}
+var exam_daily_done: Dictionary = {}
 
 
 func _init(p_save_path: String = "user://progress.json") -> void:
@@ -45,6 +55,33 @@ func _clone_exam_plans(raw_plans: Variant) -> Array:
 	return out
 
 
+func _sanitize_board(raw_board: Variant) -> Array:
+	var out: Array = []
+	if raw_board is Array:
+		for item in (raw_board as Array):
+			if item is Dictionary:
+				var d := item as Dictionary
+				var sid := str(d.get("id", "")).strip_edges()
+				if not sid.is_empty():
+					out.append({
+						"id": sid,
+						"x": clampf(float(d.get("x", 15.0)), 0.0, 94.0),
+						"y": clampf(float(d.get("y", 20.0)), 0.0, 90.0),
+					})
+	return out
+
+
+func _sanitize_pin(raw_pin: String) -> String:
+	var clean := raw_pin.strip_edges()
+	if clean.length() != 4:
+		return ""
+	for i in range(4):
+		var cp := clean.unicode_at(i)
+		if cp < 48 or cp > 57:
+			return ""
+	return clean
+
+
 func load_progress() -> bool:
 	if not FileAccess.file_exists(save_path):
 		return false
@@ -57,6 +94,8 @@ func load_progress() -> bool:
 		return false
 	var data: Dictionary = parsed
 	coins = maxi(0, int(data.get("coins", 0)))
+	total_earned = maxi(0, int(data.get("total_earned", 0)))
+	total_spent = maxi(0, int(data.get("total_spent", 0)))
 	stars = maxi(0, int(data.get("stars", 0)))
 	var raw_srs: Variant = data.get("srs", {})
 	srs = raw_srs.duplicate(true) if raw_srs is Dictionary else {}
@@ -96,6 +135,37 @@ func load_progress() -> bool:
 			var s := str(item).strip_edges()
 			if not s.is_empty() and not colored_album.has(s):
 				colored_album.append(s)
+	var loaded_name := str(data.get("child_name", "Maitê")).strip_edges()
+	child_name = loaded_name if not loaded_name.is_empty() else "Maitê"
+	parent_pin = _sanitize_pin(str(data.get("parent_pin", "")))
+	sticker_board = _sanitize_board(data.get("sticker_board", []))
+	pending_video_errors.clear()
+	var raw_pve: Variant = data.get("pending_video_errors", [])
+	if raw_pve is Array:
+		for item in (raw_pve as Array):
+			if item is Dictionary and pending_video_errors.size() < 6:
+				pending_video_errors.append((item as Dictionary).duplicate(true))
+	cur_dif = clampi(int(data.get("cur_dif", 1)), 1, 3)
+	dif_streak = int(data.get("dif_streak", 0))
+	subject_stats = {}
+	var raw_stats: Variant = data.get("subject_stats", {})
+	if raw_stats is Dictionary:
+		for k in (raw_stats as Dictionary).keys():
+			var sk := str(k).strip_edges()
+			var sv: Variant = (raw_stats as Dictionary)[k]
+			if not sk.is_empty() and sv is Dictionary:
+				var d := sv as Dictionary
+				subject_stats[sk] = {
+					"done": maxi(0, int(d.get("done", 0))),
+					"right": maxi(0, int(d.get("right", 0))),
+				}
+	exam_daily_done = {}
+	var raw_daily: Variant = data.get("exam_daily_done", {})
+	if raw_daily is Dictionary:
+		for k in (raw_daily as Dictionary).keys():
+			var sk := str(k).strip_edges()
+			if not sk.is_empty():
+				exam_daily_done[sk] = maxi(0, int((raw_daily as Dictionary)[k]))
 	return true
 
 
@@ -106,6 +176,8 @@ func save_progress() -> bool:
 	session_log = _cap_session_log(session_log)
 	var payload := {
 		"coins": coins,
+		"total_earned": total_earned,
+		"total_spent": total_spent,
 		"stars": stars,
 		"srs": srs,
 		"family_code": family_code,
@@ -116,9 +188,17 @@ func save_progress() -> bool:
 		"exam_plans": exam_plans,
 		"owned_items": owned_items,
 		"worn_items": worn_items,
+		"sticker_board": sticker_board,
 		"intro_done": intro_done,
 		"simon_best": simon_best,
 		"colored_album": colored_album,
+		"child_name": child_name,
+		"parent_pin": parent_pin,
+		"pending_video_errors": pending_video_errors,
+		"cur_dif": cur_dif,
+		"dif_streak": dif_streak,
+		"subject_stats": subject_stats,
+		"exam_daily_done": exam_daily_done,
 	}
 	file.store_string(JSON.stringify(payload))
 	file.close()
@@ -128,6 +208,8 @@ func save_progress() -> bool:
 func add_rewards(stars_delta: int, coins_delta: int) -> void:
 	stars = maxi(0, stars + stars_delta)
 	coins = maxi(0, coins + coins_delta)
+	if coins_delta > 0:
+		total_earned += coins_delta
 	save_progress()
 
 
@@ -265,7 +347,73 @@ func buy_item(item_id: String, price: int) -> bool:
 	if clean.is_empty() or price < 0 or coins < price or has_owned_item(clean):
 		return false
 	coins -= price
+	total_spent += price
 	owned_items.append(clean)
+	save_progress()
+	return true
+
+
+func get_total_earned() -> int:
+	return total_earned
+
+
+func get_total_spent() -> int:
+	return total_spent
+
+
+func get_sticker_board() -> Array:
+	return _sanitize_board(sticker_board)
+
+
+func set_sticker_board(entries: Array) -> void:
+	sticker_board = _sanitize_board(entries)
+	save_progress()
+
+
+func add_board_sticker(item_id: String, x_pct: float = -1.0, y_pct: float = -1.0) -> void:
+	var clean := item_id.strip_edges()
+	if clean.is_empty():
+		return
+	var idx := sticker_board.size()
+	var px := x_pct if x_pct >= 0.0 else float((idx * 19 + 10) % 78)
+	var py := y_pct if y_pct >= 0.0 else float(((idx / 4) * 24 + 14) % 72)
+	sticker_board.append({
+		"id": clean,
+		"x": clampf(px, 0.0, 94.0),
+		"y": clampf(py, 0.0, 90.0),
+	})
+	save_progress()
+
+
+func remove_board_sticker(index: int) -> void:
+	if index >= 0 and index < sticker_board.size():
+		sticker_board.remove_at(index)
+		save_progress()
+
+
+func clear_sticker_board() -> void:
+	sticker_board.clear()
+	save_progress()
+
+
+func get_parent_pin() -> String:
+	return parent_pin
+
+
+func has_parent_pin() -> bool:
+	return parent_pin.length() == 4
+
+
+func set_parent_pin(pin: String) -> bool:
+	var raw := pin.strip_edges()
+	if raw.is_empty():
+		parent_pin = ""
+		save_progress()
+		return true
+	var sanitized := _sanitize_pin(raw)
+	if sanitized.is_empty():
+		return false
+	parent_pin = sanitized
 	save_progress()
 	return true
 
@@ -334,3 +482,86 @@ func mark_colored_done(art_id: String) -> void:
 	if not clean.is_empty() and not colored_album.has(clean):
 		colored_album.append(clean)
 		save_progress()
+
+
+func get_child_name() -> String:
+	return child_name
+
+
+func set_child_name(nm: String) -> void:
+	var clean := nm.strip_edges()
+	child_name = clean if not clean.is_empty() else "Maitê"
+	save_progress()
+
+
+func get_pending_video_errors() -> Array:
+	var out: Array = []
+	for item in pending_video_errors:
+		if item is Dictionary:
+			out.append((item as Dictionary).duplicate(true))
+	return out
+
+
+func set_pending_video_errors(errs: Array) -> void:
+	pending_video_errors.clear()
+	for item in errs:
+		if item is Dictionary and pending_video_errors.size() < 6:
+			pending_video_errors.append((item as Dictionary).duplicate(true))
+	save_progress()
+
+
+func clear_pending_video_errors() -> void:
+	pending_video_errors.clear()
+	save_progress()
+
+
+func get_cur_dif() -> int:
+	return cur_dif
+
+
+func update_adaptive_difficulty(correct: bool) -> int:
+	if correct:
+		dif_streak = 1 if dif_streak < 0 else (dif_streak + 1)
+		if dif_streak >= 3:
+			if cur_dif < 3:
+				cur_dif += 1
+			dif_streak = 0
+	else:
+		dif_streak = -1 if dif_streak > 0 else (dif_streak - 1)
+		if dif_streak <= -2:
+			if cur_dif > 1:
+				cur_dif -= 1
+			dif_streak = 0
+	save_progress()
+	return cur_dif
+
+
+func record_subject_answer(subject: String, correct: bool) -> void:
+	var clean := subject.strip_edges()
+	if clean.is_empty():
+		return
+	var entry: Dictionary = subject_stats[clean].duplicate() if (subject_stats.has(clean) and subject_stats[clean] is Dictionary) else {"done": 0, "right": 0}
+	entry["done"] = int(entry.get("done", 0)) + 1
+	if correct:
+		entry["right"] = int(entry.get("right", 0)) + 1
+	subject_stats[clean] = entry
+	save_progress()
+
+
+func get_subject_stats() -> Dictionary:
+	return subject_stats.duplicate(true)
+
+
+func get_exam_daily_done_today(day_key: String = "") -> int:
+	var key := day_key.strip_edges()
+	if key.is_empty():
+		key = Time.get_date_string_from_system()
+	return maxi(0, int(exam_daily_done.get(key, 0)))
+
+
+func increment_exam_daily_done(day_key: String = "") -> void:
+	var key := day_key.strip_edges()
+	if key.is_empty():
+		key = Time.get_date_string_from_system()
+	exam_daily_done[key] = get_exam_daily_done_today(key) + 1
+	save_progress()

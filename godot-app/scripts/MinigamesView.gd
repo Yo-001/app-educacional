@@ -12,10 +12,10 @@ const DARK_OUTLINE := Color(0.14, 0.10, 0.22, 1.0)
 const MEMORIA_EMOJIS: Array[String] = ["🐱", "🦄", "🌸", "⭐", "🍎", "🦋"]
 const LLUVIA_FRUITS: Array[String] = ["🍎", "🍌", "🍓", "🍇", "🍊", "🍉"]
 const SIMON_PADS: Array[Dictionary] = [
-	{"label": "🐱 Gato", "color": Color(0.96, 0.44, 0.50, 1.0), "sfx": "meow_soft"},
-	{"label": "🐸 Rana", "color": Color(0.24, 0.78, 0.44, 1.0), "sfx": "purr_soft"},
-	{"label": "🦋 Mariposa", "color": Color(0.32, 0.62, 0.98, 1.0), "sfx": "btn_pop"},
-	{"label": "🐝 Abeja", "color": Color(0.96, 0.74, 0.18, 1.0), "sfx": "star_chime"},
+	{"label": "🐱 Gato", "color": Color(0.96, 0.44, 0.50, 1.0), "sfx": "simon_cat"},
+	{"label": "🐸 Rana", "color": Color(0.24, 0.78, 0.44, 1.0), "sfx": "simon_frog"},
+	{"label": "🦋 Mariposa", "color": Color(0.32, 0.62, 0.98, 1.0), "sfx": "simon_butterfly"},
+	{"label": "🐝 Abeja", "color": Color(0.96, 0.74, 0.18, 1.0), "sfx": "simon_bee"},
 ]
 const AHO_WORDS: Array[Dictionary] = [
 	{"w": "FOTOSINTESE", "clue": "Proceso polo que as plantas fabrican o seu alimento coa luz do sol"},

@@ -358,6 +358,35 @@ func sync_push(code: String, state: Dictionary, base_updated_at: int = 0, force:
 	}, 20.0)
 
 
+func send_explain(child_name: String, errors: Array) -> Dictionary:
+	var res: Dictionary = await _post_json("/explain", {
+		"name": child_name,
+		"errors": errors.slice(0, 6),
+	}, 35.0)
+	var raw_data: Variant = res.get("data", {})
+	var data: Dictionary = raw_data if raw_data is Dictionary else {}
+	var raw_lesson: Variant = data.get("lesson", null)
+	var status: int = int(res.get("status", 0))
+	var ok := status == 200 and (raw_lesson is Dictionary)
+	var lesson_dict: Dictionary = (raw_lesson as Dictionary) if (raw_lesson is Dictionary) else {}
+	var err_msg := "" if ok else str(res.get("error", ""))
+	if not ok and err_msg.is_empty():
+		err_msg = str(data.get("error", "invalid_explain_lesson"))
+	return {
+		"ok": ok,
+		"status": status,
+		"lesson": lesson_dict,
+		"error": err_msg,
+	}
+
+
+func sync_plans(code: String, exam_plans: Array) -> Dictionary:
+	return await _post_json("/sync/plans", {
+		"code": code,
+		"examPlans": exam_plans,
+	}, 20.0)
+
+
 func image_file_to_data_url(path: String, max_dim: int = 1280) -> String:
 	var clean_path := path.strip_edges()
 	if clean_path.is_empty():

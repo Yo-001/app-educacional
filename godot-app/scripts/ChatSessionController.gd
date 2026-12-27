@@ -39,7 +39,8 @@ var _bridge_idx: int = 0
 var _stall_sec: int = 0
 var _stall_stage: int = 0
 var _history: Array[Dictionary] = []
-var _base_context: String = "Castillo mágico de Mía y Gatuno. Maite (7 años) practica español."
+var _child_name: String = "Maitê"
+var _base_context: String = "Castillo mágico de Mía y Gatuno. Maitê (7 años) practica español."
 
 
 func _set_state(new_state: TurnState) -> int:
@@ -64,6 +65,16 @@ func get_session_mode() -> SessionMode:
 
 func get_energy() -> int:
 	return _energy
+
+
+func set_child_name(nm: String) -> void:
+	var clean := nm.strip_edges()
+	_child_name = clean if not clean.is_empty() else "Maitê"
+	_base_context = "Castillo mágico de Mía y Gatuno. %s (7 años) practica español." % _child_name
+
+
+func get_child_name() -> String:
+	return _child_name
 
 
 func set_listening_state(active: bool) -> void:
@@ -236,7 +247,7 @@ func send_turn(user_text: String) -> void:
 	subtitle_updated.emit("✨ Mía está pensando..." if _session_mode == SessionMode.FREE_CHAT else "✨ Mía está pensando el cuento...")
 
 	var opts := {
-		"name": "Maitê",
+		"name": _child_name,
 		"context": build_buddy_context(_base_context, _energy),
 		"mode": "",
 		"messages": _history.duplicate(),
@@ -414,4 +425,4 @@ func reset_session() -> void:
 		choices_updated.emit("🗺️ Un mapa", "Un mapa", "⭐ Una estrella", "Una estrella")
 	else:
 		prompt_updated.emit(FREE_CHAT_PROMPT_TITLE, "Toca el micrófono y cuéntame lo que quieras.")
-		subtitle_updated.emit("¡Hola Maitê! Toca el micrófono y cuéntame lo que quieras.")
+		subtitle_updated.emit("¡Hola %s! Toca el micrófono y cuéntame lo que quieras." % _child_name)

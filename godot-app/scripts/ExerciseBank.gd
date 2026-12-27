@@ -47,6 +47,28 @@ func _normalize_opts(raw_opts: Variant, tipo: String, answer: String) -> Array[S
 	return out
 
 
+func _normalize_words(raw_words: Variant) -> Array[String]:
+	var out: Array[String] = []
+	if raw_words is Array:
+		for item in (raw_words as Array):
+			var s := str(item).strip_edges()
+			if not s.is_empty():
+				out.append(s)
+	return out
+
+
+func _normalize_pares(raw_pares: Variant) -> Array:
+	var out: Array = []
+	if raw_pares is Array:
+		for pair in (raw_pares as Array):
+			if pair is Array and (pair as Array).size() >= 2:
+				var left := str((pair as Array)[0]).strip_edges()
+				var right := str((pair as Array)[1]).strip_edges()
+				if not left.is_empty() and not right.is_empty():
+					out.append([left, right])
+	return out
+
+
 func _build_item(raw: Dictionary, id: String, source: String, subject: String, allow_generic_text: bool = false) -> Dictionary:
 	var q := str(raw.get("q", "")).strip_edges()
 	var a := str(raw.get("a", "")).strip_edges()
@@ -56,14 +78,26 @@ func _build_item(raw: Dictionary, id: String, source: String, subject: String, a
 		return {}
 
 	var opts := _normalize_opts(raw.get("opts", []), tipo, a)
-	var playable := opts.size() >= 2 or tipo == "vf" or tipo == "escri" or (allow_generic_text and tipo.is_empty())
+	var words := _normalize_words(raw.get("words", raw.get("pasos", [])))
+	var pares := _normalize_pares(raw.get("pares", []))
+	var instrucao := str(raw.get("instrucao", "")).strip_edges()
+
+	var playable := (
+		opts.size() >= 2
+		or tipo == "vf"
+		or tipo == "escri"
+		or (tipo == "ordenar" and words.size() >= 2)
+		or (tipo == "parejas" and pares.size() >= 2)
+		or tipo == "papel"
+		or (allow_generic_text and tipo.is_empty())
+	)
 	if not playable:
 		return {}
 
 	if tipo.is_empty():
 		tipo = "mc" if opts.size() >= 2 else "escri"
 
-	return {
+	var built := {
 		"id": id,
 		"source": source,
 		"subject": subject,
@@ -73,6 +107,13 @@ func _build_item(raw: Dictionary, id: String, source: String, subject: String, a
 		"tipo": tipo,
 		"dif": dif,
 	}
+	if not words.is_empty():
+		built["words"] = words
+	if not pares.is_empty():
+		built["pares"] = pares
+	if not instrucao.is_empty():
+		built["instrucao"] = instrucao
+	return built
 
 
 func load_all() -> bool:
@@ -358,12 +399,150 @@ func get_two_card_options(ex: Dictionary) -> Array[String]:
 	return [answer, distractor]
 
 
+func get_choice_options(ex: Dictionary, max_opts: int = 4) -> Array[String]:
+	var cap := maxi(2, max_opts)
+	var answer := str(ex.get("a", "")).strip_edges()
+	var norm_a := _normalize_text(answer)
+	var out: Array[String] = []
+	var seen_norm: Array[String] = []
+
+	var raw_opts: Variant = ex.get("opts", [])
+	if raw_opts is Array:
+		for candidate in (raw_opts as Array):
+			var c_str := str(candidate).strip_edges()
+			var c_norm := _normalize_text(c_str)
+			if not c_str.is_empty() and not seen_norm.has(c_norm):
+				out.append(c_str)
+				seen_norm.append(c_norm)
+				if out.size() >= cap:
+					break
+
+	if not answer.is_empty() and not seen_norm.has(norm_a):
+		if out.size() >= cap:
+			out[out.size() - 1] = answer
+		else:
+			out.append(answer)
+			seen_norm.append(norm_a)
+
+	if out.size() < 2:
+		var two := get_two_card_options(ex)
+		for cand in two:
+			var cn := _normalize_text(cand)
+			if not cand.is_empty() and not seen_norm.has(cn):
+				out.append(cand)
+				seen_norm.append(cn)
+			if out.size() >= 2:
+				break
+
+	if out.size() > 1:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = absi(str(ex.get("id", answer)).hash()) + 17
+		for i in range(out.size() - 1, 0, -1):
+			var j := rng.randi_range(0, i)
+			var tmp := out[i]
+			out[i] = out[j]
+			out[j] = tmp
+	return out
+
+
+func fill_with_generated(items: Array[Dictionary], subject: String, target_count: int, dif: int = 1) -> Array[Dictionary]:
+	var out: Array[Dictionary] = items.duplicate(true)
+	if out.size() >= target_count:
+		return out
+	var needed := target_count - out.size()
+	var generated := ExerciseGenerators.generate_for_subject(subject, needed, dif)
+	for g in generated:
+		if out.size() >= target_count:
+			break
+		out.append(g)
+	return out
+
+
+func build_daily_exam_plan_queue(store: ProgressStore, max_daily: int = 8) -> Dictionary:
+	var plans: Array = store.get_exam_plans() if store != null else []
+	var done_today: int = store.get_exam_daily_done_today() if store != null else 0
+	if plans.is_empty():
+		return {
+			"items": [] as Array[Dictionary],
+			"target": max_daily,
+			"done_today": done_today,
+			"closest_title": "",
+			"closest_date": "",
+		}
+
+	var today := Time.get_date_string_from_system()
+	var ranked: Array[Dictionary] = []
+	for i in range(plans.size()):
+		if not (plans[i] is Dictionary):
+			continue
+		var p := plans[i] as Dictionary
+		var d := str(p.get("date", "")).strip_edges()
+		var is_upcoming := (not d.is_empty()) and d >= today
+		ranked.append({"plan": p, "date": d, "upcoming": is_upcoming, "idx": i})
+
+	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var a_up := bool(a["upcoming"])
+		var b_up := bool(b["upcoming"])
+		if a_up != b_up:
+			return a_up
+		var a_d := str(a["date"])
+		var b_d := str(b["date"])
+		if a_up and b_up:
+			if a_d != b_d:
+				return a_d < b_d
+		elif not a_d.is_empty() and not b_d.is_empty() and a_d != b_d:
+			return a_d > b_d
+		elif a_d.is_empty() != b_d.is_empty():
+			return not a_d.is_empty()
+		return int(a["idx"]) < int(b["idx"])
+	)
+
+	var closest_plan: Dictionary = ranked[0]["plan"] if not ranked.is_empty() else {}
+	var closest_title := str(closest_plan.get("title", closest_plan.get("subject", "Examen")))
+	var closest_date := str(closest_plan.get("date", ""))
+
+	var items: Array[Dictionary] = []
+	var seen_ids: Dictionary = {}
+	for entry in ranked:
+		if items.size() >= max_daily:
+			break
+		var p := entry["plan"] as Dictionary
+		var sub_q := build_exam_plan_queue(p, store, max_daily - items.size())
+		for ex in sub_q:
+			var eid := str(ex.get("id", ""))
+			if not seen_ids.has(eid):
+				seen_ids[eid] = true
+				items.append(ex)
+			if items.size() >= max_daily:
+				break
+
+	return {
+		"items": items,
+		"target": max_daily,
+		"done_today": done_today,
+		"closest_title": closest_title,
+		"closest_date": closest_date,
+	}
+
+
 func check_answer(ex: Dictionary, given: String) -> bool:
 	var expected := _normalize_text(str(ex.get("a", "")))
 	var actual := _normalize_text(given)
 	if expected.is_empty() or actual.is_empty():
 		return false
-	return expected == actual
+	if expected == actual:
+		return true
+	if str(ex.get("tipo", "")).to_lower() == "ordenar":
+		var norm_exp := _collapse_spaces(expected.replace("→", " "))
+		var norm_act := _collapse_spaces(actual.replace("→", " "))
+		if not norm_exp.is_empty() and norm_exp == norm_act:
+			return true
+	return false
+
+
+func _collapse_spaces(raw: String) -> String:
+	var parts := raw.split(" ", false)
+	return " ".join(parts)
 
 
 func _normalize_text(raw: String) -> String:

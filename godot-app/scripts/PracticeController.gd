@@ -23,6 +23,8 @@ var _hint_step: int = 0
 var _active: bool = false
 var _session_label: String = "Práctica"
 var _is_blitz: bool = false
+var _is_daily_exam_plan: bool = false
+var _session_errors: Array = []
 
 
 func setup(bank: ExerciseBank, store: ProgressStore) -> void:
@@ -49,6 +51,7 @@ func get_current_exercise() -> Dictionary:
 
 
 func start_session(count: int = 6) -> bool:
+	_session_errors.clear()
 	if _bank == null:
 		return false
 	var items := _bank.build_srs_queue(_store, count)
@@ -59,6 +62,9 @@ func start_subject_session(subject: String, count: int = 8, label: String = "", 
 	if _bank == null:
 		return false
 	var items := _bank.build_subject_queue(subject, _store, count)
+	if items.size() < count:
+		var dif := _store.get_cur_dif() if _store != null else 1
+		items = _bank.fill_with_generated(items, subject, count, dif)
 	return start_custom_queue(items, label, is_blitz)
 
 
@@ -69,7 +75,16 @@ func start_revisao_session(rev_id: String, count: int = 10, label: String = "") 
 	return start_custom_queue(items, label, false)
 
 
+func start_daily_exam_session(queue: Array[Dictionary], label: String) -> bool:
+	var ok := start_custom_queue(queue, label, false)
+	if ok:
+		_is_daily_exam_plan = true
+	return ok
+
+
 func start_custom_queue(items: Array[Dictionary], label: String = "Práctica", is_blitz: bool = false) -> bool:
+	_session_errors.clear()
+	_is_daily_exam_plan = false
 	if items.is_empty():
 		_queue = []
 		_active = false
@@ -106,6 +121,12 @@ func submit_answer(given: String) -> bool:
 
 	if _store != null:
 		_store.record_result(ex_id, is_correct)
+		var subj := str(ex.get("subject", "")).strip_edges()
+		if not subj.is_empty():
+			_store.record_subject_answer(subj, is_correct)
+		_store.update_adaptive_difficulty(is_correct)
+		if _is_daily_exam_plan:
+			_store.increment_exam_daily_done()
 		if is_correct:
 			_store.add_rewards(1, 10)
 
@@ -117,6 +138,15 @@ func submit_answer(given: String) -> bool:
 		rewards_earned.emit(1, 10)
 		feedback_updated.emit("¡Muy bien! 🌟 +10 monedas", true)
 	else:
+		if _session_errors.size() < 6:
+			_session_errors.append({
+				"subj": str(ex.get("subject", "")),
+				"subjNm": _session_label,
+				"tema": str(ex.get("subject", "")),
+				"q": str(ex.get("q", "")),
+				"expected": str(ex.get("a", "")),
+				"given": given,
+			})
 		if has_node("/root/AudioManager"):
 			AudioManager.play_sfx_wav("meow_soft")
 			AudioManager.play_local_fx("animar_2")
@@ -127,8 +157,14 @@ func submit_answer(given: String) -> bool:
 		_present_current()
 	else:
 		_active = false
+		if not _session_errors.is_empty() and _store != null:
+			_store.set_pending_video_errors(_session_errors)
 		session_completed.emit(_correct_count, _queue.size())
 	return is_correct
+
+
+func get_last_session_errors() -> Array:
+	return _session_errors.duplicate(true)
 
 
 func _local_hint_fallback(step: int) -> String:
