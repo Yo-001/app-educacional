@@ -1,6 +1,6 @@
 extends Control
 
-enum Screen { HOME, CHAT, STORY, PRACTICE, HOMEWORK, PET_GATUNO, EXERCISES_HUB, EXPLORE, REPASO, SHOP }
+enum Screen { HOME, CHAT, STORY, PRACTICE, HOMEWORK, PET_GATUNO, EXERCISES_HUB, EXPLORE, REPASO, SHOP, COLOREAR, MINIGAME }
 
 const BG_PATH := "res://assets/bg/castle_room.jpg"
 const DARK_OUTLINE := Color(0.14, 0.10, 0.22, 1.0)
@@ -137,6 +137,9 @@ var practice_controller: PracticeController
 var family_sync: FamilySyncManager
 var explore_controller: ExploreController
 var wave1_ui: Wave1TabsUI
+var colorear_view: ColorearView
+var minigames_view: MinigamesView
+var _pending_minigame_id: String = "memoria"
 var _stall_timer: Timer
 var _skip_next_default_practice_start: bool = false
 
@@ -251,6 +254,8 @@ func navigate_to(screen: Screen) -> void:
 	_refresh_free_chat_mic_button()
 	if _current_screen == Screen.EXPLORE and screen != Screen.EXPLORE and explore_controller != null:
 		explore_controller.stop_playback()
+	if _current_screen == Screen.MINIGAME and screen != Screen.MINIGAME and minigames_view != null:
+		minigames_view.stop_active_game()
 	if _current_screen != screen and AudioManager.is_voice_busy():
 		AudioManager.stop_voice()
 
@@ -268,6 +273,8 @@ func navigate_to(screen: Screen) -> void:
 		or screen == Screen.EXPLORE
 		or screen == Screen.REPASO
 		or screen == Screen.SHOP
+		or screen == Screen.COLOREAR
+		or screen == Screen.MINIGAME
 	)
 	practice_progress_pill.visible = (screen == Screen.PRACTICE)
 	pet_meter_bar.visible = (screen == Screen.PET_GATUNO)
@@ -287,6 +294,10 @@ func navigate_to(screen: Screen) -> void:
 			or screen == Screen.REPASO
 			or screen == Screen.SHOP
 		)
+	if colorear_view != null:
+		colorear_view.visible = (screen == Screen.COLOREAR)
+	if minigames_view != null:
+		minigames_view.visible = (screen == Screen.MINIGAME)
 
 	mia.visible = (screen != Screen.PET_GATUNO)
 	if screen == Screen.PET_GATUNO:
@@ -369,6 +380,15 @@ func navigate_to(screen: Screen) -> void:
 			if wave1_ui != null:
 				wave1_ui.show_shop(progress_store, wave1_ui.get_shop_category())
 			subtitle_label.text = "¡Tienda de recompensas para Mía y Gatuno!"
+		Screen.COLOREAR:
+			if colorear_view != null:
+				colorear_view.open_colorear(exercise_bank, progress_store)
+			subtitle_label.text = "🎨 Responde y pinta tu dibujo"
+		Screen.MINIGAME:
+			var gid := _pending_minigame_id if not _pending_minigame_id.is_empty() else "memoria"
+			if minigames_view != null:
+				minigames_view.launch_game(gid, progress_store)
+			subtitle_label.text = "🎮 ¡A jugar!"
 
 
 func _setup_chat_runtime() -> void:
@@ -1244,6 +1264,34 @@ func _setup_wave1_runtime() -> void:
 			explore_controller.submit_quiz_answer(choice)
 	)
 	wave1_ui.shop_item_action_requested.connect(_on_wave1_shop_item_action)
+	wave1_ui.colorear_requested.connect(func() -> void: navigate_to(Screen.COLOREAR))
+	wave1_ui.minigame_launch_requested.connect(launch_minigame)
+
+	colorear_view = ColorearView.new()
+	colorear_view.name = "ColorearView"
+	colorear_view.visible = false
+	colorear_view.anchor_left = 0.52
+	colorear_view.anchor_top = 0.04
+	colorear_view.anchor_right = 0.98
+	colorear_view.anchor_bottom = 0.96
+	colorear_view.mouse_filter = Control.MOUSE_FILTER_PASS
+	stage_node.add_child(colorear_view)
+	colorear_view.rewards_earned.connect(_on_practice_rewards_earned)
+	colorear_view.feedback_message.connect(func(msg: String) -> void: subtitle_label.text = msg)
+	colorear_view.back_to_exercises_requested.connect(func() -> void: navigate_to(Screen.EXERCISES_HUB))
+
+	minigames_view = MinigamesView.new()
+	minigames_view.name = "MinigamesView"
+	minigames_view.visible = false
+	minigames_view.anchor_left = 0.52
+	minigames_view.anchor_top = 0.04
+	minigames_view.anchor_right = 0.98
+	minigames_view.anchor_bottom = 0.96
+	minigames_view.mouse_filter = Control.MOUSE_FILTER_PASS
+	stage_node.add_child(minigames_view)
+	minigames_view.rewards_earned.connect(_on_practice_rewards_earned)
+	minigames_view.feedback_message.connect(func(msg: String) -> void: subtitle_label.text = msg)
+	minigames_view.back_to_shop_requested.connect(func() -> void: navigate_to(Screen.SHOP))
 
 	explore_controller.scene_presented.connect(_on_explore_scene_presented)
 	explore_controller.quiz_presented.connect(_on_explore_quiz_presented)
@@ -1343,6 +1391,11 @@ func _on_explore_topic_completed(_topic_id: String, correct_count: int, total_qu
 	subtitle_label.text = "¡Genial! +%d monedas por explorar 🌟" % coins_earned
 
 
+func launch_minigame(game_id: String) -> void:
+	_pending_minigame_id = game_id.strip_edges()
+	navigate_to(Screen.MINIGAME)
+
+
 func _on_wave1_shop_item_action(item_id: String) -> void:
 	if progress_store == null:
 		return
@@ -1354,6 +1407,9 @@ func _on_wave1_shop_item_action(item_id: String) -> void:
 	var item_name := str(item.get("name", ""))
 
 	if progress_store.has_owned_item(item_id):
+		if slot == "game":
+			launch_minigame(item_id)
+			return
 		if slot == "sticker":
 			subtitle_label.text = "¡Qué bonita pegatina %s %s!" % [str(item.get("em", "")), item_name]
 		else:
@@ -1381,7 +1437,8 @@ func _on_wave1_shop_item_action(item_id: String) -> void:
 			_refresh_wear_overlays()
 		subtitle_label.text = "¡Compraste %s! ✨" % item_name
 		if wave1_ui != null:
-			wave1_ui.show_shop(progress_store, wave1_ui.get_shop_category())
+			var target_cat := "Juegos" if slot == "game" else wave1_ui.get_shop_category()
+			wave1_ui.show_shop(progress_store, target_cat)
 	else:
 		var missing := maxi(1, price - progress_store.get_coins())
 		AudioManager.play_sfx_wav("meow_soft")

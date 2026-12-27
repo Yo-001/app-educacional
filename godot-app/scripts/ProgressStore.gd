@@ -17,6 +17,8 @@ var exam_plans: Array = []
 var owned_items: Array[String] = []
 var worn_items: Dictionary = {}
 var intro_done: Dictionary = {}
+var simon_best: int = 0
+var colored_album: Array[String] = []
 
 
 func _init(p_save_path: String = "user://progress.json") -> void:
@@ -86,6 +88,14 @@ func load_progress() -> bool:
 			var sk := str(k).strip_edges()
 			if not sk.is_empty() and bool((raw_intro as Dictionary)[k]):
 				intro_done[sk] = true
+	simon_best = maxi(0, int(data.get("simon_best", 0)))
+	colored_album.clear()
+	var raw_album: Variant = data.get("colored_album", [])
+	if raw_album is Array:
+		for item in (raw_album as Array):
+			var s := str(item).strip_edges()
+			if not s.is_empty() and not colored_album.has(s):
+				colored_album.append(s)
 	return true
 
 
@@ -107,6 +117,8 @@ func save_progress() -> bool:
 		"owned_items": owned_items,
 		"worn_items": worn_items,
 		"intro_done": intro_done,
+		"simon_best": simon_best,
+		"colored_album": colored_album,
 	}
 	file.store_string(JSON.stringify(payload))
 	file.close()
@@ -292,3 +304,33 @@ func mark_intro_done(topic_id: String) -> void:
 
 func get_intro_done() -> Dictionary:
 	return intro_done.duplicate(true)
+
+
+func get_simon_best() -> int:
+	return simon_best
+
+
+func update_simon_best(score: int) -> bool:
+	if score > simon_best:
+		simon_best = score
+		save_progress()
+		return true
+	return false
+
+
+func get_colored_album() -> Array[String]:
+	var out: Array[String] = []
+	for art_id in colored_album:
+		out.append(art_id)
+	return out
+
+
+func has_colored_art(art_id: String) -> bool:
+	return colored_album.has(art_id.strip_edges())
+
+
+func mark_colored_done(art_id: String) -> void:
+	var clean := art_id.strip_edges()
+	if not clean.is_empty() and not colored_album.has(clean):
+		colored_album.append(clean)
+		save_progress()

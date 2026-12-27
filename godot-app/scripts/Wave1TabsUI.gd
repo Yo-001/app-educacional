@@ -11,6 +11,8 @@ signal explore_next_requested
 signal explore_back_to_list_requested
 signal explore_quiz_choice_selected(choice: String)
 signal shop_item_action_requested(item_id: String)
+signal colorear_requested
+signal minigame_launch_requested(game_id: String)
 
 const CARD_BG := Color(0.99, 0.97, 0.91, 0.98)
 const SUB_CARD_BG := Color(0.95, 0.92, 0.84, 0.98)
@@ -179,6 +181,12 @@ func show_exercises_hub(subject_catalog: Array[Dictionary]) -> void:
 		subject_practice_requested.emit("all", 12, "Relámpago", true)
 	)
 	extra_row.add_child(blitz_btn)
+
+	var colorear_btn := _make_button("🎨 Colorear y aprender", Color(0.95, 0.44, 0.62, 1.0), 54, 17)
+	colorear_btn.pressed.connect(func() -> void:
+		colorear_requested.emit()
+	)
+	content_vbox.add_child(colorear_btn)
 
 
 func show_explore_list(topics: Array[Dictionary], store: ProgressStore) -> void:
@@ -500,14 +508,21 @@ func show_shop(store: ProgressStore, active_category: String = "Pegatinas") -> v
 
 		var owned := store != null and store.has_owned_item(iid)
 		if owned:
-			var is_equipped := (slot == "sticker") or (store != null and store.get_worn_item(slot) == iid)
-			var status_txt := "✅ Equipado" if is_equipped else "✨ Equipar"
-			var ocolor := Color(0.18, 0.72, 0.44, 1.0) if is_equipped else Color(0.28, 0.62, 0.94, 1.0)
-			var obtn := _make_button("%s %s\n%s" % [em, iname, status_txt], ocolor, 70, 15)
-			obtn.pressed.connect(func() -> void:
-				shop_item_action_requested.emit(iid)
-			)
-			grid.add_child(obtn)
+			if slot == "game" or _shop_category == "Juegos":
+				var gbtn := _make_button("%s %s\n▶ Jugar" % [em, iname], Color(0.16, 0.76, 0.48, 1.0), 70, 15)
+				gbtn.pressed.connect(func() -> void:
+					minigame_launch_requested.emit(iid)
+				)
+				grid.add_child(gbtn)
+			else:
+				var is_equipped := (slot == "sticker") or (store != null and store.get_worn_item(slot) == iid)
+				var status_txt := "✅ Equipado" if is_equipped else "✨ Equipar"
+				var ocolor := Color(0.18, 0.72, 0.44, 1.0) if is_equipped else Color(0.28, 0.62, 0.94, 1.0)
+				var obtn := _make_button("%s %s\n%s" % [em, iname, status_txt], ocolor, 70, 15)
+				obtn.pressed.connect(func() -> void:
+					shop_item_action_requested.emit(iid)
+				)
+				grid.add_child(obtn)
 		else:
 			var can_afford := coins >= price
 			var bcolor := Color(0.96, 0.64, 0.18, 1.0) if can_afford else Color(0.56, 0.52, 0.64, 1.0)

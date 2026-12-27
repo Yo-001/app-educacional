@@ -70,6 +70,7 @@ func build_remote_state() -> Dictionary:
 			"worn": {},
 			"sessionLog": [],
 			"examSrs": {},
+			"simonBest": 0,
 		}
 	return {
 		"v": 1,
@@ -81,6 +82,7 @@ func build_remote_state() -> Dictionary:
 		"worn": _store.get_worn_items(),
 		"sessionLog": _store.get_session_log(),
 		"examSrs": _store.srs.duplicate(true),
+		"simonBest": _store.get_simon_best(),
 	}
 
 
@@ -96,6 +98,8 @@ func apply_remote_pull(data: Dictionary) -> int:
 			_store.ex_done = maxi(_store.get_ex_done(), maxi(0, int(rem_state.get("exDone", 0))))
 		if rem_state.has("exRight"):
 			_store.ex_right = maxi(_store.get_ex_right(), maxi(0, int(rem_state.get("exRight", 0))))
+		if rem_state.has("simonBest"):
+			_store.simon_best = maxi(_store.get_simon_best(), maxi(0, int(rem_state.get("simonBest", 0))))
 		var rem_log: Variant = rem_state.get("sessionLog", null)
 		if rem_log is Array and _store.get_session_log().is_empty():
 			_store.session_log = (rem_log as Array).duplicate(true)

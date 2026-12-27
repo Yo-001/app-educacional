@@ -42,14 +42,14 @@ const ITEMS: Array[Dictionary] = [
 	{"id": "acc11", "category": "Accesorios", "em": "🐟", "name": "Pececito Gatuno", "price": 20, "slot": "gatuno_acc", "rare": false, "coming_soon": false},
 	{"id": "acc12", "category": "Accesorios", "em": "🍭", "name": "Piruleta", "price": 25, "slot": "mia_mouth", "rare": false, "coming_soon": false},
 	# Juegos (8)
-	{"id": "memoria", "category": "Juegos", "em": "🧠", "name": "Juego de Memoria", "price": 0, "slot": "game", "rare": false, "coming_soon": true},
-	{"id": "lluvia", "category": "Juegos", "em": "🎯", "name": "Lluvia de frutas", "price": 0, "slot": "game", "rare": false, "coming_soon": true},
-	{"id": "simon", "category": "Juegos", "em": "🎵", "name": "Simón Gatuno", "price": 0, "slot": "game", "rare": false, "coming_soon": true},
-	{"id": "sumas", "category": "Juegos", "em": "➕", "name": "Suma veloz", "price": 0, "slot": "game", "rare": false, "coming_soon": true},
-	{"id": "tres", "category": "Juegos", "em": "⭕", "name": "Tres en raya", "price": 0, "slot": "game", "rare": false, "coming_soon": true},
-	{"id": "aho", "category": "Juegos", "em": "🔤", "name": "Ahorcado galego", "price": 0, "slot": "game", "rare": false, "coming_soon": true},
-	{"id": "p2048", "category": "Juegos", "em": "🔢", "name": "2048", "price": 0, "slot": "game", "rare": false, "coming_soon": true},
-	{"id": "minas", "category": "Juegos", "em": "💣", "name": "Buscaminas", "price": 0, "slot": "game", "rare": false, "coming_soon": true},
+	{"id": "memoria", "category": "Juegos", "em": "🧠", "name": "Juego de Memoria", "price": 40, "slot": "game", "rare": false, "coming_soon": false},
+	{"id": "lluvia", "category": "Juegos", "em": "🎯", "name": "Lluvia de frutas", "price": 35, "slot": "game", "rare": false, "coming_soon": false},
+	{"id": "simon", "category": "Juegos", "em": "🎵", "name": "Simón Gatuno", "price": 50, "slot": "game", "rare": false, "coming_soon": false},
+	{"id": "sumas", "category": "Juegos", "em": "➕", "name": "Suma veloz", "price": 45, "slot": "game", "rare": false, "coming_soon": false},
+	{"id": "tres", "category": "Juegos", "em": "⭕", "name": "Tres en raya", "price": 25, "slot": "game", "rare": false, "coming_soon": false},
+	{"id": "aho", "category": "Juegos", "em": "🔤", "name": "Ahorcado galego", "price": 30, "slot": "game", "rare": false, "coming_soon": false},
+	{"id": "p2048", "category": "Juegos", "em": "🔢", "name": "2048", "price": 45, "slot": "game", "rare": false, "coming_soon": false},
+	{"id": "minas", "category": "Juegos", "em": "💣", "name": "Buscaminas", "price": 55, "slot": "game", "rare": false, "coming_soon": false},
 ]
 
 

@@ -191,6 +191,26 @@ func _check_screen_layout(main_inst: Control, screen: int, target_size: Vector2i
 					str(wui.get_global_rect()), str(stage_ctrl.get_global_rect()), screen, str(target_size)
 				]
 			stage_entries.append(["Wave1TabsUI", wui])
+		10: # COLOREAR
+			var stage_ctrl := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage") as Control
+			var cview := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/ColorearView") as Control
+			if stage_ctrl == null or cview == null or not cview.visible:
+				return "COLOREAR screen missing/hidden ColorearView"
+			if not stage_ctrl.get_global_rect().encloses(cview.get_global_rect()):
+				return "ColorearView (%s) overflows Stage (%s) at %s" % [
+					str(cview.get_global_rect()), str(stage_ctrl.get_global_rect()), str(target_size)
+				]
+			stage_entries.append(["ColorearView", cview])
+		11: # MINIGAME
+			var stage_ctrl := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage") as Control
+			var mview := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/MinigamesView") as Control
+			if stage_ctrl == null or mview == null or not mview.visible:
+				return "MINIGAME screen missing/hidden MinigamesView"
+			if not stage_ctrl.get_global_rect().encloses(mview.get_global_rect()):
+				return "MinigamesView (%s) overflows Stage (%s) at %s" % [
+					str(mview.get_global_rect()), str(stage_ctrl.get_global_rect()), str(target_size)
+				]
+			stage_entries.append(["MinigamesView", mview])
 
 	var rects: Array[Rect2] = []
 	var names: Array[String] = []
@@ -337,9 +357,9 @@ func _run_smoke() -> void:
 			_fail("GOD-01: Gatuno state mismatch")
 			return
 
-	# Verify all 10 screens at BOTH 1280x720 and 1600x720
+	# Verify all 12 screens at BOTH 1280x720 and 1600x720
 	for vp_size in [Vector2i(1280, 720), Vector2i(1600, 720)]:
-		for scr in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]:
+		for scr in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]:
 			var layout_err := await _check_screen_layout(main_inst, scr, vp_size)
 			if not layout_err.is_empty():
 				main_inst.queue_free()
@@ -1296,6 +1316,118 @@ func _run_smoke() -> void:
 	AudioManager.stop_voice()
 	chat_main.queue_free()
 	await get_tree().process_frame
+
+	# WAVE-2: Shop Juegos + ColorearView + MinigamesView + simonBest sync
+	var juegos_items := ShopCatalog.get_items_by_category("Juegos")
+	if juegos_items.size() != 8:
+		_fail("WAVE-2: expected 8 Juegos items, got %d" % juegos_items.size())
+		return
+	for jitem in juegos_items:
+		if bool(jitem.get("coming_soon", true)) or int(jitem.get("price", 0)) <= 0:
+			_fail("WAVE-2: invalid Juegos item in ShopCatalog: " + str(jitem))
+			return
+
+	var w2_prog_path := "user://smoke_wave2_progress.json"
+	var w2_abs_path := ProjectSettings.globalize_path(w2_prog_path)
+	if FileAccess.file_exists(w2_prog_path):
+		DirAccess.remove_absolute(w2_abs_path)
+	var w2_store := ProgressStore.new(w2_prog_path)
+	w2_store.add_rewards(0, 50)
+	if not w2_store.buy_item("memoria", 40) or w2_store.get_coins() != 10 or not w2_store.has_owned_item("memoria"):
+		_fail("WAVE-2: failed to buy 'memoria' (40 coins)")
+		return
+
+	var cv := ColorearView.new()
+	add_child(cv)
+	await get_tree().process_frame
+	cv.open_colorear(w1_bank, w2_store)
+	cv.select_art("unicornio")
+	var coins_pre_colorear := w2_store.get_coins()
+	for _part_i in range(6):
+		var cq := cv.get_current_question()
+		var cans := str(cq.get("a", ""))
+		if cans.is_empty() or not cv.submit_answer(cans):
+			cv.queue_free()
+			_fail("WAVE-2: ColorearView submit_answer failed for: " + str(cq))
+			return
+	if cv.get_painted_count() != 6 or w2_store.get_coins() != coins_pre_colorear + 15 or not w2_store.has_colored_art("unicornio"):
+		cv.queue_free()
+		_fail("WAVE-2: ColorearView completion failed (painted=%d coins=%d art=%s)" % [
+			cv.get_painted_count(), w2_store.get_coins(), str(w2_store.has_colored_art("unicornio"))
+		])
+		return
+	cv.queue_free()
+
+	var mv := MinigamesView.new()
+	add_child(mv)
+	await get_tree().process_frame
+	for gid in ["memoria", "lluvia", "simon", "sumas", "tres", "aho", "p2048", "minas"]:
+		if not mv.launch_game(gid, w2_store) or mv.get_active_game_id() != gid:
+			mv.queue_free()
+			_fail("WAVE-2: MinigamesView.launch_game failed for " + gid)
+			return
+
+	if not mv.launch_game("tres", w2_store) or not mv.play_tres_cell(4):
+		mv.queue_free()
+		_fail("WAVE-2: MinigamesView tres play_tres_cell(4) failed")
+		return
+
+	if not mv.launch_game("aho", w2_store):
+		mv.queue_free()
+		_fail("WAVE-2: MinigamesView launch aho failed")
+		return
+	var aho_word := mv.get_aho_word()
+	if aho_word.is_empty():
+		mv.queue_free()
+		_fail("WAVE-2: MinigamesView get_aho_word empty")
+		return
+	var coins_pre_aho := w2_store.get_coins()
+	var seen_letters := {}
+	for i in range(aho_word.length()):
+		var ch := aho_word.substr(i, 1)
+		if seen_letters.has(ch):
+			continue
+		seen_letters[ch] = true
+		if not mv.try_aho_letter(ch):
+			mv.queue_free()
+			_fail("WAVE-2: MinigamesView try_aho_letter('%s') failed on %s" % [ch, aho_word])
+			return
+	if w2_store.get_coins() != coins_pre_aho + 10:
+		mv.queue_free()
+		_fail("WAVE-2: MinigamesView aho did not reward +10 coins")
+		return
+
+	if not mv.launch_game("p2048", w2_store):
+		mv.queue_free()
+		_fail("WAVE-2: MinigamesView launch p2048 failed")
+		return
+	var p2048_moved := mv.slide_2048("left")
+	if not p2048_moved:
+		p2048_moved = mv.slide_2048("right")
+	if not p2048_moved:
+		mv.queue_free()
+		_fail("WAVE-2: MinigamesView slide_2048 failed")
+		return
+
+	mv.stop_active_game()
+	if mv.is_processing():
+		mv.queue_free()
+		_fail("WAVE-2: MinigamesView stop_active_game did not stop processing")
+		return
+	mv.queue_free()
+
+	w2_store.update_simon_best(5)
+	var w2_fsm := FamilySyncManager.new()
+	add_child(w2_fsm)
+	w2_fsm.setup(w2_store, w1_bank)
+	var w2_remote := w2_fsm.build_remote_state()
+	if not w2_remote.has("simonBest") or int(w2_remote.get("simonBest", 0)) != 5:
+		w2_fsm.queue_free()
+		_fail("WAVE-2: FamilySyncManager.build_remote_state missing simonBest=5")
+		return
+	w2_fsm.queue_free()
+	if FileAccess.file_exists(w2_prog_path):
+		DirAccess.remove_absolute(w2_abs_path)
 
 	print("SMOKE GOD-04: PASS")
 	get_tree().quit(0)
