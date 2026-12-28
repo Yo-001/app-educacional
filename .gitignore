@@ -19,3 +19,9 @@ piloto-video-mat/tmp/
 piloto-video-mat/out/
 piloto-video-mat/ingredientes/
 piloto-video-mat/ilustracoes/
+tools/video-packs/*/out/
+tools/video-packs/*/clips/
+tools/video-packs/*/audio/
+tools/video-packs/*/musica/
+tools/video-packs/*/tmp/
+piloto-video-mat/fonts/

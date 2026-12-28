@@ -1,0 +1,104 @@
+{
+  "id": "cast-u34",
+  "subject": "cast",
+  "materia": "Lingua Castelá",
+  "unidad": "Unidades 3 y 4 · Diminutivos, compuestas y el nombre",
+  "titulo": "Diminutivos, compuestas y el nombre",
+  "idioma": "es",
+  "musica_prompt": "Light, magical children's educational background music, bright acoustic piano, soft celesta, gentle strings, friendly curious tempo around 104 BPM, pure instrumental, no vocals, loop-friendly, 90 seconds",
+  "scenes": [
+    {
+      "id": "cena1",
+      "kind": "intro",
+      "visual_type": "hero",
+      "theme": "words",
+      "badge": "Primer paseo",
+      "title": "Palabras curiosas sin prisa",
+      "formula": "Paseo tranquilo, sin prisa",
+      "bullets": [
+        "Varita mágica",
+        "Puzles de palabras",
+        "Abrazos de signos"
+      ],
+      "narration": "Hola. Hoy damos un paseo tranquilo por palabras muy curiosas. No hace falta memorizar nada, solo disfrutar y ver cómo juegan las palabras.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, magical sunlit study table with storybook cards, tiny toy props and floating punctuation sparkles, @Mia waves cheerfully and introduces the topic with playful sparkles of curiosity while @Gatuno sits beside her tilting his head, vibrant child-friendly colors, soft warm lighting, gentle camera push-in, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena2",
+      "kind": "explain",
+      "visual_type": "compare",
+      "theme": "words",
+      "badge": "Idea 1",
+      "title": "La varita mágica del tamaño",
+      "formula": "perrito · perrazo",
+      "bullets": [
+        "perrito, casita (pequeño)",
+        "perrazo, casona (gigante)"
+      ],
+      "narration": "Con una varita mágica puedes encoger algo con cariño, como perrito o casita, que es un diminutivo. O hacerlo gigante, como perrazo o casona, un aumentativo.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, magical sunlit study table with storybook cards, tiny toy props and floating punctuation sparkles, @Mia explores 'La varita mágica del tamaño' (perrito · perrazo) with expressive friendly gestures while @Gatuno watches curiously and reacts playfully, vibrant child-friendly colors, soft warm lighting, smooth medium tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena3",
+      "kind": "explain",
+      "visual_type": "flow",
+      "theme": "words",
+      "badge": "Idea 2",
+      "title": "Puzle de dos piezas",
+      "formula": "para + aguas = paraguas",
+      "bullets": [
+        "para + aguas = paraguas",
+        "saca + puntas = sacapuntas"
+      ],
+      "narration": "Algunas palabras son como un puzle de dos piezas que se juntan. Si unes para y aguas, sale paraguas. Si unes saca y puntas, tienes sacapuntas.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, magical sunlit study table with storybook cards, tiny toy props and floating punctuation sparkles, @Mia explores 'Puzle de dos piezas' (para + aguas = paraguas) with expressive friendly gestures while @Gatuno watches curiously and reacts playfully, vibrant child-friendly colors, soft warm lighting, smooth medium tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena4",
+      "kind": "explain",
+      "visual_type": "diagram",
+      "theme": "words",
+      "badge": "Idea 3",
+      "title": "Etiquetas para el mundo",
+      "formula": "Mía, gato, colegio, lápiz",
+      "bullets": [
+        "Mía",
+        "gato",
+        "colegio y lápiz"
+      ],
+      "narration": "El nombre sirve para poner etiquetas a todo lo que vemos alrededor. Así llamamos a las personas, animales y cosas, como Mía, gato, colegio o lápiz.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, magical sunlit study table with storybook cards, tiny toy props and floating punctuation sparkles, @Mia explores 'Etiquetas para el mundo' (Mía, gato, colegio, lápiz) with expressive friendly gestures while @Gatuno watches curiously and reacts playfully, vibrant child-friendly colors, soft warm lighting, smooth medium tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena5",
+      "kind": "explain",
+      "visual_type": "compare",
+      "theme": "words",
+      "badge": "Idea 4",
+      "title": "Signos que dan un abrazo",
+      "formula": "¿Jugamos? · ¡Qué bien!",
+      "bullets": [
+        "¿Jugamos?",
+        "¡Qué bien!"
+      ],
+      "narration": "En castellano, los signos ¿? y ¡! le dan un abrazo a la frase, uno al principio y otro al final. Así escribimos ¿Jugamos? y ¡Qué bien!",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, magical sunlit study table with storybook cards, tiny toy props and floating punctuation sparkles, @Mia explores 'Signos que dan un abrazo' (¿Jugamos? · ¡Qué bien!) with expressive friendly gestures while @Gatuno watches curiously and reacts playfully, vibrant child-friendly colors, soft warm lighting, smooth medium tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena6",
+      "kind": "outro",
+      "visual_type": "celebrate",
+      "theme": "words",
+      "badge": "¡Muy bien!",
+      "title": "Solo una primera visita",
+      "formula": "Tres preguntitas suaves",
+      "bullets": [
+        "Varita y puzles",
+        "Etiquetas",
+        "Signos ¿? y ¡!"
+      ],
+      "narration": "Qué bien lo has hecho. Esto era solo una primera visita para conocer estas ideas. Ahora jugamos con tres preguntitas muy suaves.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, magical sunlit study table with storybook cards, tiny toy props and floating punctuation sparkles, @Mia gives an encouraging smile and high-fives @Gatuno happily in a warm celebratory mood, vibrant child-friendly colors, soft warm lighting, smooth slow zoom out, no text, no letters, no numbers, no speech, soft ambient sound only"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": "eng-u3",
+  "subject": "ingles",
+  "materia": "Inglés",
+  "unidad": "Unit 3 · How does technology help us?",
+  "titulo": "How does technology help us?",
+  "idioma": "es",
+  "musica_prompt": "Upbeat, friendly children's educational background music, warm synth bells, soft acoustic guitar, light cheerful beat around 108 BPM, pure instrumental, no vocals, loop-friendly, 90 seconds",
+  "scenes": [
+    {
+      "id": "cena1",
+      "kind": "intro",
+      "visual_type": "hero",
+      "theme": "stars",
+      "badge": "Primer vistazo",
+      "title": "Tecnología que ya conoces",
+      "formula": "Vistazo relajado, sin prisa",
+      "bullets": [
+        "Amigos de la pantalla",
+        "Superpoder can",
+        "Luz verde y roja"
+      ],
+      "narration": "Hola. Hoy echamos un vistazo relajado a palabras de tecnología que seguro ya conoces. No tienes que memorizarlas hoy, solo escuchar cómo suenan.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, cheerful modern kids study desk with a friendly glowing tablet, colorful headphones and green/red glowing stars, @Mia waves cheerfully and introduces the topic with playful sparkles of curiosity while @Gatuno sits beside her tilting his head, vibrant child-friendly colors, soft warm lighting, gentle camera push-in, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena2",
+      "kind": "explain",
+      "visual_type": "diagram",
+      "theme": "stars",
+      "badge": "Amigos tech",
+      "title": "Los amigos de la pantalla",
+      "formula": "tablet, screen, mouse",
+      "bullets": [
+        "tablet y screen",
+        "keyboard y headphones",
+        "mouse (ratoncito)"
+      ],
+      "narration": "Mira estos amigos: tablet, screen que es la pantalla, keyboard el teclado, headphones los auriculares, y mouse, que se llama así como un ratoncito.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, cheerful modern kids study desk with a friendly glowing tablet, colorful headphones and green/red glowing stars, @Mia explores 'Los amigos de la pantalla' (tablet, screen, mouse) with expressive friendly gestures while @Gatuno watches curiously and reacts playfully, vibrant child-friendly colors, soft warm lighting, smooth medium tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena3",
+      "kind": "explain",
+      "visual_type": "flow",
+      "theme": "stars",
+      "badge": "Superpoder",
+      "title": "La palabra con superpoder «can»",
+      "formula": "can = puede hacerlo",
+      "bullets": [
+        "She can listen to music",
+        "can = puede hacerlo"
+      ],
+      "narration": "Hay una palabra cortita con superpoder, «can», que significa puede. Por ejemplo, She can listen to music quiere decir que ella puede escuchar música.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, cheerful modern kids study desk with a friendly glowing tablet, colorful headphones and green/red glowing stars, @Mia explores 'La palabra con superpoder «can»' (can = puede hacerlo) with expressive friendly gestures while @Gatuno watches curiously and reacts playfully, vibrant child-friendly colors, soft warm lighting, smooth medium tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena4",
+      "kind": "explain",
+      "visual_type": "compare",
+      "theme": "stars",
+      "badge": "Semáforo",
+      "title": "Luz verde y luz roja",
+      "formula": "can (sí) · can't (no)",
+      "bullets": [
+        "can = luz verde (sí)",
+        "can't = luz roja (no)",
+        "Un gato volando: can't"
+      ],
+      "narration": "Piensa en un semáforo. «can» es luz verde, sí puede. «can't» es luz roja, no puede, como un gato volando por el cielo.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, cheerful modern kids study desk with a friendly glowing tablet, colorful headphones and green/red glowing stars, @Mia explores 'Luz verde y luz roja' (can (sí) · can't (no)) with expressive friendly gestures while @Gatuno watches curiously and reacts playfully, vibrant child-friendly colors, soft warm lighting, smooth medium tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena5",
+      "kind": "outro",
+      "visual_type": "celebrate",
+      "theme": "stars",
+      "badge": "¡Genial!",
+      "title": "Sin memorizar hoy",
+      "formula": "Tres preguntitas fáciles",
+      "bullets": [
+        "Amigos tech",
+        "Luz verde y roja",
+        "3 preguntitas"
+      ],
+      "narration": "¡Bravo! Hoy no hace falta memorizar nada, solo quedarte con el truco del semáforo y los amigos de la pantalla. Vamos con tres preguntitas muy fáciles.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, cheerful modern kids study desk with a friendly glowing tablet, colorful headphones and green/red glowing stars, @Mia gives an encouraging smile and high-fives @Gatuno happily in a warm celebratory mood, vibrant child-friendly colors, soft warm lighting, smooth slow zoom out, no text, no letters, no numbers, no speech, soft ambient sound only"
+    }
+  ]
+}

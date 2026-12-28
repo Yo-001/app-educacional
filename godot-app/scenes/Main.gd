@@ -291,8 +291,11 @@ func navigate_to(screen: Screen) -> void:
 	if stt_bridge != null:
 		stt_bridge.cancel_all()
 	_refresh_free_chat_mic_button()
-	if _current_screen == Screen.EXPLORE and screen != Screen.EXPLORE and explore_controller != null:
-		explore_controller.stop_playback()
+	if _current_screen == Screen.EXPLORE and screen != Screen.EXPLORE:
+		if wave1_ui != null:
+			wave1_ui.stop_video_player()
+		if explore_controller != null:
+			explore_controller.stop_playback()
 	if _current_screen == Screen.MINIGAME and screen != Screen.MINIGAME and minigames_view != null:
 		minigames_view.stop_active_game()
 	if screen != Screen.PRACTICE:
@@ -1343,6 +1346,9 @@ func _setup_wave1_runtime() -> void:
 		if explore_controller != null:
 			explore_controller.submit_quiz_answer(choice)
 	)
+	wave1_ui.explore_video_finished.connect(_on_explore_video_to_quiz)
+	wave1_ui.explore_go_to_quiz_requested.connect(_on_explore_video_to_quiz)
+	wave1_ui.explore_video_use_scenes_requested.connect(_on_explore_video_use_scenes)
 	wave1_ui.shop_item_action_requested.connect(_on_wave1_shop_item_action)
 	wave1_ui.colorear_requested.connect(func() -> void: navigate_to(Screen.COLOREAR))
 	wave1_ui.minigame_launch_requested.connect(launch_minigame)
@@ -1373,6 +1379,9 @@ func _setup_wave1_runtime() -> void:
 	minigames_view.feedback_message.connect(func(msg: String) -> void: subtitle_label.text = msg)
 	minigames_view.back_to_shop_requested.connect(func() -> void: navigate_to(Screen.SHOP))
 
+	explore_controller.video_loading.connect(_on_explore_video_loading)
+	explore_controller.video_ready.connect(_on_explore_video_ready)
+	explore_controller.video_fallback_to_scenes.connect(_on_explore_video_fallback)
 	explore_controller.scene_presented.connect(_on_explore_scene_presented)
 	explore_controller.quiz_presented.connect(_on_explore_quiz_presented)
 	explore_controller.quiz_feedback.connect(_on_explore_quiz_feedback)
@@ -1443,11 +1452,44 @@ func _on_wave1_explore_topic_selected(topic_id: String) -> void:
 
 
 func _on_wave1_explore_back_to_list() -> void:
+	if wave1_ui != null:
+		wave1_ui.stop_video_player()
 	if explore_controller != null:
 		explore_controller.stop_playback()
 		if wave1_ui != null:
 			wave1_ui.show_explore_list(explore_controller.get_topics(), progress_store)
 	subtitle_label.text = "¡Elige otro tema para explorar!"
+
+
+func _on_explore_video_loading(topic: Dictionary) -> void:
+	if wave1_ui != null:
+		wave1_ui.show_explore_video_loading(topic)
+	subtitle_label.text = "🎬 Preparando el vídeo de Mía..."
+
+
+func _on_explore_video_ready(topic: Dictionary, ogv_path: String) -> void:
+	AudioManager.stop_voice()
+	if wave1_ui != null:
+		wave1_ui.show_explore_video(topic, ogv_path)
+	subtitle_label.text = "🎬 ¡Mira el vídeo con Mía!"
+
+
+func _on_explore_video_fallback(_topic: Dictionary) -> void:
+	subtitle_label.text = "✨ Mía te lo cuenta en escenas..."
+
+
+func _on_explore_video_to_quiz() -> void:
+	if wave1_ui != null:
+		wave1_ui.stop_video_player()
+	if explore_controller != null:
+		explore_controller.finish_video_to_quiz()
+
+
+func _on_explore_video_use_scenes() -> void:
+	if wave1_ui != null:
+		wave1_ui.stop_video_player()
+	if explore_controller != null:
+		explore_controller.fallback_to_scenes_now()
 
 
 func _on_explore_scene_presented(scene: Dictionary, idx: int, total: int) -> void:

@@ -1,0 +1,105 @@
+{
+  "id": "gal-u34",
+  "subject": "gal",
+  "materia": "Lingua Galega",
+  "unidad": "Unidades 3 e 4 · Sílabas, o nome e signos",
+  "titulo": "Sílabas, o nome e signos",
+  "idioma": "gl",
+  "musica_prompt": "Playful, warm children's educational background music, soft pizzicato strings, acoustic piano, light woodblock rhythm, cheerful tempo around 104 BPM, pure instrumental, no vocals, loop-friendly, 90 seconds",
+  "scenes": [
+    {
+      "id": "cena1",
+      "kind": "intro",
+      "visual_type": "hero",
+      "theme": "words",
+      "badge": "Primeiro xogo",
+      "title": "Xogamos devagar coas palabras",
+      "formula": "Só para coñecelas devagar",
+      "bullets": [
+        "Palmas musicais",
+        "Disfraces C e QU",
+        "Etiquetas e signos"
+      ],
+      "narration": "Ola. Hoxe imos xogar devagar coas palabras galegas, só para coñecelas un pouquiño. Non hai exame nin presa, só imos mirar como funcionan.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, warm playful library desk with colorful wooden letter blocks, storybook pages and glowing musical notes, @Mia waves cheerfully and introduces the topic with playful sparkles of curiosity while @Gatuno sits beside her tilting his head, vibrant child-friendly colors, soft warm lighting, gentle camera push-in, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena2",
+      "kind": "explain",
+      "visual_type": "flow",
+      "theme": "words",
+      "badge": "Idea 1",
+      "title": "Sílabas, palmas musicais",
+      "formula": "ga-tu-no: 3 palmas!",
+      "bullets": [
+        "ga (1 palma)",
+        "tu (2 palmas)",
+        "no (3 palmas)"
+      ],
+      "narration": "Cada palabra ten ritmo, coma se deses palmas musicais. Proba devagar con ga, tu, no. Tres palmas, tres sílabas. Así de sinxelo.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, warm playful library desk with colorful wooden letter blocks, storybook pages and glowing musical notes, @Mia explores 'Sílabas, palmas musicais' (ga-tu-no: 3 palmas!) with expressive friendly gestures while @Gatuno watches curiously and reacts playfully, vibrant child-friendly colors, soft warm lighting, smooth medium tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena3",
+      "kind": "explain",
+      "visual_type": "compare",
+      "theme": "words",
+      "badge": "Idea 2",
+      "title": "Dous disfraces: C e QU",
+      "formula": "casa (C) · queixo (QU)",
+      "bullets": [
+        "C con a, o, u: casa",
+        "QU con e, i: queixo"
+      ],
+      "narration": "Un mesmo son ten dous disfraces. Coas letras a, o, u vai vestido de C, como en casa. Coas letras e, i ponse o disfrace de QU, como en queixo.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, warm playful library desk with colorful wooden letter blocks, storybook pages and glowing musical notes, @Mia explores 'Dous disfraces: C e QU' (casa (C) · queixo (QU)) with expressive friendly gestures while @Gatuno watches curiously and reacts playfully, vibrant child-friendly colors, soft warm lighting, smooth medium tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena4",
+      "kind": "explain",
+      "visual_type": "diagram",
+      "theme": "words",
+      "badge": "Idea 3",
+      "title": "Etiquetas dos xoguetes",
+      "formula": "Etiquetas: Gatuno, mochila",
+      "bullets": [
+        "Gatuno",
+        "mochila",
+        "parque"
+      ],
+      "narration": "O nome é como a etiqueta que lles poñemos ás cousas e aos xoguetes para saber como se chaman. Por exemplo, Gatuno, mochila ou parque.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, warm playful library desk with colorful wooden letter blocks, storybook pages and glowing musical notes, @Mia explores 'Etiquetas dos xoguetes' (Etiquetas: Gatuno, mochila) with expressive friendly gestures while @Gatuno watches curiously and reacts playfully, vibrant child-friendly colors, soft warm lighting, smooth medium tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena5",
+      "kind": "explain",
+      "visual_type": "compare",
+      "theme": "words",
+      "badge": "Idea 4",
+      "title": "Signos cheos de emoción",
+      "formula": "? curiosidade · ! alegría",
+      "bullets": [
+        "Merendamos? (curiosidade)",
+        "Que ben! (alegría)"
+      ],
+      "narration": "Ao final das frases poñemos signos con emoción. O signo ? ten cara de curiosidade, como en Merendamos? E o signo ! dá un salto de alegría, como en Que ben!",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, warm playful library desk with colorful wooden letter blocks, storybook pages and glowing musical notes, @Mia explores 'Signos cheos de emoción' (? curiosidade · ! alegría) with expressive friendly gestures while @Gatuno watches curiously and reacts playfully, vibrant child-friendly colors, soft warm lighting, smooth medium tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena6",
+      "kind": "outro",
+      "visual_type": "celebrate",
+      "theme": "words",
+      "badge": "Xenial!",
+      "title": "Xa demos a primeira volta",
+      "formula": "Tres preguntas sinxelas",
+      "bullets": [
+        "Palmas e disfraces",
+        "Etiquetas",
+        "Signos ? e !"
+      ],
+      "narration": "Moi ben. Non precisas lembrar ningunha regra de memoria agora. Se che apetece, imos probar con tres preguntas moi sinxelas para xogar un pouco.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, warm playful library desk with colorful wooden letter blocks, storybook pages and glowing musical notes, @Mia gives an encouraging smile and high-fives @Gatuno happily in a warm celebratory mood, vibrant child-friendly colors, soft warm lighting, smooth slow zoom out, no text, no letters, no numbers, no speech, soft ambient sound only"
+    }
+  ]
+}

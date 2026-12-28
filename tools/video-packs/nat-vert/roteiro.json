@@ -1,0 +1,91 @@
+{
+  "id": "nat-vert",
+  "subject": "nat",
+  "materia": "Ciencias da Natureza",
+  "unidad": "Próximo paso · Animais vertebrados",
+  "titulo": "Animais vertebrados",
+  "idioma": "gl",
+  "musica_prompt": "Warm, soothing children's nature background music, acoustic guitar, soft flute, gentle marimba and light percussion, peaceful curious tempo around 100 BPM, pure instrumental, no vocals, loop-friendly, 90 seconds",
+  "scenes": [
+    {
+      "id": "cena1",
+      "kind": "intro",
+      "visual_type": "hero",
+      "theme": "animals",
+      "badge": "Con calma",
+      "title": "Os curmáns dos invertebrados",
+      "formula": "Só observar os animais",
+      "bullets": [
+        "Columna nas costas",
+        "5 equipos do parque",
+        "O seu traxe"
+      ],
+      "narration": "Ola. Hoxe imos coñecer con moita calma os curmáns dos invertebrados. Non fai falla memorizar nomes difíciles, só observar os animais.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, sunny green nature park with clear pond, soft grass, friendly forest animals and gentle sunlight, @Mia waves cheerfully and introduces the topic with playful sparkles of curiosity while @Gatuno sits beside her tilting his head, vibrant child-friendly colors, soft warm lighting, gentle camera push-in, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena2",
+      "kind": "explain",
+      "visual_type": "diagram",
+      "theme": "animals",
+      "badge": "Idea 1",
+      "title": "Toca as túas costas",
+      "formula": "Fila de ósos: columna vertebral",
+      "bullets": [
+        "Toca as costas",
+        "Fila de ósos",
+        "É vertebrado!"
+      ],
+      "narration": "Fai unha proba suave e toca o centro das túas costas. Notas esa fila de ósos. É a columna vertebral. Todos os animais que a teñen son vertebrados.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, sunny green nature park with clear pond, soft grass, friendly forest animals and gentle sunlight, @Mia explores 'Toca as túas costas' (Fila de ósos: columna vertebral) with expressive friendly gestures while @Gatuno watches curiously and reacts playfully, vibrant child-friendly colors, soft warm lighting, smooth medium tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena3",
+      "kind": "explain",
+      "visual_type": "flow",
+      "theme": "animals",
+      "badge": "Idea 2",
+      "title": "Os 5 equipos do parque",
+      "formula": "5 equipos de animais",
+      "bullets": [
+        "Mamíferos e aves",
+        "Peixes na auga",
+        "Réptiles e anfibios"
+      ],
+      "narration": "No parque hai cinco equipos de vertebrados: os mamíferos coma Gatuno, as aves que voan, os peixes na auga, os réptiles coma a tartaruga e os anfibios coma a ra.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, sunny green nature park with clear pond, soft grass, friendly forest animals and gentle sunlight, @Mia explores 'Os 5 equipos do parque' (5 equipos de animais) with expressive friendly gestures while @Gatuno watches curiously and reacts playfully, vibrant child-friendly colors, soft warm lighting, smooth medium tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena4",
+      "kind": "explain",
+      "visual_type": "compare",
+      "theme": "animals",
+      "badge": "Idea 3",
+      "title": "O traxe de cada equipo",
+      "formula": "Pelo, plumas, escamas, pel",
+      "bullets": [
+        "Pelo e plumas",
+        "Escamas na auga e terra",
+        "Pel húmida"
+      ],
+      "narration": "Cada equipo viste un traxe distinto. Os mamíferos levan pelo, as aves teñen plumas, os peixes e réptiles levan escamas, e os anfibios teñen pel húmida.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, sunny green nature park with clear pond, soft grass, friendly forest animals and gentle sunlight, @Mia explores 'O traxe de cada equipo' (Pelo, plumas, escamas, pel) with expressive friendly gestures while @Gatuno watches curiously and reacts playfully, vibrant child-friendly colors, soft warm lighting, smooth medium tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena5",
+      "kind": "outro",
+      "visual_type": "celebrate",
+      "theme": "animals",
+      "badge": "Xenial!",
+      "title": "Os 5 equipos presentados",
+      "formula": "Tres preguntas moi sinxelas",
+      "bullets": [
+        "Columna vertebral",
+        "5 equipos",
+        "3 preguntas sinxelas"
+      ],
+      "narration": "Moi ben. Hoxe só queriamos presentar os cinco equipos e os seus traxes. Agora xogamos a tres preguntas moi sinxelas, sen ningunha présa.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, sunny green nature park with clear pond, soft grass, friendly forest animals and gentle sunlight, @Mia gives an encouraging smile and high-fives @Gatuno happily in a warm celebratory mood, vibrant child-friendly colors, soft warm lighting, smooth slow zoom out, no text, no letters, no numbers, no speech, soft ambient sound only"
+    }
+  ]
+}

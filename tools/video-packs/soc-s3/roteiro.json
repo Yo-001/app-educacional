@@ -1,0 +1,107 @@
+{
+  "id": "soc-s3",
+  "subject": "soc",
+  "materia": "Ciencias Sociais",
+  "unidad": "Situación 3 · Coñecer o noso contorno",
+  "titulo": "Coñecer o noso contorno",
+  "idioma": "gl",
+  "musica_prompt": "Cheerful, calm children's educational background music, warm acoustic guitar, soft marimba, gentle flute, relaxed curious tempo around 100 BPM, pure instrumental, no vocals, loop-friendly, 90 seconds",
+  "scenes": [
+    {
+      "id": "cena1",
+      "kind": "intro",
+      "visual_type": "hero",
+      "theme": "earth",
+      "badge": "Primeiro paseo",
+      "title": "Miramos pola ventá",
+      "formula": "Sen présa, só descubrir",
+      "bullets": [
+        "Tempo e clima",
+        "Paisaxes",
+        "Poboación"
+      ],
+      "narration": "Ola. Hoxe imos mirar pola ventá con calma, sen présa ningunha. Non tes que memorizar nada agora, só descubrir cousas curiosas sobre o noso contorno.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, bright cozy room looking out a sunny window at a colorful landscape model with tiny trees, houses and weather clouds, @Mia waves cheerfully and introduces the topic with playful sparkles of curiosity while @Gatuno sits beside her tilting his head, vibrant child-friendly colors, soft warm lighting, gentle camera push-in, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena2",
+      "kind": "explain",
+      "visual_type": "compare",
+      "theme": "earth",
+      "badge": "Idea 1",
+      "title": "A roupa de hoxe e o teu armario",
+      "formula": "Tempo: hoxe · Clima: o armario",
+      "bullets": [
+        "Tempo: paraugas hoxe",
+        "Tempo: gafas de sol",
+        "Clima: todo o armario"
+      ],
+      "narration": "O tempo é como a roupa que pos hoxe, un paraugas se chove ou gafas se fai sol. O clima é todo o teu armario, a roupa que usas ao longo de todo o ano.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, bright cozy room looking out a sunny window at a colorful landscape model with tiny trees, houses and weather clouds, @Mia explores 'A roupa de hoxe e o teu armario' (Tempo: hoxe · Clima: o armario) with expressive friendly gestures while @Gatuno watches curiously and reacts playfully, vibrant child-friendly colors, soft warm lighting, smooth medium tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena3",
+      "kind": "explain",
+      "visual_type": "flow",
+      "theme": "earth",
+      "badge": "Idea 2",
+      "title": "As tres zonas da Terra",
+      "formula": "Cálida, temperada e fría",
+      "bullets": [
+        "Cálida: calor de verán",
+        "Fría: boneco de neve",
+        "Temperada: onde vivimos"
+      ],
+      "narration": "O planeta ten tres zonas. Na zona cálida fai moita calor de verán. Na fría podes facer un boneco de neve. Nós vivimos na temperada, nin frío nin calor.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, bright cozy room looking out a sunny window at a colorful landscape model with tiny trees, houses and weather clouds, @Mia explores 'As tres zonas da Terra' (Cálida, temperada e fría) with expressive friendly gestures while @Gatuno watches curiously and reacts playfully, vibrant child-friendly colors, soft warm lighting, smooth medium tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena4",
+      "kind": "explain",
+      "visual_type": "compare",
+      "theme": "earth",
+      "badge": "Idea 3",
+      "title": "Natureza pura ou pezas de Lego",
+      "formula": "Natural vs humanizada",
+      "bullets": [
+        "Natural: ríos e árbores",
+        "Humanizada: casas",
+        "Pontes e parques"
+      ],
+      "narration": "Os ríos, montes e árbores forman a paisaxe natural, sen axuda nosa. Cando poñemos casas, pontes ou parques, como pezas de Lego, é paisaxe humanizada.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, bright cozy room looking out a sunny window at a colorful landscape model with tiny trees, houses and weather clouds, @Mia explores 'Natureza pura ou pezas de Lego' (Natural vs humanizada) with expressive friendly gestures while @Gatuno watches curiously and reacts playfully, vibrant child-friendly colors, soft warm lighting, smooth medium tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena5",
+      "kind": "explain",
+      "visual_type": "diagram",
+      "theme": "earth",
+      "badge": "Idea 4",
+      "title": "Os veciños do teu mundo",
+      "formula": "Ti e os teus: a poboación",
+      "bullets": [
+        "Ti e a túa familia",
+        "Amigos do cole",
+        "Todos: a poboación"
+      ],
+      "narration": "E quen vive nesas paisaxes. Ti, a túa familia, os veciños e os amigos do cole. Todas as persoas que viven nun lugar forman a poboación.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, bright cozy room looking out a sunny window at a colorful landscape model with tiny trees, houses and weather clouds, @Mia explores 'Os veciños do teu mundo' (Ti e os teus: a poboación) with expressive friendly gestures while @Gatuno watches curiously and reacts playfully, vibrant child-friendly colors, soft warm lighting, smooth medium tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
+    },
+    {
+      "id": "cena6",
+      "kind": "outro",
+      "visual_type": "celebrate",
+      "theme": "earth",
+      "badge": "Moi ben!",
+      "title": "Xa coñeces a idea",
+      "formula": "Tres preguntas faciliñas",
+      "bullets": [
+        "Tempo e clima",
+        "Paisaxes",
+        "3 preguntas suaves"
+      ],
+      "narration": "Xenial. Non fai falla lembrar cada palabra hoxe, abonda con quedar coa idea. Agora xogamos a tres preguntas faciliñas, sen ningunha presión.",
+      "flow_prompt": "16:9 720p, 3D Pixar animated style, bright cozy room looking out a sunny window at a colorful landscape model with tiny trees, houses and weather clouds, @Mia gives an encouraging smile and high-fives @Gatuno happily in a warm celebratory mood, vibrant child-friendly colors, soft warm lighting, smooth slow zoom out, no text, no letters, no numbers, no speech, soft ambient sound only"
+    }
+  ]
+}

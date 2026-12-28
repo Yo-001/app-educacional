@@ -2,6 +2,9 @@ class_name ExploreController
 extends Node
 
 signal topic_opened(topic: Dictionary)
+signal video_loading(topic: Dictionary)
+signal video_ready(topic: Dictionary, ogv_path: String)
+signal video_fallback_to_scenes(topic: Dictionary)
 signal scene_presented(scene: Dictionary, index: int, total: int)
 signal quiz_presented(question: Dictionary, index: int, total: int)
 signal quiz_feedback(text: String, is_correct: bool)
@@ -11,6 +14,8 @@ const TOPICS_PATH := "res://assets/content/proximos-temas.json"
 
 var tts_transport: Callable
 var skip_audio_wait_for_tests: bool = false
+var video_downloader: Callable
+var disable_video_fetch_for_tests: bool = false
 
 var _store: ProgressStore
 var _topics: Array[Dictionary] = []
@@ -103,11 +108,62 @@ func start_topic(topic_id: String) -> bool:
 	_epoch += 1
 
 	topic_opened.emit(_current_topic.duplicate(true))
+	var vid := str(found.get("video_id", "")).strip_edges()
+	if not disable_video_fetch_for_tests and not vid.is_empty():
+		var cache_path := "user://videos/%s.ogv" % vid
+		if _is_valid_ogv_file(cache_path):
+			video_ready.emit(_current_topic.duplicate(true), cache_path)
+			return true
+		video_loading.emit(_current_topic.duplicate(true))
+		_fetch_video_async(vid, cache_path, _epoch)
+		return true
+
 	if _scenes.is_empty():
 		_start_quiz()
 	else:
 		_present_scene(0)
 	return true
+
+
+func finish_video_to_quiz() -> void:
+	_start_quiz()
+
+
+func fallback_to_scenes_now() -> void:
+	_epoch += 1
+	_present_scene(0)
+
+
+func _is_valid_ogv_file(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return false
+	var flen := f.get_length()
+	var ok := false
+	if flen >= 1024:
+		var hdr := f.get_buffer(4)
+		ok = hdr.size() == 4 and hdr.get_string_from_ascii() == "OggS"
+	f.close()
+	return ok
+
+
+func _fetch_video_async(vid: String, cache_path: String, my_epoch: int) -> void:
+	var res: Variant = {}
+	if video_downloader.is_valid():
+		res = await video_downloader.call(vid, cache_path)
+	elif has_node("/root/ApiClient"):
+		res = await ApiClient.download_video_ogv(vid, cache_path, 8.0)
+
+	if my_epoch != _epoch or not is_inside_tree():
+		return
+
+	if res is Dictionary and bool((res as Dictionary).get("ok", false)):
+		video_ready.emit(_current_topic.duplicate(true), str((res as Dictionary).get("path", cache_path)))
+	else:
+		video_fallback_to_scenes.emit(_current_topic.duplicate(true))
+		_present_scene(0)
 
 
 func start_custom_lesson(lesson_dict: Dictionary, title: String = "Repaso de errores", topic_id: String = "__explain__") -> bool:

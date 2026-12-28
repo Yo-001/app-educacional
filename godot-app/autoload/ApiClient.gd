@@ -299,6 +299,98 @@ func send_ocr(images_data_urls: Array) -> Dictionary:
 	}
 
 
+func download_video_ogv(video_id: String, dest_path: String, timeout_s: float = 12.0) -> Dictionary:
+	var clean_id := video_id.strip_edges()
+	if clean_id.is_empty():
+		return {"ok": false, "status": 0, "path": dest_path, "error": "empty_video_id"}
+
+	var dir_abs := ProjectSettings.globalize_path(dest_path.get_base_dir())
+	DirAccess.make_dir_recursive_absolute(dir_abs)
+
+	var part_path := dest_path + ".part"
+	var part_abs := ProjectSettings.globalize_path(part_path)
+	if FileAccess.file_exists(part_path):
+		DirAccess.remove_absolute(part_abs)
+
+	var http := _make_http(timeout_s)
+	http.download_file = part_path
+	var url := base_url.rstrip("/") + "/video/" + clean_id.uri_encode() + ".ogv"
+	var err := http.request(url, PackedStringArray(), HTTPClient.METHOD_GET)
+	if err != OK:
+		http.queue_free()
+		if FileAccess.file_exists(part_path):
+			DirAccess.remove_absolute(part_abs)
+		return {"ok": false, "status": 0, "path": dest_path, "error": "request_error_%d" % err}
+
+	var res: Array = await http.request_completed
+	http.queue_free()
+
+	var result: int = res[0]
+	var status: int = res[1]
+	if result != HTTPRequest.RESULT_SUCCESS or status != 200:
+		if FileAccess.file_exists(part_path):
+			DirAccess.remove_absolute(part_abs)
+		return {
+			"ok": false,
+			"status": status,
+			"path": dest_path,
+			"error": "http_result_%d_status_%d" % [result, status],
+		}
+
+	var f := FileAccess.open(part_path, FileAccess.READ)
+	var valid_ogv := false
+	if f != null:
+		var flen := f.get_length()
+		if flen >= 1024:
+			var hdr := f.get_buffer(4)
+			valid_ogv = hdr.size() == 4 and hdr.get_string_from_ascii() == "OggS"
+		f.close()
+
+	if not valid_ogv:
+		if FileAccess.file_exists(part_path):
+			DirAccess.remove_absolute(part_abs)
+		return {"ok": false, "status": status, "path": dest_path, "error": "invalid_ogv"}
+
+	var dest_abs := ProjectSettings.globalize_path(dest_path)
+	if FileAccess.file_exists(dest_path):
+		DirAccess.remove_absolute(dest_abs)
+	var ren_err := DirAccess.rename_absolute(part_abs, dest_abs)
+	if ren_err != OK:
+		if FileAccess.file_exists(part_path):
+			DirAccess.remove_absolute(part_abs)
+		return {"ok": false, "status": status, "path": dest_path, "error": "rename_error_%d" % ren_err}
+
+	_enforce_video_cache_quota("user://videos", 6)
+	return {"ok": true, "status": status, "path": dest_path, "error": ""}
+
+
+func _enforce_video_cache_quota(cache_dir: String, max_files: int) -> void:
+	var dir := DirAccess.open(cache_dir)
+	if dir == null:
+		return
+	var entries: Array[Dictionary] = []
+	dir.list_dir_begin()
+	var fname := dir.get_next()
+	while not fname.is_empty():
+		if not dir.current_is_dir() and fname.to_lower().ends_with(".ogv"):
+			var fpath := cache_dir.rstrip("/") + "/" + fname
+			entries.append({
+				"path": fpath,
+				"mtime": FileAccess.get_modified_time(fpath),
+			})
+		fname = dir.get_next()
+	dir.list_dir_end()
+
+	if entries.size() <= max_files:
+		return
+	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a.get("mtime", 0)) < int(b.get("mtime", 0))
+	)
+	while entries.size() > max_files:
+		var oldest: Dictionary = entries.pop_front()
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(str(oldest.get("path", ""))))
+
+
 func send_exam(text: String, topics: String = "", subject: String = "") -> Dictionary:
 	var res: Dictionary = await _post_json("/exam", {
 		"text": text,

@@ -12,6 +12,9 @@ signal explore_repeat_requested
 signal explore_next_requested
 signal explore_back_to_list_requested
 signal explore_quiz_choice_selected(choice: String)
+signal explore_video_finished
+signal explore_go_to_quiz_requested
+signal explore_video_use_scenes_requested
 signal shop_item_action_requested(item_id: String)
 signal shop_board_changed
 signal colorear_requested
@@ -27,6 +30,7 @@ var _active_mode: String = ""
 var _shop_category: String = "Pegatinas"
 var _selected_board_sticker_id: String = ""
 var _selected_board_idx: int = -1
+var _video_player: VideoStreamPlayer
 
 
 func _ready() -> void:
@@ -58,6 +62,7 @@ func get_shop_category() -> String:
 
 
 func _clear_root() -> void:
+	stop_video_player()
 	_ensure_root()
 	for ch in _root_vbox.get_children():
 		_root_vbox.remove_child(ch)
@@ -236,7 +241,10 @@ func show_explore_list(topics: Array[Dictionary], store: ProgressStore) -> void:
 		title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		top_row.add_child(title_lbl)
 
-		var badge_lbl := _make_label("✅ Visto" if done else "✨ Nuevo", 14, Color(0.12, 0.55, 0.32, 1.0) if done else Color(0.76, 0.42, 0.06, 1.0), HORIZONTAL_ALIGNMENT_RIGHT)
+		var badge_txt := "✅ Visto" if done else "✨ Nuevo"
+		if not str(topic.get("video_id", "")).strip_edges().is_empty():
+			badge_txt += " · 🎬 Vídeo"
+		var badge_lbl := _make_label(badge_txt, 14, Color(0.12, 0.55, 0.32, 1.0) if done else Color(0.76, 0.42, 0.06, 1.0), HORIZONTAL_ALIGNMENT_RIGHT)
 		top_row.add_child(badge_lbl)
 
 		var sum_lbl := _make_label(resumo, 14, MUTED_TEXT)
@@ -336,6 +344,110 @@ func show_explore_scene(topic: Dictionary, scene: Dictionary, idx: int, total: i
 	list_btn.custom_minimum_size = Vector2(58, 54)
 	list_btn.pressed.connect(func() -> void: explore_back_to_list_requested.emit())
 	controls.add_child(list_btn)
+
+
+func show_explore_video_loading(topic: Dictionary) -> void:
+	_clear_root()
+	_active_mode = "explore_video_loading"
+	var em := str(topic.get("em", "🎬"))
+	var materia := str(topic.get("materia", ""))
+	_root_vbox.add_child(_make_header("%s %s" % [em, materia], Color(0.10, 0.54, 0.32, 1.0)))
+
+	var card := PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card.add_theme_stylebox_override("panel", _make_card_style(CARD_BG, 20, 16, 16))
+	_root_vbox.add_child(card)
+
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 12)
+	card.add_child(vbox)
+	vbox.add_child(_make_label("🎬 Preparando el vídeo de Mía...", 20, DARK_OUTLINE, HORIZONTAL_ALIGNMENT_CENTER))
+
+	var controls := HBoxContainer.new()
+	controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls.add_theme_constant_override("separation", 8)
+	_root_vbox.add_child(controls)
+
+	var scenes_btn := _make_button("✨ Ver en escenas", Color(0.16, 0.68, 0.88, 1.0), 54, 16)
+	scenes_btn.pressed.connect(func() -> void: explore_video_use_scenes_requested.emit())
+	controls.add_child(scenes_btn)
+
+	var list_btn := _make_button("📋 Temas", Color(0.86, 0.56, 0.22, 1.0), 54, 16)
+	list_btn.pressed.connect(func() -> void: explore_back_to_list_requested.emit())
+	controls.add_child(list_btn)
+
+
+func show_explore_video(topic: Dictionary, ogv_path: String) -> void:
+	_clear_root()
+	_active_mode = "explore_video"
+	var em := str(topic.get("em", "🎬"))
+	var materia := str(topic.get("materia", ""))
+	_root_vbox.add_child(_make_header("🎬 %s %s" % [em, materia], Color(0.10, 0.54, 0.32, 1.0)))
+
+	var card := PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card.add_theme_stylebox_override("panel", _make_card_style(Color(0.06, 0.08, 0.16, 1.0), 18, 8, 8))
+	_root_vbox.add_child(card)
+
+	var player := VideoStreamPlayer.new()
+	player.name = "ExploreVideoPlayer"
+	player.expand = true
+	player.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	player.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	player.custom_minimum_size = Vector2(0, 220)
+	var stream := VideoStreamTheora.new()
+	stream.file = ogv_path
+	player.stream = stream
+	_video_player = player
+	card.add_child(player)
+	player.finished.connect(func() -> void:
+		explore_video_finished.emit()
+	)
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.screen_set_keep_on(true)
+	player.play()
+
+	var controls := HBoxContainer.new()
+	controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls.add_theme_constant_override("separation", 6)
+	_root_vbox.add_child(controls)
+
+	var pause_btn := _make_button("⏸ Pausar", Color(0.45, 0.42, 0.68, 1.0), 52, 14)
+	pause_btn.pressed.connect(func() -> void:
+		if _video_player != null and is_instance_valid(_video_player):
+			_video_player.paused = not _video_player.paused
+			pause_btn.text = "▶ Seguir" if _video_player.paused else "⏸ Pausar"
+	)
+	controls.add_child(pause_btn)
+
+	var rep_btn := _make_button("🔁 Repetir", Color(0.16, 0.68, 0.88, 1.0), 52, 14)
+	rep_btn.pressed.connect(func() -> void:
+		if _video_player != null and is_instance_valid(_video_player):
+			_video_player.paused = false
+			pause_btn.text = "⏸ Pausar"
+			_video_player.stop()
+			_video_player.play()
+	)
+	controls.add_child(rep_btn)
+
+	var quiz_btn := _make_button("🎯 Mini-Quiz", Color(0.20, 0.74, 0.42, 1.0), 52, 14)
+	quiz_btn.pressed.connect(func() -> void: explore_go_to_quiz_requested.emit())
+	controls.add_child(quiz_btn)
+
+	var list_btn := _make_button("📋 Temas", Color(0.86, 0.56, 0.22, 1.0), 52, 14)
+	list_btn.pressed.connect(func() -> void: explore_back_to_list_requested.emit())
+	controls.add_child(list_btn)
+
+
+func stop_video_player() -> void:
+	if _video_player != null and is_instance_valid(_video_player):
+		_video_player.stop()
+	_video_player = null
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.screen_set_keep_on(false)
 
 
 func show_explore_quiz(topic: Dictionary, question: Dictionary, idx: int, total: int) -> void:

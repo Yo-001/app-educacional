@@ -586,6 +586,7 @@
   },
   {
     "id": "mat-mult",
+    "video_id": "mat-mult",
     "subject": "mat",
     "materia": "Matemáticas",
     "em": "➕",
@@ -690,30 +691,39 @@
       ],
       "quiz": [
         {
-          "q": "Se tes 3 cestas con 4 mazás cada unha (4 + 4 + 4), como se escribe co atallo?",
+          "q": "Si tienes 3 cestas con 4 manzanas cada una, ¿cuál es el atajo para saber cuántas hay en total?",
           "a": "3 × 4 = 12",
           "opts": [
-            "3 × 4 = 12",
             "3 + 4 = 7",
+            "3 × 4 = 12",
             "4 × 4 = 16"
           ]
         },
         {
-          "q": "Na receita do bolo de multiplicar 3 × 4 = 12, cal é o bolo listo (o produto)?",
+          "q": "En la receta de 3 × 4 = 12, los números 3 y 4 son los factores. ¿Cuál es el producto?",
           "a": "12",
           "opts": [
-            "12",
             "3",
-            "4"
+            "4",
+            "12"
           ]
         },
         {
-          "q": "Se dás saltos de ra contando polos dedos dunha man de 5 en 5 (3 × 5), a onde chegas?",
+          "q": "En la canción de 20 + 20 + 20 + 7 = 67, ¿cuánto es 3 × 20 antes de sumar el 7?",
+          "a": "60",
+          "opts": [
+            "40",
+            "60",
+            "67"
+          ]
+        },
+        {
+          "q": "Dando saltos de rana de 5 en 5, ¿cuánto es 3 × 5?",
           "a": "15",
           "opts": [
+            "10",
             "15",
-            "8",
-            "12"
+            "20"
           ]
         }
       ]

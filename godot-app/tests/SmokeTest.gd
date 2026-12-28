@@ -2080,5 +2080,70 @@ func _run_smoke() -> void:
 	if FileAccess.file_exists(e3_prog_path):
 		DirAccess.remove_absolute(e3_abs_path)
 
+	# EXPLORE-VIDEO: mat-mult video_id/quiz, mock video success -> Mini-Quiz, mock video error -> fallback scene 0
+	var vid_cache_path := "user://videos/mat-mult.ogv"
+	var vid_cache_abs := ProjectSettings.globalize_path(vid_cache_path)
+	var vid_had_existing := FileAccess.file_exists(vid_cache_path)
+	if vid_had_existing:
+		DirAccess.remove_absolute(vid_cache_abs)
+
+	var ev_ctrl := ExploreController.new()
+	ev_ctrl.skip_audio_wait_for_tests = true
+	add_child(ev_ctrl)
+	if not ev_ctrl.load_topics():
+		ev_ctrl.queue_free()
+		_fail("EXPLORE-VIDEO: load_topics failed")
+		return
+	var mat_topic: Dictionary = {}
+	for t in ev_ctrl.get_topics():
+		if str(t.get("id", "")) == "mat-mult":
+			mat_topic = t
+			break
+	var mat_quiz: Array = ((mat_topic.get("lesson", {}) as Dictionary).get("quiz", []) as Array)
+	if str(mat_topic.get("video_id", "")) != "mat-mult" or mat_quiz.size() != 4:
+		ev_ctrl.queue_free()
+		_fail("EXPLORE-VIDEO: mat-mult video_id or quiz.size() mismatch")
+		return
+
+	var ev_events := {"loading": 0, "ready": "", "fallback": 0, "scene_idx": -1, "quiz_cnt": 0}
+	ev_ctrl.video_loading.connect(func(_t: Dictionary) -> void: ev_events["loading"] = int(ev_events["loading"]) + 1)
+	ev_ctrl.video_ready.connect(func(_t: Dictionary, p: String) -> void: ev_events["ready"] = p)
+	ev_ctrl.video_fallback_to_scenes.connect(func(_t: Dictionary) -> void: ev_events["fallback"] = int(ev_events["fallback"]) + 1)
+	ev_ctrl.scene_presented.connect(func(_s: Dictionary, idx: int, _tot: int) -> void: ev_events["scene_idx"] = idx)
+	ev_ctrl.quiz_presented.connect(func(_q: Dictionary, _idx: int, _tot: int) -> void: ev_events["quiz_cnt"] = int(ev_events["quiz_cnt"]) + 1)
+
+	ev_ctrl.video_downloader = func(_vid: String, dest: String) -> Dictionary:
+		return {"ok": true, "status": 200, "path": dest, "error": ""}
+	if not ev_ctrl.start_topic("mat-mult"):
+		ev_ctrl.queue_free()
+		_fail("EXPLORE-VIDEO: start_topic('mat-mult') failed on success test")
+		return
+	await get_tree().process_frame
+	if int(ev_events["loading"]) != 1 or str(ev_events["ready"]) != vid_cache_path:
+		ev_ctrl.queue_free()
+		_fail("EXPLORE-VIDEO: expected video_loading & video_ready, got " + str(ev_events))
+		return
+	ev_ctrl.finish_video_to_quiz()
+	if not ev_ctrl.is_in_quiz() or int(ev_events["quiz_cnt"]) != 1:
+		ev_ctrl.queue_free()
+		_fail("EXPLORE-VIDEO: finish_video_to_quiz did not enter Mini-Quiz")
+		return
+
+	ev_ctrl.video_downloader = func(_vid: String, _dest: String) -> Dictionary:
+		return {"ok": false, "status": 404, "path": "", "error": "not_found"}
+	if not ev_ctrl.start_topic("mat-mult"):
+		ev_ctrl.queue_free()
+		_fail("EXPLORE-VIDEO: start_topic('mat-mult') failed on fallback test")
+		return
+	await get_tree().process_frame
+	if int(ev_events["fallback"]) != 1 or int(ev_events["scene_idx"]) != 0 or ev_ctrl.is_in_quiz():
+		ev_ctrl.queue_free()
+		_fail("EXPLORE-VIDEO: expected video_fallback_to_scenes & scene 0, got " + str(ev_events))
+		return
+
+	ev_ctrl.queue_free()
+	if FileAccess.file_exists(vid_cache_path):
+		DirAccess.remove_absolute(vid_cache_abs)
+
 	print("SMOKE GOD-04: PASS")
 	get_tree().quit(0)

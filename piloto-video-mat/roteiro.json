@@ -11,16 +11,30 @@
       "images": [
         "cena1_intro.png"
       ],
-      "badge": "Secreto mágico",
-      "title": "Un atajo divertido",
-      "formula": "3 × 4 = 12",
-      "bullets": [
-        "Cestas de manzanas",
-        "Receta de la tarta",
-        "Canción del 67",
-        "Saltos de rana"
+      "segments": [
+        {
+          "id": "c1_s1",
+          "text": "¡Hola, Maitê! ¿Lista para un secreto mágico?",
+          "subtitle": "¡Hola, Maitê! ¿Lista para un secreto mágico?",
+          "pause_after": 0.35,
+          "cue": "title_in",
+          "sfx": "star_chime"
+        },
+        {
+          "id": "c1_s2",
+          "text": "¡Hoy vamos a descubrir un atajo súper rápido para sumar!",
+          "subtitle": "¡Un atajo súper rápido para sumar!",
+          "pause_after": 0.30,
+          "cue": "sparkles"
+        },
+        {
+          "id": "c1_s3",
+          "text": "Sin memorizar tablas... ¡solo jugando!",
+          "subtitle": "Sin memorizar tablas... ¡solo jugando!",
+          "pause_after": 0.50,
+          "cue": "ready"
+        }
       ],
-      "narration": "¡Hola, Maitê! Hoy te cuento un secreto divertido: un atajo mágico para sumar rápido sin cansarte. No hay que memorizar tablas, solo descubrir el truco.",
       "flow_prompt": "16:9 720p, 3D Pixar animated style, warm cozy magical study room, @Mia is a cheerful young girl smiling excitedly and pointing gently toward the air with sparkles of curiosity, @Gatuno is a cute orange tabby cat sitting beside her tilting his head playfully, soft golden sunlight, vibrant child-friendly colors, gentle camera push-in, no text, no letters, no numbers, no speech, soft ambient sound only"
     },
     {
@@ -29,15 +43,62 @@
       "images": [
         "cena2_cestas.png"
       ],
-      "badge": "Idea 1",
-      "title": "Las cestas de manzanas",
-      "formula": "3 × 4 = 12",
-      "bullets": [
-        "3 cestas con 4 manzanas",
-        "4 + 4 + 4 = 12",
-        "Atajo: 3 × 4 = 12"
+      "segments": [
+        {
+          "id": "c2_s1",
+          "text": "¡Mira estas tres cestas llenas de manzanas!",
+          "subtitle": "¡Mira estas tres cestas de manzanas!",
+          "pause_after": 0.30,
+          "cue": "look"
+        },
+        {
+          "id": "c2_s2",
+          "text": "Aquí hay cuatro...",
+          "subtitle": "Aquí hay 4...",
+          "pause_after": 0.35,
+          "cue": "basket1",
+          "sfx": "btn_pop"
+        },
+        {
+          "id": "c2_s3",
+          "text": "aquí cuatro más...",
+          "subtitle": "4 + 4...",
+          "pause_after": 0.35,
+          "cue": "basket2",
+          "sfx": "btn_pop"
+        },
+        {
+          "id": "c2_s4",
+          "text": "¡y otras cuatro aquí!",
+          "subtitle": "¡4 + 4 + 4!",
+          "pause_after": 0.40,
+          "cue": "basket3",
+          "sfx": "btn_pop"
+        },
+        {
+          "id": "c2_s5",
+          "text": "Cuatro más cuatro más cuatro... ¿cuántas son en total?",
+          "subtitle": "4 + 4 + 4... ¿cuántas son en total?",
+          "pause_after": 1.50,
+          "cue": "ask_sum"
+        },
+        {
+          "id": "c2_s6",
+          "text": "¡Sí! ¡Son doce manzanas!",
+          "subtitle": "¡Sí! ¡Son 12 manzanas!",
+          "pause_after": 0.35,
+          "cue": "reveal_12",
+          "sfx": "coin_bling"
+        },
+        {
+          "id": "c2_s7",
+          "text": "¡Y el atajo mágico es tres por cuatro, igual a doce!",
+          "subtitle": "¡Atajo mágico: 3 × 4 = 12!",
+          "pause_after": 0.55,
+          "cue": "reveal_mul",
+          "sfx": "star_chime"
+        }
       ],
-      "narration": "Imagina tres cestas con cuatro manzanas cada una. Sumarías cuatro más cuatro más cuatro, que da doce. Con el atajo de la multiplicación lo escribes en un segundo: tres por cuatro, igual a doce.",
       "flow_prompt": "16:9 720p, 3D Pixar animated style, bright wooden table in a cozy kitchen, three woven baskets neatly arranged in a row, each basket holds four shiny red apples, @Mia counts the baskets happily while @Gatuno peeks curiously into one basket, warm lighting, smooth side tracking shot, no text, no letters, no numbers, no speech, soft ambient sound only"
     },
     {
@@ -47,14 +108,39 @@
         "cena3a_ingredientes.png",
         "cena3b_tarta.png"
       ],
-      "badge": "Idea 2",
-      "title": "Una tarta de números",
-      "formula": "Factores (3 y 4) → Producto (12)",
-      "bullets": [
-        "Factores: los ingredientes (3 y 4)",
-        "Producto: la tarta lista (12)"
+      "segments": [
+        {
+          "id": "c3_s1",
+          "text": "Multiplicar es igualito que hornear una tarta.",
+          "subtitle": "¡Es igualito que hornear una tarta!",
+          "pause_after": 0.30,
+          "cue": "ing_show"
+        },
+        {
+          "id": "c3_s2",
+          "text": "Los ingredientes se llaman factores: ¡el tres y el cuatro!",
+          "subtitle": "Ingredientes = Factores (3 y 4)",
+          "pause_after": 0.45,
+          "cue": "factores",
+          "sfx": "btn_pop"
+        },
+        {
+          "id": "c3_s3",
+          "text": "Y cuando sale rica del horno... ¡ese es el producto!",
+          "subtitle": "La tarta lista = ¡El Producto!",
+          "pause_after": 0.35,
+          "cue": "tarta_reveal",
+          "sfx": "star_chime"
+        },
+        {
+          "id": "c3_s4",
+          "text": "¡Nuestro producto delicioso es el doce!",
+          "subtitle": "¡Producto = 12!",
+          "pause_after": 0.50,
+          "cue": "prod_12",
+          "sfx": "coin_bling"
+        }
       ],
-      "narration": "Es como hacer una tarta. Los ingredientes que mezclas se llaman factores, que son el tres y el cuatro. Y la tarta lista que sale del horno es el producto, el doce.",
       "flow_prompt": "16:9 720p, 3D Pixar animated style, charming whimsical kitchen counter, @Mia mixes colorful glowing fruit ingredients in a bowl and then opens a warm oven revealing a delicious golden apple pie with gentle steam, @Gatuno watches amazed wearing a tiny chef pose, cozy warm colors, soft medium shot, no text, no letters, no numbers, no speech, soft ambient sound only"
     },
     {
@@ -64,15 +150,71 @@
         "cena4_sixseven.png"
       ],
       "music_style": "beat67",
-      "badge": "¡Canción del 67!",
-      "title": "20 + 20 + 20 + 7 = 67",
-      "formula": "3 × 20 + 7 = 67",
-      "bullets": [
-        "20 + 20 + 20 + 7 = 67",
-        "3 × 20 = 60",
-        "60 + 7 = 67"
+      "segments": [
+        {
+          "id": "c4_s1",
+          "text": "¡Oye! ¿Conoces la canción famosa del cole?",
+          "subtitle": "¡Oye! ¿Conoces la canción del cole?",
+          "pause_after": 0.30,
+          "cue": "song_intro"
+        },
+        {
+          "id": "c4_s2",
+          "text": "¡Veinte!",
+          "subtitle": "¡20!",
+          "pause_after": 0.25,
+          "cue": "cube_20_1",
+          "sfx": "btn_pop"
+        },
+        {
+          "id": "c4_s3",
+          "text": "¡Más veinte!",
+          "subtitle": "¡20 + 20!",
+          "pause_after": 0.25,
+          "cue": "cube_20_2",
+          "sfx": "btn_pop"
+        },
+        {
+          "id": "c4_s4",
+          "text": "¡Más veinte!",
+          "subtitle": "¡20 + 20 + 20!",
+          "pause_after": 0.25,
+          "cue": "cube_20_3",
+          "sfx": "btn_pop"
+        },
+        {
+          "id": "c4_s5",
+          "text": "¡Más siete!",
+          "subtitle": "20 + 20 + 20 + 7... ¿cuánto es?",
+          "pause_after": 1.15,
+          "cue": "cube_7",
+          "sfx": "btn_pop"
+        },
+        {
+          "id": "c4_s6",
+          "text": "¡Ay, qué fácil profe... es sesenta y siete!",
+          "subtitle": "¡Ay, qué fácil profe, es 67!",
+          "pause_after": 0.40,
+          "cue": "reveal_67",
+          "sfx": "clap_highfive"
+        },
+        {
+          "id": "c4_s7",
+          "text": "¡Mira el truco! Tres veces veinte es tres por veinte: ¡sesenta!",
+          "subtitle": "¡3 veces 20 es 3 × 20 = 60!",
+          "pause_after": 0.35,
+          "cue": "group_3x20",
+          "sfx": "coin_bling"
+        },
+        {
+          "id": "c4_s8",
+          "text": "Sesenta más siete... ¡sesenta y siete! ¡Qué rápido!",
+          "subtitle": "¡60 + 7 = 67! ¡Qué rápido!",
+          "pause_after": 0.55,
+          "cue": "final_67",
+          "sfx": "star_chime"
+        }
       ],
-      "narration": "¿Conoces la canción de la escuela? ¡Veinte, más veinte, más veinte, más siete! ¡Ay, qué fácil profe, es sesenta y siete! Mira el truco: tres veces veinte es tres por veinte igual a sesenta, más siete... ¡sesenta y siete!",
       "flow_prompt": "16:9 720p, 3D Pixar animated style, bright cheerful elementary classroom with colorful wooden desks and sunlit chalkboard, @Mia dances rhythmically while clapping to a fun school beat and @Gatuno bounces happily beside her on a desk with joyful musical sparkles in the air, vibrant warm colors, dynamic smooth camera pan, no text, no letters, no numbers, no speech, soft ambient sound only"
     },
     {
@@ -82,15 +224,54 @@
         "cena5a_rana.png",
         "cena5b_mao.png"
       ],
-      "badge": "Idea 3",
-      "title": "Saltos de rana muy fáciles",
-      "formula": "× 2 = doble  ·  × 5 = 5, 10, 15",
-      "bullets": [
-        "Por 2: hacer el doble (2 + 2)",
-        "Por 5: dedos de una mano",
-        "Saltos: 5, 10, 15"
+      "segments": [
+        {
+          "id": "c5_s1",
+          "text": "¡Ahora a saltar como una ranita!",
+          "subtitle": "¡Ahora a saltar como una ranita!",
+          "pause_after": 0.25,
+          "cue": "rana_intro"
+        },
+        {
+          "id": "c5_s2",
+          "text": "Multiplicar por dos es hacer el doble: ¡dos más dos, cuatro!",
+          "subtitle": "× 2 es el doble: ¡2 + 2 = 4!",
+          "pause_after": 0.50,
+          "cue": "doble",
+          "sfx": "btn_pop"
+        },
+        {
+          "id": "c5_s3",
+          "text": "Y por cinco... ¡cuenta con los dedos de tu mano!",
+          "subtitle": "¡Por 5, cuenta con tu mano!",
+          "pause_after": 0.30,
+          "cue": "hand_show"
+        },
+        {
+          "id": "c5_s4",
+          "text": "¡Cinco!",
+          "subtitle": "¡5!",
+          "pause_after": 0.35,
+          "cue": "jump_5",
+          "sfx": "btn_pop"
+        },
+        {
+          "id": "c5_s5",
+          "text": "¡Diez!",
+          "subtitle": "¡5... 10!",
+          "pause_after": 0.35,
+          "cue": "jump_10",
+          "sfx": "btn_pop"
+        },
+        {
+          "id": "c5_s6",
+          "text": "¡Y quince! ¡Tres por cinco es quince!",
+          "subtitle": "¡5, 10, 15! ¡3 × 5 = 15!",
+          "pause_after": 0.55,
+          "cue": "jump_15",
+          "sfx": "coin_bling"
+        }
       ],
-      "narration": "Ahora damos saltos de rana. Multiplicar por dos es hacer el doble, como dos más dos. Y multiplicar por cinco es contar con los dedos de una mano: cinco, diez, quince.",
       "flow_prompt": "16:9 720p, 3D Pixar animated style, sunny magical garden pond with green lily pads in a neat path, a cute friendly green frog hops rhythmically from pad to pad in joyful leaps while @Mia claps gently and @Gatuno watches the frog with big bright eyes, soft daylight, playful low-angle shot, no text, no letters, no numbers, no speech, soft ambient sound only"
     },
     {
@@ -99,16 +280,24 @@
       "images": [
         "cena6_outro.png"
       ],
-      "badge": "¡Muy bien!",
-      "title": "¡Ya conoces el atajo!",
-      "formula": "¡4 preguntas fáciles!",
-      "bullets": [
-        "Cestas de manzanas",
-        "Factores y producto",
-        "Canción del 67",
-        "Saltos de rana"
+      "segments": [
+        {
+          "id": "c6_s1",
+          "text": "¡Bravo, Maitê! ¡Ya sabes el secreto de multiplicar!",
+          "subtitle": "¡Bravo, Maitê! ¡Ya sabes multiplicar!",
+          "pause_after": 0.35,
+          "cue": "celebrate",
+          "sfx": "star_chime"
+        },
+        {
+          "id": "c6_s2",
+          "text": "¿Jugamos ahora a cuatro preguntas súper fáciles?",
+          "subtitle": "¿Jugamos a 4 preguntas súper fáciles?",
+          "pause_after": 0.70,
+          "cue": "quiz_call",
+          "sfx": "clap_highfive"
+        }
       ],
-      "narration": "¡Fantástico! Ya conoces las cestas, la tarta, la canción del sesenta y siete y los saltos de rana. Ahora juega con cuatro preguntas muy fáciles.",
       "flow_prompt": "16:9 720p, 3D Pixar animated style, warm cozy magical study room with soft golden sparkles in the air, @Mia gives a friendly encouraging wave and high-fives @Gatuno who purrs happily, joyful celebratory atmosphere, smooth slow zoom out, no text, no letters, no numbers, no speech, soft ambient sound only"
     }
   ],

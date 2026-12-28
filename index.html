@@ -6558,6 +6558,12 @@ function stopVidTimers(){
 function stopVidMedia(){
   stopVidTimers();
   if(_vidAudio){ try{ _vidAudio.onended=null; _vidAudio.onerror=null; _vidAudio.onplaying=null; _vidAudio.ontimeupdate=null; _vidAudio.pause(); }catch(e){} _vidAudio=null; }
+  const vp=$("vidRealPlayer");
+  if(vp){
+    try{ vp.onended=null; vp.onerror=null; vp.pause(); vp.removeAttribute("src"); vp.load(); }catch(e){}
+    vp.style.display="none";
+  }
+  ["vidWorld","vidStory","vidCast","vidSpeech"].forEach(id=>{ const el=$(id); if(el) el.style.display=""; });
   setVidMiaTalking(false);
 }
 function renderVidProgress(total,curIdx,inQuiz){
@@ -7110,6 +7116,44 @@ function openIntroVideo(topic){
   if(card) card.classList.add("show-cc");
   if($("btnVidCC")) $("btnVidCC").setAttribute("aria-pressed","true");
   _vidLesson=topic.lesson;
+  const vidId=String(topic.video_id||"").trim();
+  const cinema=$("vidCinema");
+  if(vidId && cinema){
+    const sub=$("vidPlayerSub");
+    if(sub) sub.textContent=(topic.unidad||topic.materia||"Mía Studio")+" · 🎬 Vídeo";
+    renderVidProgress(_vidLesson.scenes.length,0,false);
+    ["vidWorld","vidStory","vidCast","vidSpeech"].forEach(id=>{ const el=$(id); if(el) el.style.display="none"; });
+    let vp=$("vidRealPlayer");
+    if(!vp){
+      vp=document.createElement("video");
+      vp.id="vidRealPlayer";
+      vp.controls=true;
+      vp.playsInline=true;
+      vp.setAttribute("playsinline","");
+      vp.style.cssText="width:100%;height:100%;object-fit:contain;border-radius:16px;background:#0b1024";
+      cinema.appendChild(vp);
+    }
+    vp.style.display="block";
+    const restoreCinema=()=>{
+      ["vidWorld","vidStory","vidCast","vidSpeech"].forEach(id=>{ const el=$(id); if(el) el.style.display=""; });
+      if(vp){ vp.onended=null; vp.onerror=null; try{ vp.pause(); }catch(e){} vp.style.display="none"; }
+    };
+    const runId=_vidRunId;
+    vp.onended=()=>{
+      if(runId!==_vidRunId) return;
+      restoreCinema();
+      startVidMiniQuiz();
+    };
+    vp.onerror=()=>{
+      if(runId!==_vidRunId) return;
+      restoreCinema();
+      playVidScene(0);
+    };
+    vp.src=BACKEND_URL+"/video/"+encodeURIComponent(vidId)+".mp4";
+    const p=vp.play();
+    if(p&&p.catch) p.catch(()=>{});
+    return;
+  }
   playVidScene(0);
 }
 function closeVideoPlayer(){

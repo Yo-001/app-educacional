@@ -452,6 +452,9 @@ MAX_BODY_STT = 2_500_000
 RATE_LIMIT = 30   # /generate e /ocr, por hora por IP
 CHAT_RATE = 120   # /chat, por hora por IP
 TTS_RATE = 300    # /tts, por hora por IP
+VIDEO_RATE = 60   # /video, por hora por IP
+VIDEO_LOCAL_DIR = os.environ.get("VIDEO_LOCAL_DIR", "").strip()
+_VIDEO_PATH_RE = re.compile(r"^/video/([a-z0-9][a-z0-9_-]{1,40})\.(ogv|mp4)$")
 EXAM_RATE = 30    # /exam, por hora por IP
 EXPLAIN_RATE = 30  # /explain, por hora por IP
 SYNC_RATE = 120   # /sync/*, por hora por IP
@@ -1739,15 +1742,19 @@ class H(BaseHTTPRequestHandler):
                 "vertex_budget_eur": VERTEX_BUDGET_EUR,
                 "vertex_spent_eur": round(_vertex_spend["eur"], 4),
                 "sync_available": bool(_sync_bucket() or SYNC_LOCAL_DIR),
+                "videos_available": bool(_tts_bucket() or VIDEO_LOCAL_DIR),
             })
         elif parsed.path == "/tts/warm":
             warmed = _trigger_tts_warm()
             self._json(200, {"ok": True, "warmed": warmed})
         elif parsed.path == "/tts":
             self._do_tts()
-        elif self._serve_static(parsed.path):
-            return
         else:
+            vm = _VIDEO_PATH_RE.match(parsed.path)
+            if vm:
+                return self._do_video(vm.group(1), vm.group(2))
+            if self._serve_static(parsed.path):
+                return
             self._json(404, {"error": "no encontrado"})
 
     def _do_tts(self):
@@ -1851,6 +1858,104 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(mp3_bytes)))
         self.end_headers()
         self.wfile.write(mp3_bytes)
+
+    def _do_video(self, video_id, ext):
+        """Stream de vídeos (.ogv/.mp4) desde disco local ou GCS con soporte Range."""
+        ip = self.headers.get("X-Forwarded-For", "desconocido").split(",")[-1].strip()
+        now = time.time()
+        key = ip + "|/video"
+        hist = [t for t in _hits.get(key, []) if now - t < WINDOW]
+        if len(hist) >= VIDEO_RATE:
+            return self._json(429, {"error": "demasiadas peticiones"})
+        _hits[key] = hist + [now]
+
+        ctype = "video/ogg" if ext == "ogv" else "video/mp4"
+        range_hdr = (self.headers.get("Range") or "").strip()
+
+        if VIDEO_LOCAL_DIR:
+            local_path = os.path.join(VIDEO_LOCAL_DIR, f"{video_id}.{ext}")
+            if os.path.isfile(local_path):
+                total = os.path.getsize(local_path)
+                rm = re.match(r"^bytes=(\d+)-(\d*)$", range_hdr) if range_hdr else None
+                if rm:
+                    start = int(rm.group(1))
+                    end = min(int(rm.group(2)), total - 1) if rm.group(2) else total - 1
+                    if not (0 <= start <= end < total):
+                        return self._json(416, {"error": "rango inválido"})
+                    length = end - start + 1
+                    self.send_response(206)
+                    self._cors()
+                    self.send_header("Cache-Control", "public, max-age=86400")
+                    self.send_header("Accept-Ranges", "bytes")
+                    self.send_header("Content-Type", ctype)
+                    self.send_header("Content-Range", f"bytes {start}-{end}/{total}")
+                    self.send_header("Content-Length", str(length))
+                    self.end_headers()
+                    with open(local_path, "rb") as f:
+                        f.seek(start)
+                        remaining = length
+                        while remaining > 0:
+                            chunk = f.read(min(65536, remaining))
+                            if not chunk:
+                                break
+                            self.wfile.write(chunk)
+                            remaining -= len(chunk)
+                    return
+                self.send_response(200)
+                self._cors()
+                self.send_header("Cache-Control", "public, max-age=86400")
+                self.send_header("Accept-Ranges", "bytes")
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(total))
+                self.end_headers()
+                with open(local_path, "rb") as f:
+                    while True:
+                        chunk = f.read(65536)
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
+                return
+
+        bucket = _tts_bucket()
+        if not bucket:
+            return self._json(503, {"error": "vídeos no configurados"})
+        token = _gcp_access_token()
+        if not token:
+            return self._json(503, {"error": "vídeos sin credenciales"})
+        obj = urllib.parse.quote(f"videos/{video_id}.{ext}", safe="")
+        url = f"https://storage.googleapis.com/storage/v1/b/{bucket}/o/{obj}?alt=media"
+        headers = {"Authorization": "Bearer " + token}
+        if range_hdr:
+            headers["Range"] = range_hdr
+        req = urllib.request.Request(url, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                status = getattr(r, "status", 200)
+                self.send_response(status)
+                self._cors()
+                self.send_header("Content-Type", ctype)
+                self.send_header("Accept-Ranges", "bytes")
+                self.send_header("Cache-Control", "public, max-age=86400")
+                cl = r.headers.get("Content-Length")
+                cr = r.headers.get("Content-Range")
+                if cl:
+                    self.send_header("Content-Length", cl)
+                if cr:
+                    self.send_header("Content-Range", cr)
+                self.end_headers()
+                while True:
+                    chunk = r.read(65536)
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return self._json(404, {"error": "vídeo no encontrado"})
+            if e.code == 416:
+                return self._json(416, {"error": "rango inválido"})
+            return self._json(502, {"error": "error al obtener vídeo"})
+        except Exception:
+            return self._json(502, {"error": "error al obtener vídeo"})
 
     def do_POST(self):
         sync_paths = ("/sync/push", "/sync/pull", "/sync/plans")

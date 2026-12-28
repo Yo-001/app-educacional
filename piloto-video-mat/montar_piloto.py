@@ -1,4 +1,4 @@
-"""Montador cinematográfico do piloto de Matemática (Ilustrações + Animação + Trilha + SFX)."""
+"""Montador cinematográfico infantil do piloto de Matemática (Happy Learning + Numberblocks + MateKids)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ import argparse
 import hashlib
 import json
 import math
-import re
 import shutil
 import subprocess
 import time
@@ -24,14 +23,20 @@ WIDTH = 1280
 HEIGHT = 720
 FPS = 24
 SAMPLE_RATE = 44100
-FONT_BOLD = Path(r"C:\Windows\Fonts\segoeuib.ttf")
-FONT_REG = Path(r"C:\Windows\Fonts\segoeui.ttf")
+
+BALOO_URL = "https://github.com/google/fonts/raw/main/ofl/baloo2/Baloo2%5Bwght%5D.ttf"
+NUNITO_URL = "https://github.com/google/fonts/raw/main/ofl/nunito/Nunito%5Bwght%5D.ttf"
+
+FALLBACK_COOP = Path(r"C:\Windows\Fonts\COOPBL.TTF")
+FALLBACK_COMIC = Path(r"C:\Windows\Fonts\comicbd.ttf")
+FALLBACK_SEGOE = Path(r"C:\Windows\Fonts\segoeuib.ttf")
 
 BASE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = BASE_DIR.parent
 
 AUDIO_DIR = BASE_DIR / "audio"
 CLIPS_DIR = BASE_DIR / "clips"
+FONTS_DIR = BASE_DIR / "fonts"
 ILUST_DIR = BASE_DIR / "ilustracoes"
 MUSICA_DIR = BASE_DIR / "musica"
 TMP_DIR = BASE_DIR / "tmp"
@@ -43,11 +48,25 @@ MIA_SRC = REPO_ROOT / "godot-app" / "assets" / "mia" / "mia.webp"
 GATUNO_SRC = REPO_ROOT / "godot-app" / "assets" / "cat" / "gatuno.png"
 SFX_DIR = REPO_ROOT / "godot-app" / "assets" / "audio" / "sfx"
 
-_FONT_CACHE: dict[tuple[bool, int], ImageFont.FreeTypeFont] = {}
+# Paleta infantil quente (Happy Learning + Numberblocks + MateKids)
+CREAM_BG = (255, 253, 245)       # #FFFDF5
+BROWN_INK = (62, 39, 35)         # #3E2723
+WARM_SHADOW = (92, 55, 28, 95)
+GOLD = (245, 158, 11)            # #F59E0B
+SUNNY = (251, 191, 36)           # #FBBF24
+CORAL = (239, 68, 68)            # #EF4444
+PINK = (236, 72, 153)            # #EC4899
+BLUE = (37, 99, 235)             # #2563EB
+SKY = (14, 165, 233)             # #0EA5E9
+GREEN = (34, 197, 94)            # #22C55E
+PURPLE = (139, 92, 246)          # #8B5CF6
+WHITE = (255, 255, 255)
+
+_FONT_CACHE: dict[tuple[str, int, int], ImageFont.FreeTypeFont] = {}
 
 
 def ensure_dirs() -> None:
-    for d in (AUDIO_DIR, CLIPS_DIR, ILUST_DIR, MUSICA_DIR, TMP_DIR, OUT_DIR, ING_DIR):
+    for d in (AUDIO_DIR, CLIPS_DIR, FONTS_DIR, ILUST_DIR, MUSICA_DIR, TMP_DIR, OUT_DIR, ING_DIR):
         d.mkdir(parents=True, exist_ok=True)
 
 
@@ -89,12 +108,60 @@ def ffprobe_duration(media_path: Path) -> float:
     return float(info["format"]["duration"])
 
 
-def load_font(bold: bool, size: int) -> ImageFont.FreeTypeFont:
-    key = (bold, size)
-    if key not in _FONT_CACHE:
-        path = FONT_BOLD if bold else FONT_REG
-        _FONT_CACHE[key] = ImageFont.truetype(str(path), size)
-    return _FONT_CACHE[key]
+def ensure_kids_fonts() -> tuple[Path | None, Path | None]:
+    """Baixa Baloo2.ttf e Nunito.ttf para piloto-video-mat/fonts/ se ausentes."""
+    ensure_dirs()
+    targets = [
+        ("Baloo2.ttf", BALOO_URL),
+        ("Nunito.ttf", NUNITO_URL),
+    ]
+    paths: list[Path | None] = []
+    for filename, url in targets:
+        dest = FONTS_DIR / filename
+        if not dest.exists() or dest.stat().st_size < 10000:
+            try:
+                resp = requests.get(url, timeout=45, allow_redirects=True)
+                resp.raise_for_status()
+                if len(resp.content) > 10000:
+                    dest.write_bytes(resp.content)
+            except Exception:
+                pass
+        paths.append(dest if dest.exists() and dest.stat().st_size >= 10000 else None)
+    return paths[0], paths[1]
+
+
+def load_font(family: str = "baloo", size: int = 28, weight: int = 800) -> ImageFont.FreeTypeFont:
+    key = (family, size, weight)
+    if key in _FONT_CACHE:
+        return _FONT_CACHE[key]
+
+    baloo_path = FONTS_DIR / "Baloo2.ttf"
+    nunito_path = FONTS_DIR / "Nunito.ttf"
+    if family == "baloo":
+        candidates = [baloo_path, FALLBACK_COOP, FALLBACK_COMIC, FALLBACK_SEGOE]
+    else:
+        candidates = [nunito_path, FALLBACK_COMIC, FALLBACK_COOP, FALLBACK_SEGOE]
+
+    font_obj: ImageFont.FreeTypeFont | None = None
+    for cand in candidates:
+        if not cand.exists():
+            continue
+        try:
+            f = ImageFont.truetype(str(cand), size)
+            if cand in (baloo_path, nunito_path):
+                try:
+                    f.set_variation_by_axes([weight])
+                except Exception:
+                    pass
+            font_obj = f
+            break
+        except Exception:
+            continue
+
+    if font_obj is None:
+        font_obj = ImageFont.load_default()
+    _FONT_CACHE[key] = font_obj
+    return font_obj
 
 
 def clamp01(x: float) -> float:
@@ -111,23 +178,22 @@ def ease_in_out(x: float) -> float:
     return x * x * (3.0 - 2.0 * x)
 
 
-def wrap_text(
-    draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_width: int
-) -> list[str]:
-    words = text.split()
-    lines: list[str] = []
-    cur = ""
-    for word in words:
-        trial = f"{cur} {word}".strip()
-        bbox = draw.textbbox((0, 0), trial, font=font)
-        if bbox[2] - bbox[0] <= max_width or not cur:
-            cur = trial
-        else:
-            lines.append(cur)
-            cur = word
-    if cur:
-        lines.append(cur)
-    return lines
+def ease_out_back(x: float) -> float:
+    """Curva elástica com overshoot (~1.15 no pico) para entrada de adesivos."""
+    x = clamp01(x)
+    c1 = 2.35
+    c3 = c1 + 1.0
+    return 1.0 + c3 * ((x - 1.0) ** 3) + c1 * ((x - 1.0) ** 2)
+
+
+def pop_anim(t: float, t_start: float | None, dur: float = 0.28) -> tuple[bool, float, float]:
+    """Retorna (visível, escala 0.2->1.15->1.0, alpha 0..1)."""
+    if t_start is None or t < t_start:
+        return False, 0.0, 0.0
+    p = clamp01((t - t_start) / max(0.05, dur))
+    scale = 0.2 + 0.8 * ease_out_back(p)
+    alpha = clamp01(p / 0.35)
+    return True, scale, alpha
 
 
 def prepare_ingredients() -> tuple[Path, Path]:
@@ -166,33 +232,58 @@ def warm_tts() -> None:
         pass
 
 
-def fetch_tts_audio(scene: dict, regen: bool, hashes: dict[str, str]) -> tuple[Path, float]:
-    scene_id = scene["id"]
-    narration = scene["narration"]
-    narration_hash = hashlib.sha256(narration.encode("utf-8")).hexdigest()
-    audio_path = AUDIO_DIR / f"{scene_id}.mp3"
+def _decode_mp3_stereo_i16(audio_path: Path) -> np.ndarray:
+    proc = subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-i",
+            str(audio_path),
+            "-f",
+            "s16le",
+            "-ac",
+            "2",
+            "-ar",
+            str(SAMPLE_RATE),
+            "pipe:1",
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    if proc.returncode != 0 or not proc.stdout:
+        raise RuntimeError(f"Falha ao decodificar {audio_path}: {proc.stderr.decode('utf-8', 'replace')}")
+    arr = np.frombuffer(proc.stdout, dtype=np.int16)
+    return arr.reshape(-1, 2)
 
-    need_download = regen or not audio_path.exists() or hashes.get(scene_id) != narration_hash
+
+def _fetch_segment_audio(seg: dict, regen: bool, hashes: dict[str, str]) -> tuple[Path, float]:
+    seg_id = seg["id"]
+    text = seg["text"]
+    seg_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    audio_path = AUDIO_DIR / f"seg_{seg_id}.mp3"
+
+    need_download = regen or not audio_path.exists() or hashes.get(seg_id) != seg_hash
     if not need_download:
         try:
-            if audio_path.stat().st_size <= 5000 or ffprobe_duration(audio_path) <= 2.0:
+            if audio_path.stat().st_size <= 1500 or ffprobe_duration(audio_path) <= 0.35:
                 need_download = True
         except Exception:
             need_download = True
 
     if need_download:
-        url = f"{TTS_BASE}?text={quote(narration)}"
+        url = f"{TTS_BASE}?text={quote(text)}"
         last_err: Exception | None = None
         for attempt in range(1, 4):
             try:
                 resp = requests.get(url, timeout=180)
                 resp.raise_for_status()
-                if len(resp.content) <= 5000:
+                if len(resp.content) <= 1500:
                     raise ValueError(f"Áudio muito pequeno ({len(resp.content)} bytes)")
-                tmp_mp3 = TMP_DIR / f"{scene_id}_dl.mp3"
+                tmp_mp3 = TMP_DIR / f"seg_{seg_id}_dl.mp3"
                 tmp_mp3.write_bytes(resp.content)
                 dur = ffprobe_duration(tmp_mp3)
-                if dur <= 2.0:
+                if dur <= 0.35:
                     raise ValueError(f"Duração TTS inválida: {dur:.2f}s")
                 shutil.move(str(tmp_mp3), str(audio_path))
                 last_err = None
@@ -200,513 +291,574 @@ def fetch_tts_audio(scene: dict, regen: bool, hashes: dict[str, str]) -> tuple[P
             except Exception as exc:
                 last_err = exc
                 if attempt < 3:
-                    time.sleep(6)
+                    time.sleep(5)
         if last_err is not None:
-            raise RuntimeError(f"Falha ao obter TTS para {scene_id}: {last_err}")
-        hashes[scene_id] = narration_hash
+            raise RuntimeError(f"Falha ao obter TTS para {seg_id}: {last_err}")
+        hashes[seg_id] = seg_hash
         save_tts_hashes(hashes)
 
     dur = ffprobe_duration(audio_path)
-    if audio_path.stat().st_size <= 5000 or dur <= 2.0:
+    if audio_path.stat().st_size <= 1500 or dur <= 0.35:
         raise RuntimeError(
-            f"Áudio inválido para {scene_id}: size={audio_path.stat().st_size}, dur={dur:.2f}s"
+            f"Áudio inválido para {seg_id}: size={audio_path.stat().st_size}, dur={dur:.2f}s"
         )
     return audio_path, dur
 
 
-def split_subtitle_phrases(narration: str, audio_dur: float) -> list[tuple[float, float, str]]:
-    """Divide a narração em frases naturais proporcionais ao tempo de áudio."""
-    raw_parts = re.split(r"(?<=[.!?])\s+", narration.strip())
-    phrases: list[str] = []
-    for part in raw_parts:
-        part = part.strip()
-        if not part:
-            continue
-        if len(part) > 88 and "," in part:
-            subparts = [s.strip() for s in part.split(",")]
-            cur = ""
-            for i, sp in enumerate(subparts):
-                piece = sp + ("," if i < len(subparts) - 1 else "")
-                if len(cur) + len(piece) + 1 <= 74 or not cur:
-                    cur = f"{cur} {piece}".strip()
-                else:
-                    phrases.append(cur)
-                    cur = piece
-            if cur:
-                phrases.append(cur)
-        else:
-            phrases.append(part)
+def _resolve_sfx_path(sfx_name: str | None) -> tuple[Path | None, float]:
+    if not sfx_name:
+        return None, 0.0
+    vols = {
+        "star_chime": 0.24,
+        "btn_pop": 0.22,
+        "coin_bling": 0.24,
+        "clap_highfive": 0.26,
+    }
+    p = SFX_DIR / f"{sfx_name}.wav"
+    if p.exists():
+        return p, vols.get(sfx_name, 0.22)
+    return None, 0.0
 
-    if not phrases:
-        return [(0.0, audio_dur, narration)]
 
-    weights = [max(8, len(p)) for p in phrases]
-    total_w = sum(weights)
-    timeline: list[tuple[float, float, str]] = []
+def build_scene_audio(
+    scene: dict, regen: bool, hashes: dict[str, str]
+) -> tuple[Path, float, dict[str, float], list[tuple[float, float, str]], list[tuple[Path, float, float]]]:
+    """Baixa seg_{id}.mp3, concatena pausas em tmp/{scene_id}_voice.wav e retorna timelines."""
+    scene_id = scene["id"]
+    segments = scene.get("segments") or []
+    if not segments:
+        raise ValueError(f"Cena {scene_id} sem segments.")
+
+    chunks: list[np.ndarray] = []
+    cue_times: dict[str, float] = {}
+    subtitle_timeline: list[tuple[float, float, str]] = []
+    sfx_events: list[tuple[Path, float, float]] = []
     t_cur = 0.0
-    for i, (phrase, w) in enumerate(zip(phrases, weights)):
-        dur = (audio_dur * w / total_w) if i < len(phrases) - 1 else max(0.2, audio_dur - t_cur)
-        timeline.append((t_cur, t_cur + dur, phrase))
-        t_cur += dur
-    return timeline
+
+    for seg in segments:
+        mp3_path, _ = _fetch_segment_audio(seg, regen=regen, hashes=hashes)
+        pcm = _decode_mp3_stereo_i16(mp3_path)
+        seg_dur = len(pcm) / float(SAMPLE_RATE)
+        pause = float(seg.get("pause_after", 0.3))
+        pause_samples = max(0, int(round(pause * SAMPLE_RATE)))
+
+        cue = seg.get("cue")
+        if cue:
+            cue_times[cue] = round(t_cur, 3)
+
+        sfx_path, sfx_vol = _resolve_sfx_path(seg.get("sfx"))
+        if sfx_path is not None:
+            sfx_events.append((sfx_path, t_cur, sfx_vol))
+
+        seg_total = seg_dur + (pause_samples / float(SAMPLE_RATE))
+        sub_txt = seg.get("subtitle") or seg.get("text", "")
+        subtitle_timeline.append((t_cur, t_cur + seg_total, sub_txt))
+
+        chunks.append(pcm)
+        if pause_samples > 0:
+            chunks.append(np.zeros((pause_samples, 2), dtype=np.int16))
+        t_cur += seg_total
+
+    full_pcm = np.vstack(chunks) if chunks else np.zeros((SAMPLE_RATE, 2), dtype=np.int16)
+    voice_wav = TMP_DIR / f"{scene_id}_voice.wav"
+    wavfile.write(str(voice_wav), SAMPLE_RATE, full_pcm)
+    total_dur = len(full_pcm) / float(SAMPLE_RATE)
+    return voice_wav, total_dur, cue_times, subtitle_timeline, sfx_events
+
+
+def synthetic_timelines_for_test(
+    scene: dict, scene_dur: float
+) -> tuple[dict[str, float], list[tuple[float, float, str]]]:
+    """Gera cue_times e legendas proporcionais para --self-test sem depender de rede."""
+    segments = scene.get("segments") or []
+    if not segments:
+        return {}, [(0.0, scene_dur, scene.get("title", "Piloto"))]
+    step = scene_dur / len(segments)
+    cue_times: dict[str, float] = {}
+    subs: list[tuple[float, float, str]] = []
+    for idx, seg in enumerate(segments):
+        st = idx * step
+        en = (idx + 1) * step
+        if seg.get("cue"):
+            cue_times[seg["cue"]] = st
+        subs.append((st, en, seg.get("subtitle") or seg.get("text", "")))
+    return cue_times, subs
 
 
 def active_subtitle(timeline: list[tuple[float, float, str]], t: float) -> tuple[str, float]:
     for st, en, txt in timeline:
         if t <= en or txt == timeline[-1][2]:
-            local_p = clamp01((t - st) / 0.18)
+            local_p = clamp01((t - st) / 0.16)
             return txt, local_p
     return timeline[-1][2], 1.0
 
 
-def draw_subtitle_box(
-    canvas: Image.Image, text: str, alpha_scale: float = 1.0, bottom_margin: int = 20
+def _rgba(rgb: tuple[int, int, int], alpha: float = 1.0) -> tuple[int, int, int, int]:
+    return (rgb[0], rgb[1], rgb[2], int(max(0, min(255, round(255 * alpha)))))
+
+
+def draw_sticker_text(
+    canvas: Image.Image,
+    pos: tuple[float, float],
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    fill: tuple[int, int, int],
+    stroke_fill: tuple[int, int, int] = WHITE,
+    stroke_width: int = 9,
+    scale: float = 1.0,
+    angle: float = 0.0,
+    alpha: float = 1.0,
 ) -> None:
+    """Desenha texto/número estilo adesivo com contorno branco grosso, sombra quente, escala e inclinação."""
+    if scale <= 0.02 or alpha <= 0.02 or not text:
+        return
+    dummy = ImageDraw.Draw(canvas)
+    bb = dummy.textbbox((0, 0), text, font=font, stroke_width=stroke_width)
+    tw = bb[2] - bb[0]
+    th = bb[3] - bb[1]
+    pad = stroke_width + 18
+    pw = max(8, tw + 2 * pad)
+    ph = max(8, th + 2 * pad)
+
+    patch = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(patch, "RGBA")
+    ox = pad - bb[0]
+    oy = pad - bb[1]
+
+    # Sombra quente suave
+    sh_a = int(105 * alpha)
+    pd.text(
+        (ox, oy + 5),
+        text,
+        font=font,
+        fill=(WARM_SHADOW[0], WARM_SHADOW[1], WARM_SHADOW[2], sh_a),
+        stroke_width=stroke_width,
+        stroke_fill=(WARM_SHADOW[0], WARM_SHADOW[1], WARM_SHADOW[2], sh_a),
+    )
+    # Texto com contorno branco grosso
+    pd.text(
+        (ox, oy),
+        text,
+        font=font,
+        fill=_rgba(fill, alpha),
+        stroke_width=stroke_width,
+        stroke_fill=_rgba(stroke_fill, alpha),
+    )
+
+    if abs(scale - 1.0) > 0.01:
+        nw = max(2, int(round(pw * scale)))
+        nh = max(2, int(round(ph * scale)))
+        patch = patch.resize((nw, nh), Image.Resampling.BICUBIC)
+    if abs(angle) > 0.15:
+        patch = patch.rotate(angle, resample=Image.Resampling.BICUBIC, expand=True)
+
+    px = int(round(pos[0] - patch.width * 0.5))
+    py = int(round(pos[1] - patch.height * 0.5))
+    canvas.alpha_composite(patch, dest=(px, py))
+
+
+def draw_pastel_card(
+    canvas: Image.Image,
+    box: tuple[int, int, int, int],
+    outline: tuple[int, int, int] = GOLD,
+    fill: tuple[int, int, int] = CREAM_BG,
+    outline_width: int = 5,
+    radius: int = 30,
+    scale: float = 1.0,
+    alpha: float = 1.0,
+) -> None:
+    """Adesivo creme #FFFDF5 arredondado com borda quente e sombra suave."""
+    if scale <= 0.02 or alpha <= 0.02:
+        return
+    x0, y0, x1, y1 = box
+    w = max(10, x1 - x0)
+    h = max(10, y1 - y0)
+    pad = 14
+    patch = Image.new("RGBA", (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(patch, "RGBA")
+
+    pd.rounded_rectangle(
+        [pad, pad + 6, pad + w, pad + h + 6],
+        radius=radius,
+        fill=(WARM_SHADOW[0], WARM_SHADOW[1], WARM_SHADOW[2], int(85 * alpha)),
+    )
+    pd.rounded_rectangle(
+        [pad, pad, pad + w, pad + h],
+        radius=radius,
+        fill=(fill[0], fill[1], fill[2], int(246 * alpha)),
+        outline=(outline[0], outline[1], outline[2], int(255 * alpha)),
+        width=outline_width,
+    )
+
+    if abs(scale - 1.0) > 0.01:
+        nw = max(4, int(round(patch.width * scale)))
+        nh = max(4, int(round(patch.height * scale)))
+        patch = patch.resize((nw, nh), Image.Resampling.BICUBIC)
+
+    cx = (x0 + x1) * 0.5
+    cy = (y0 + y1) * 0.5
+    canvas.alpha_composite(patch, dest=(int(round(cx - patch.width * 0.5)), int(round(cy - patch.height * 0.5))))
+
+
+def draw_kids_subtitle(
+    canvas: Image.Image, text: str, alpha_scale: float = 1.0, bottom_margin: int = 16
+) -> None:
+    """Pílula creme #FFFDF5 na borda inferior com borda dourada 3px e Nunito ExtraBold 25pt."""
+    if not text or alpha_scale <= 0.02:
+        return
     draw = ImageDraw.Draw(canvas, "RGBA")
-    font = load_font(bold=True, size=24)
-    max_box_w = 1120
-    pad_x = 26
-    pad_y = 12
-    lines = wrap_text(draw, text, font, max_box_w - 2 * pad_x)
-    line_h = 31
-    max_lw = 0
-    for line in lines:
-        bb = draw.textbbox((0, 0), line, font=font)
-        max_lw = max(max_lw, bb[2] - bb[0])
-    box_w = min(max_box_w, max(440, max_lw + 2 * pad_x))
-    box_h = len(lines) * line_h + 2 * pad_y
+    font = load_font("nunito", 25, weight=800)
+    bb = draw.textbbox((0, 0), text, font=font)
+    tw = bb[2] - bb[0]
+    th = bb[3] - bb[1]
+    pad_x = 28
+    pad_y = 11
+    box_w = min(1160, max(320, tw + 2 * pad_x))
+    box_h = th + 2 * pad_y
     x0 = (WIDTH - box_w) // 2
     y0 = HEIGHT - bottom_margin - box_h
 
-    bg_a = int(208 * alpha_scale)
-    bd_a = int(125 * alpha_scale)
-    tx_a = int(255 * alpha_scale)
+    draw.rounded_rectangle(
+        [x0, y0 + 4, x0 + box_w, y0 + box_h + 4],
+        radius=box_h // 2,
+        fill=(WARM_SHADOW[0], WARM_SHADOW[1], WARM_SHADOW[2], int(65 * alpha_scale)),
+    )
     draw.rounded_rectangle(
         [x0, y0, x0 + box_w, y0 + box_h],
-        radius=16,
-        fill=(10, 16, 30, bg_a),
-        outline=(148, 163, 184, bd_a),
-        width=2,
+        radius=box_h // 2,
+        fill=(CREAM_BG[0], CREAM_BG[1], CREAM_BG[2], int(238 * alpha_scale)),
+        outline=(GOLD[0], GOLD[1], GOLD[2], int(255 * alpha_scale)),
+        width=3,
     )
-    y = y0 + pad_y
-    for line in lines:
-        bb = draw.textbbox((0, 0), line, font=font)
-        tw = bb[2] - bb[0]
-        tx = (WIDTH - tw) // 2
-        draw.text((tx + 1, y + 2), line, font=font, fill=(0, 0, 0, int(180 * alpha_scale)))
-        draw.text((tx, y), line, font=font, fill=(248, 250, 252, tx_a))
-        y += line_h
+    tx = (WIDTH - tw) // 2 - bb[0]
+    ty = y0 + (box_h - th) // 2 - bb[1]
+    draw.text((tx, ty), text, font=font, fill=(BROWN_INK[0], BROWN_INK[1], BROWN_INK[2], int(255 * alpha_scale)))
 
 
-def draw_header_hud(canvas: Image.Image, scene: dict, t: float) -> None:
-    draw = ImageDraw.Draw(canvas, "RGBA")
-    f_badge = load_font(bold=True, size=20)
-    f_formula = load_font(bold=True, size=24)
+def _draw_star(
+    draw: ImageDraw.ImageDraw,
+    cx: float,
+    cy: float,
+    r_outer: float,
+    fill: tuple[int, int, int],
+    alpha: float = 1.0,
+    rot: float = 0.0,
+) -> None:
+    if r_outer <= 1.0 or alpha <= 0.02:
+        return
+    r_inner = r_outer * 0.45
+    pts: list[tuple[float, float]] = []
+    for i in range(10):
+        ang = rot + i * (math.pi / 5.0) - math.pi / 2.0
+        r = r_outer if i % 2 == 0 else r_inner
+        pts.append((cx + math.cos(ang) * r, cy + math.sin(ang) * r))
+    draw.polygon(pts, fill=_rgba(fill, alpha), outline=_rgba(WHITE, alpha))
 
-    pop = ease_out_cubic(t / 0.45)
-    y_off = int((1.0 - pop) * -18)
 
-    badge_txt = scene["badge"]
-    bb = draw.textbbox((0, 0), badge_txt, font=f_badge)
-    bw = (bb[2] - bb[0]) + 34
-    bh = (bb[3] - bb[1]) + 18
-    draw.rounded_rectangle(
-        [28, 20 + y_off, 28 + bw, 20 + y_off + bh],
-        radius=15,
-        fill=(15, 23, 42, int(210 * pop)),
-        outline=(56, 189, 248, int(230 * pop)),
-        width=2,
+def _draw_medallion(
+    canvas: Image.Image,
+    cx: float,
+    cy: float,
+    r: int,
+    label: str,
+    text_color: tuple[int, int, int],
+    border_color: tuple[int, int, int] = GOLD,
+    scale: float = 1.0,
+    alpha: float = 1.0,
+    font_size: int = 38,
+) -> None:
+    if scale <= 0.02 or alpha <= 0.02:
+        return
+    pad = 12
+    size = (r + pad) * 2
+    patch = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(patch, "RGBA")
+    c = size // 2
+    pd.ellipse(
+        [c - r, c - r + 5, c + r, c + r + 5],
+        fill=(WARM_SHADOW[0], WARM_SHADOW[1], WARM_SHADOW[2], int(95 * alpha)),
     )
-    draw.text((45, 26 + y_off), badge_txt, font=f_badge, fill=(125, 211, 252, int(255 * pop)))
-
-    formula_txt = scene["formula"]
-    fb = draw.textbbox((0, 0), formula_txt, font=f_formula)
-    fw = (fb[2] - fb[0]) + 38
-    fh = (fb[3] - fb[1]) + 20
-    fx0 = WIDTH - 28 - fw
-    is_beat = scene.get("music_style") == "beat67"
-    border_col = (244, 114, 182, int(235 * pop)) if is_beat else (251, 191, 36, int(230 * pop))
-    text_col = (254, 240, 138, int(255 * pop))
-    draw.rounded_rectangle(
-        [fx0, 18 + y_off, fx0 + fw, 18 + y_off + fh],
-        radius=15,
-        fill=(15, 23, 42, int(215 * pop)),
-        outline=border_col,
-        width=2,
+    pd.ellipse(
+        [c - r, c - r, c + r, c + r],
+        fill=(CREAM_BG[0], CREAM_BG[1], CREAM_BG[2], int(250 * alpha)),
+        outline=(border_color[0], border_color[1], border_color[2], int(255 * alpha)),
+        width=5,
     )
-    draw.text((fx0 + 19, 25 + y_off), formula_txt, font=f_formula, fill=text_col)
+    f = load_font("baloo", font_size, weight=800)
+    bb = pd.textbbox((0, 0), label, font=f)
+    tx = c - (bb[2] - bb[0]) * 0.5 - bb[0]
+    ty = c - (bb[3] - bb[1]) * 0.5 - bb[1]
+    pd.text((tx, ty), label, font=f, fill=_rgba(text_color, alpha))
+
+    if abs(scale - 1.0) > 0.01:
+        ns = max(4, int(round(size * scale)))
+        patch = patch.resize((ns, ns), Image.Resampling.BICUBIC)
+
+    canvas.alpha_composite(patch, dest=(int(round(cx - patch.width * 0.5)), int(round(cy - patch.height * 0.5))))
 
 
-def draw_apple(draw: ImageDraw.ImageDraw, cx: int, cy: int, r: int, alpha: int = 255) -> None:
-    draw.ellipse([cx - r, cy - r + 2, cx + r, cy + r + 2], fill=(220, 38, 38, alpha))
-    draw.ellipse(
-        [cx - r // 2, cy - r // 2, cx, cy],
-        fill=(252, 165, 165, int(alpha * 0.6)),
-    )
-    draw.rectangle([cx - 1, cy - r - 4, cx + 2, cy - r + 3], fill=(120, 53, 15, alpha))
-    draw.ellipse([cx + 1, cy - r - 5, cx + 8, cy - r], fill=(34, 197, 94, alpha))
+def _draw_numberblocks_eq(canvas: Image.Image, center: tuple[float, float], scale: float, alpha: float) -> None:
+    """Desenha '3 × 4 = 12' solto colorido estilo Numberblocks com contorno branco."""
+    tokens = [
+        ("3", CORAL, -3.5),
+        ("×", GOLD, 0.0),
+        ("4", BLUE, 3.0),
+        ("=", GOLD, 0.0),
+        ("12", GREEN, -2.5),
+    ]
+    font = load_font("baloo", 58, weight=800)
+    dummy = ImageDraw.Draw(canvas)
+    widths = [dummy.textbbox((0, 0), txt, font=font)[2] - dummy.textbbox((0, 0), txt, font=font)[0] for txt, _, _ in tokens]
+    gap = 14
+    total_w = sum(widths) + gap * (len(tokens) - 1)
+    x_cur = center[0] - total_w * 0.5
+    for (txt, col, ang), w in zip(tokens, widths):
+        draw_sticker_text(
+            canvas,
+            (x_cur + w * 0.5, center[1]),
+            txt,
+            font=font,
+            fill=col,
+            stroke_width=10,
+            scale=scale,
+            angle=ang,
+            alpha=alpha,
+        )
+        x_cur += w + gap
 
 
-def draw_scene_graphics(canvas: Image.Image, scene: dict, t: float, dur: float) -> None:
+def draw_scene_graphics(
+    canvas: Image.Image,
+    scene: dict,
+    t: float,
+    dur: float,
+    cue_times: dict[str, float],
+) -> None:
     vtype = scene.get("visual_type", "intro")
     draw = ImageDraw.Draw(canvas, "RGBA")
-    p = clamp01(t / max(0.1, dur))
 
     if vtype == "intro":
-        f_title = load_font(bold=True, size=22)
-        items = [
-            ("Cestas", (239, 68, 68)),
-            ("Tarta", (245, 158, 11)),
-            ("Canción 67", (236, 72, 153)),
-            ("Saltos rana", (34, 197, 94)),
-        ]
-        card_w = 185
-        gap = 16
-        total_w = len(items) * card_w + (len(items) - 1) * gap
-        x_start = (WIDTH - total_w) // 2
-        y_base = 530
-        for idx, (label, col) in enumerate(items):
-            enter = ease_out_cubic((t - (0.6 + idx * 0.55)) / 0.45)
-            if enter <= 0.01:
-                continue
-            bob = int(math.sin(t * 2.8 + idx) * 4 * enter)
-            x0 = x_start + idx * (card_w + gap)
-            y0 = y_base + int((1.0 - enter) * 24) + bob
-            draw.rounded_rectangle(
-                [x0, y0, x0 + card_w, y0 + 50],
-                radius=14,
-                fill=(15, 23, 42, int(215 * enter)),
-                outline=(col[0], col[1], col[2], int(235 * enter)),
-                width=2,
-            )
-            bb = draw.textbbox((0, 0), label, font=f_title)
-            tw = bb[2] - bb[0]
-            draw.text(
-                (x0 + (card_w - tw) // 2, y0 + 11),
-                label,
+        vis, sc, al = pop_anim(t, cue_times.get("title_in", 0.0))
+        if vis:
+            bob = math.sin(t * 2.6) * 3.0
+            f_title = load_font("baloo", 52, weight=800)
+            draw_sticker_text(
+                canvas,
+                (640, 74 + bob),
+                "¡El secreto de multiplicar!",
                 font=f_title,
-                fill=(248, 250, 252, int(255 * enter)),
+                fill=GOLD,
+                stroke_width=10,
+                scale=sc,
+                angle=-1.2,
+                alpha=al,
             )
+            t_sp = cue_times.get("sparkles", 2.0)
+            spark_boost = 1.25 if t >= t_sp else 1.0
+            stars = [
+                (205, 62, 16, SUNNY, 0.0),
+                (245, 96, 11, PINK, 0.6),
+                (1075, 62, 16, SUNNY, 1.1),
+                (1035, 96, 11, SKY, 1.7),
+            ]
+            for sx, sy, sr, scol, ph in stars:
+                twinkle = 0.75 + 0.25 * math.sin(t * 5.2 + ph)
+                _draw_star(draw, sx, sy + bob, sr * sc * spark_boost * twinkle, scol, alpha=al, rot=t * 0.8 + ph)
 
     elif vtype == "cestas":
-        f_num = load_font(bold=True, size=32)
-        f_sub = load_font(bold=True, size=24)
-        # 3 cestas vetoriais no canto inferior acima da legenda
-        y_panel = 445
-        panel_w = 880
-        px0 = (WIDTH - panel_w) // 2
-        panel_a = int(195 * ease_out_cubic(t / 0.5))
-        draw.rounded_rectangle(
-            [px0, y_panel, px0 + panel_w, y_panel + 148],
-            radius=20,
-            fill=(15, 23, 42, panel_a),
-            outline=(251, 191, 36, min(220, panel_a + 20)),
-            width=2,
-        )
-        for i in range(3):
-            ent = ease_out_cubic((t - (0.5 + i * 0.8)) / 0.45)
-            if ent <= 0.01:
-                continue
-            cx = px0 + 145 + i * 210
-            cy = y_panel + 58
-            a = int(255 * ent)
-            # Cesta estilizada
-            draw.rounded_rectangle(
-                [cx - 64, cy - 10, cx + 64, cy + 36],
-                radius=12,
-                fill=(180, 110, 48, a),
-                outline=(245, 198, 120, a),
-                width=2,
-            )
-            for m in range(4):
-                ax = cx - 42 + m * 28
-                draw_apple(draw, ax, cy - 16, 11, alpha=a)
-            lbl = "4"
-            bb = draw.textbbox((0, 0), lbl, font=f_sub)
-            draw.text((cx - (bb[2] - bb[0]) // 2, cy + 42), lbl, font=f_sub, fill=(253, 224, 71, a))
-            if i < 2 and p > 0.25:
-                draw.text((cx + 95, cy + 2), "+", font=f_num, fill=(148, 163, 184, a))
+        f_plus = load_font("baloo", 44, weight=800)
+        f_q = load_font("baloo", 78, weight=800)
+        f_card = load_font("baloo", 38, weight=800)
 
-        # Transição 4+4+4=12 -> 3×4=12 à direita do painel
-        eq_x = px0 + 695
-        if p < 0.58:
-            ent_sum = ease_out_cubic((t - 3.0) / 0.5)
-            if ent_sum > 0.02:
-                draw.text((eq_x, y_panel + 30), "= 12", font=f_num, fill=(134, 239, 172, int(255 * ent_sum)))
-                draw.text((eq_x - 24, y_panel + 76), "4 + 4 + 4", font=f_sub, fill=(226, 232, 240, int(255 * ent_sum)))
-        else:
-            ent_mul = ease_out_cubic((p - 0.58) / 0.12)
-            pulse = 1.0 + 0.06 * math.sin(t * 6.0)
-            draw.rounded_rectangle(
-                [eq_x - 36, y_panel + 22, px0 + panel_w - 18, y_panel + 126],
-                radius=14,
-                fill=(30, 58, 138, int(215 * ent_mul)),
-                outline=(56, 189, 248, int(245 * ent_mul)),
-                width=2,
-            )
-            draw.text(
-                (eq_x - 16, y_panel + 34),
-                "Atajo:",
-                font=load_font(bold=False, size=19),
-                fill=(186, 230, 253, int(255 * ent_mul)),
-            )
-            draw.text(
-                (eq_x - 18, y_panel + 62 + int((pulse - 1.0) * -20)),
-                "3 x 4 = 12",
-                font=f_num,
-                fill=(253, 224, 71, int(255 * ent_mul)),
-            )
+        baskets = [
+            ("basket1", 318, None),
+            ("basket2", 635, 476),
+            ("basket3", 938, 786),
+        ]
+        for cue_k, bx, plus_x in baskets:
+            vis, sc, al = pop_anim(t, cue_times.get(cue_k))
+            if vis:
+                if plus_x is not None:
+                    draw_sticker_text(canvas, (plus_x, 428), "+", font=f_plus, fill=SUNNY, stroke_width=8, scale=sc, alpha=al)
+                _draw_medallion(canvas, bx, 428, 34, "4", BLUE, border_color=GOLD, scale=sc, alpha=al, font_size=38)
+
+        t_ask = cue_times.get("ask_sum")
+        t_r12 = cue_times.get("reveal_12")
+        t_mul = cue_times.get("reveal_mul")
+
+        if t_ask is not None and t >= t_ask and (t_r12 is None or t < t_r12):
+            _, sc, al = pop_anim(t, t_ask)
+            jump = abs(math.sin(t * 5.5)) * -12.0
+            draw_sticker_text(canvas, (985, 95 + jump), "?", font=f_q, fill=PINK, stroke_width=10, scale=sc, angle=4.0, alpha=al)
+
+        if t_r12 is not None and t >= t_r12 and (t_mul is None or t < t_mul):
+            _, sc, al = pop_anim(t, t_r12)
+            draw_pastel_card(canvas, (805, 50, 1125, 134), outline=GOLD, radius=30, scale=sc, alpha=al)
+            draw_sticker_text(canvas, (965, 92), "4 + 4 + 4 = 12", font=f_card, fill=BLUE, stroke_width=0, scale=sc, alpha=al)
+
+        if t_mul is not None and t >= t_mul:
+            _, sc, al = pop_anim(t, t_mul)
+            bob = math.sin((t - t_mul) * 3.5) * 3.0
+            _draw_numberblocks_eq(canvas, (960, 105 + bob), scale=sc, alpha=al)
 
     elif vtype == "tarta":
-        f_lbl = load_font(bold=True, size=24)
-        f_big = load_font(bold=True, size=30)
-        y_box = 468
-        w_box = 860
-        x0 = (WIDTH - w_box) // 2
-        draw.rounded_rectangle(
-            [x0, y_box, x0 + w_box, y_box + 122],
-            radius=20,
-            fill=(15, 23, 42, 205),
-            outline=(251, 191, 36, 210),
-            width=2,
-        )
-        ent_f = ease_out_cubic((t - 0.8) / 0.6)
-        if ent_f > 0.01:
-            a = int(255 * ent_f)
-            draw.rounded_rectangle(
-                [x0 + 24, y_box + 18, x0 + 340, y_box + 104],
-                radius=14,
-                fill=(30, 41, 59, a),
-                outline=(56, 189, 248, a),
-                width=2,
-            )
-            draw.text((x0 + 46, y_box + 26), "Factores", font=f_lbl, fill=(125, 211, 252, a))
-            draw.text((x0 + 46, y_box + 58), "3  y  4", font=f_big, fill=(248, 250, 252, a))
+        t_fac = cue_times.get("factores")
+        t_tar = cue_times.get("tarta_reveal")
+        t_p12 = cue_times.get("prod_12")
 
-        # Seta animada no centro
-        ent_arr = ease_out_cubic((p - 0.35) / 0.15)
-        if ent_arr > 0.01:
-            a = int(255 * ent_arr)
-            ax0 = x0 + 362
-            ax1 = x0 + 455
-            ay = y_box + 61
-            draw.line([ax0, ay, ax1, ay], fill=(251, 191, 36, a), width=6)
-            draw.polygon([(ax1 + 14, ay), (ax1 - 6, ay - 12), (ax1 - 6, ay + 12)], fill=(251, 191, 36, a))
+        f_lbl = load_font("nunito", 23, weight=800)
+        f_val = load_font("baloo", 44, weight=800)
 
-        ent_p = ease_out_cubic((p - 0.48) / 0.18)
-        if ent_p > 0.01:
-            a = int(255 * ent_p)
-            draw.rounded_rectangle(
-                [x0 + 485, y_box + 18, x0 + w_box - 24, y_box + 104],
-                radius=14,
-                fill=(69, 26, 3, a),
-                outline=(251, 191, 36, a),
-                width=2,
-            )
-            draw.text((x0 + 510, y_box + 26), "Producto", font=f_lbl, fill=(253, 224, 71, a))
-            draw.text((x0 + 510, y_box + 58), "12  (tarta lista)", font=f_big, fill=(254, 249, 195, a))
+        if t_fac is not None and t >= t_fac and (t_tar is None or t < t_tar):
+            _, sc, al = pop_anim(t, t_fac)
+            draw_pastel_card(canvas, (845, 54, 1175, 176), outline=SKY, radius=30, scale=sc, alpha=al)
+            draw_sticker_text(canvas, (1010, 88), "FACTORES:", font=f_lbl, fill=BLUE, stroke_width=0, scale=sc, alpha=al)
+            draw_sticker_text(canvas, (1010, 136), "3 y 4", font=f_val, fill=BROWN_INK, stroke_width=0, scale=sc, alpha=al)
+
+        if t_tar is not None and t >= t_tar:
+            ref_t = t_p12 if (t_p12 is not None and t >= t_p12) else t_tar
+            _, sc, al = pop_anim(t, ref_t)
+            draw_pastel_card(canvas, (845, 54, 1175, 176), outline=GOLD, radius=30, scale=sc, alpha=al)
+            draw_sticker_text(canvas, (1010, 88), "PRODUCTO:", font=f_lbl, fill=GOLD, stroke_width=0, scale=sc, alpha=al)
+            draw_sticker_text(canvas, (1010, 136), "12", font=load_font("baloo", 54, weight=800), fill=CORAL, stroke_width=0, scale=sc, alpha=al)
 
     elif vtype == "sixseven":
-        # Blocos 20 + 20 + 20 + 7 = 67! pulando na batida 116 BPM
         beat_hz = 116.0 / 60.0
-        f_blk = load_font(bold=True, size=34)
-        f_sym = load_font(bold=True, size=30)
-        f_sub = load_font(bold=True, size=24)
+        beat_pulse = 1.0 + 0.045 * abs(math.sin(math.pi * t * beat_hz))
+        f_cube = load_font("baloo", 52, weight=800)
+        f_q = load_font("baloo", 74, weight=800)
+        f_eq = load_font("baloo", 62, weight=800)
+        f_top = load_font("baloo", 40, weight=800)
 
-        y_panel = 450
-        panel_w = 960
-        px0 = (WIDTH - panel_w) // 2
-        draw.rounded_rectangle(
-            [px0, y_panel, px0 + panel_w, y_panel + 142],
-            radius=22,
-            fill=(15, 23, 42, 215),
-            outline=(244, 114, 182, 230),
-            width=3,
-        )
+        cubes = [
+            ("cube_20_1", (248, 245), "20", BLUE, -4.0),
+            ("cube_20_2", (158, 385), "+ 20", SKY, 3.5),
+            ("cube_20_3", (278, 495), "+ 20", CORAL, -3.0),
+            ("cube_7", (1060, 290), "+ 7", GOLD, 4.0),
+        ]
+        for cue_k, pos, txt, col, ang in cubes:
+            vis, sc, al = pop_anim(t, cue_times.get(cue_k))
+            if vis:
+                draw_sticker_text(canvas, pos, txt, font=f_cube, fill=col, stroke_width=9, scale=sc * beat_pulse, angle=ang, alpha=al)
 
-        if p < 0.56:
-            tokens = [
-                ("20", (56, 189, 248)),
-                ("20", (56, 189, 248)),
-                ("20", (56, 189, 248)),
-                ("7", (251, 191, 36)),
-                ("67!", (244, 114, 182)),
-            ]
-            bx = px0 + 36
-            for idx, (val, col) in enumerate(tokens):
-                ent = ease_out_cubic((t - idx * 0.45) / 0.35)
-                if ent <= 0.01:
-                    continue
-                beat_bounce = int(abs(math.sin(math.pi * t * beat_hz + idx * 0.55)) * -12 * ent)
-                bw = 110 if val != "67!" else 135
-                by = y_panel + 36 + beat_bounce
-                a = int(255 * ent)
-                draw.rounded_rectangle(
-                    [bx, by, bx + bw, by + 68],
-                    radius=16,
-                    fill=(30, 41, 59, a),
-                    outline=(col[0], col[1], col[2], a),
-                    width=3,
-                )
-                bb = draw.textbbox((0, 0), val, font=f_blk)
-                draw.text(
-                    (bx + (bw - (bb[2] - bb[0])) // 2, by + 11),
-                    val,
-                    font=f_blk,
-                    fill=(248, 250, 252, a),
-                )
-                if idx < 3:
-                    draw.text((bx + bw + 14, y_panel + 52), "+", font=f_sym, fill=(226, 232, 240, a))
-                elif idx == 3:
-                    draw.text((bx + bw + 14, y_panel + 52), "=", font=f_sym, fill=(253, 224, 71, a))
-                bx += bw + 56
-        elif p < 0.78:
-            ent = ease_out_cubic((p - 0.56) / 0.1)
-            a = int(255 * ent)
-            bounce = int(abs(math.sin(math.pi * t * beat_hz)) * -8)
-            draw.rounded_rectangle(
-                [px0 + 90, y_panel + 28 + bounce, px0 + 490, y_panel + 112 + bounce],
-                radius=16,
-                fill=(30, 58, 138, a),
-                outline=(56, 189, 248, a),
-                width=3,
-            )
-            draw.text((px0 + 142, y_panel + 46 + bounce), "3 x 20 = 60", font=f_blk, fill=(248, 250, 252, a))
-            draw.text((px0 + 535, y_panel + 52), "y luego + 7...", font=f_sub, fill=(253, 224, 71, a))
-        else:
-            ent = ease_out_cubic((p - 0.78) / 0.1)
-            a = int(255 * ent)
-            bounce = int(abs(math.sin(math.pi * t * beat_hz)) * -10)
-            draw.rounded_rectangle(
-                [px0 + 160, y_panel + 24 + bounce, px0 + panel_w - 160, y_panel + 116 + bounce],
-                radius=18,
-                fill=(80, 7, 36, a),
-                outline=(244, 114, 182, a),
-                width=3,
-            )
-            msg = "3 x 20 + 7 = 67!"
-            bb = draw.textbbox((0, 0), msg, font=f_blk)
-            draw.text(
-                (px0 + (panel_w - (bb[2] - bb[0])) // 2, y_panel + 46 + bounce),
-                msg,
-                font=f_blk,
-                fill=(254, 240, 138, a),
-            )
+        t_c7 = cue_times.get("cube_7")
+        t_r67 = cue_times.get("reveal_67")
+        t_grp = cue_times.get("group_3x20")
+        t_fin = cue_times.get("final_67")
+
+        if t_c7 is not None and t >= t_c7 and (t_r67 is None or t < t_r67):
+            _, sc, al = pop_anim(t, t_c7)
+            jump = abs(math.sin(t * 6.0)) * -10.0
+            draw_sticker_text(canvas, (1060, 150 + jump), "?", font=f_q, fill=PINK, stroke_width=10, scale=sc, angle=4.0, alpha=al)
+
+        if t_r67 is not None and t >= t_r67:
+            _, sc, al = pop_anim(t, t_r67)
+            draw_sticker_text(canvas, (1040, 135), "= 67!", font=f_eq, fill=PINK, stroke_width=10, scale=sc * beat_pulse, angle=-3.0, alpha=al)
+
+        if t_grp is not None and t >= t_grp:
+            if t_fin is not None and t >= t_fin:
+                _, sc, al = pop_anim(t, t_fin)
+                draw_pastel_card(canvas, (430, 32, 850, 116), outline=PINK, radius=30, scale=sc, alpha=al)
+                draw_sticker_text(canvas, (640, 74), "3 × 20 + 7 = 67!", font=f_top, fill=PINK, stroke_width=0, scale=sc, alpha=al)
+            else:
+                _, sc, al = pop_anim(t, t_grp)
+                draw_pastel_card(canvas, (455, 32, 825, 116), outline=BLUE, radius=30, scale=sc, alpha=al)
+                draw_sticker_text(canvas, (640, 74), "3 × 20 = 60", font=f_top, fill=BLUE, stroke_width=0, scale=sc, alpha=al)
 
     elif vtype == "rana":
-        f_lbl = load_font(bold=True, size=24)
-        f_big = load_font(bold=True, size=30)
-        y_box = 456
-        w_box = 900
-        x0 = (WIDTH - w_box) // 2
-        draw.rounded_rectangle(
-            [x0, y_box, x0 + w_box, y_box + 136],
-            radius=20,
-            fill=(15, 23, 42, 210),
-            outline=(74, 222, 128, 220),
-            width=2,
-        )
-        if p < 0.45:
-            ent = ease_out_cubic((t - 0.6) / 0.5)
-            a = int(255 * ent)
-            draw.text((x0 + 48, y_box + 22), "x 2 = DOBLE", font=f_big, fill=(134, 239, 172, a))
-            draw.text((x0 + 48, y_box + 68), "Ejemplo:  2 + 2 = 4", font=f_lbl, fill=(226, 232, 240, a))
-            # Arcos simples de salto doble
-            arc_p = clamp01((t - 1.4) / 2.2)
-            base_y = y_box + 96
-            for idx, (ax0, ax1) in enumerate([(x0 + 460, x0 + 620), (x0 + 620, x0 + 780)]):
-                if arc_p > idx * 0.45:
-                    draw.arc([ax0, base_y - 68, ax1, base_y + 18], start=180, end=360, fill=(74, 222, 128, a), width=4)
-                    draw.ellipse([ax1 - 8, base_y - 24, ax1 + 8, base_y - 8], fill=(253, 224, 71, a))
-        else:
-            ent = ease_out_cubic((p - 0.45) / 0.12)
-            a = int(255 * ent)
-            draw.text((x0 + 42, y_box + 18), "x 5 = Dedos de la mano", font=f_lbl, fill=(134, 239, 172, a))
-            pts = [(x0 + 130, "0"), (x0 + 340, "5"), (x0 + 550, "10"), (x0 + 760, "15")]
-            line_y = y_box + 100
-            draw.line([pts[0][0], line_y, pts[-1][0], line_y], fill=(100, 116, 139, a), width=4)
-            step_p = clamp01((p - 0.50) / 0.35)
-            for idx in range(3):
-                if step_p > idx * 0.30:
-                    sx0, _ = pts[idx]
-                    sx1, _ = pts[idx + 1]
-                    draw.arc([sx0, line_y - 62, sx1, line_y + 12], start=180, end=360, fill=(74, 222, 128, a), width=4)
-            for idx, (px, lbl) in enumerate(pts):
-                active = idx == 0 or step_p >= (idx - 1) * 0.30
-                col = (253, 224, 71, a) if active else (148, 163, 184, int(a * 0.5))
-                draw.ellipse([px - 10, line_y - 10, px + 10, line_y + 10], fill=col)
-                bb = draw.textbbox((0, 0), lbl, font=f_lbl)
-                draw.text((px - (bb[2] - bb[0]) // 2, line_y - 44), lbl, font=f_lbl, fill=col)
+        t_dob = cue_times.get("doble")
+        t_hand = cue_times.get("hand_show")
+        t_j5 = cue_times.get("jump_5")
+        t_j10 = cue_times.get("jump_10")
+        t_j15 = cue_times.get("jump_15")
+
+        if t_dob is not None and t >= t_dob and (t_hand is None or t < t_hand):
+            _, sc, al = pop_anim(t, t_dob)
+            draw_pastel_card(canvas, (65, 42, 465, 168), outline=GREEN, radius=30, scale=sc, alpha=al)
+            draw_sticker_text(canvas, (265, 82), "× 2 = DOBLE", font=load_font("baloo", 34, weight=800), fill=GREEN, stroke_width=0, scale=sc, alpha=al)
+            draw_sticker_text(canvas, (265, 130), "2 + 2 = 4", font=load_font("baloo", 36, weight=800), fill=BROWN_INK, stroke_width=0, scale=sc, alpha=al)
+
+        if t_j5 is not None and t >= t_j5:
+            _, card_sc, card_al = pop_anim(t, t_j5)
+            draw_pastel_card(canvas, (760, 38, 1240, 215), outline=GREEN, radius=30, scale=card_sc, alpha=card_al)
+            f_hdr = load_font("baloo", 25, weight=800)
+            hdr_txt = "3 × 5 = 15!" if (t_j15 is not None and t >= t_j15) else "× 5 · Dedos de la mano"
+            hdr_col = CORAL if (t_j15 is not None and t >= t_j15) else GREEN
+            draw_sticker_text(canvas, (1000, 64), hdr_txt, font=f_hdr, fill=hdr_col, stroke_width=0, scale=card_sc, alpha=card_al)
+
+            # Arcos em y=95..140 e medalhões em y=152 (x = 845, 1000, 1155)
+            steps = [
+                ("jump_5", 790, 845, "5", BLUE, GOLD),
+                ("jump_10", 845, 1000, "10", BLUE, GOLD),
+                ("jump_15", 1000, 1155, "15", CORAL, PINK),
+            ]
+            for ck, ax0, ax1, lbl, tcol, bcol in steps:
+                vis, sc, al = pop_anim(t, cue_times.get(ck))
+                if vis:
+                    draw.arc([ax0, 95, ax1, 165], start=180, end=360, fill=_rgba(GREEN, al), width=5)
+                    _draw_medallion(canvas, ax1, 152, 24, lbl, tcol, border_color=bcol, scale=sc, alpha=al, font_size=28)
 
     elif vtype == "outro":
-        # Confetes suaves animados + 4 cartões resumo
-        colors = [(56, 189, 248), (251, 191, 36), (244, 114, 182), (74, 222, 128)]
-        for i in range(22):
-            cx = (i * 61 + int(t * (26 + (i % 5) * 8))) % WIDTH
-            cy = (i * 97 + int(t * (85 + (i % 4) * 22))) % 520
-            c = colors[i % len(colors)]
-            draw.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=(c[0], c[1], c[2], 190))
-
-        f_card = load_font(bold=True, size=20)
-        cards = [
-            ("1. Cestas 3 x 4", (239, 68, 68)),
-            ("2. Tarta: Producto", (251, 191, 36)),
-            ("3. Canción del 67", (244, 114, 182)),
-            ("4. Saltos de rana", (74, 222, 128)),
-        ]
-        cw = 228
-        gap = 16
-        x_start = (WIDTH - (len(cards) * cw + (len(cards) - 1) * gap)) // 2
-        for idx, (label, col) in enumerate(cards):
-            ent = ease_out_cubic((t - (0.4 + idx * 0.45)) / 0.4)
-            if ent <= 0.01:
-                continue
-            x0 = x_start + idx * (cw + gap)
-            y0 = 515 + int((1.0 - ent) * 22)
-            a = int(255 * ent)
-            draw.rounded_rectangle(
-                [x0, y0, x0 + cw, y0 + 52],
-                radius=14,
-                fill=(15, 23, 42, int(220 * ent)),
-                outline=(col[0], col[1], col[2], a),
-                width=2,
+        t_cel = cue_times.get("celebrate", 0.0)
+        vis, sc, al = pop_anim(t, t_cel)
+        if vis:
+            bob = math.sin(t * 3.0) * 3.0
+            draw_sticker_text(
+                canvas,
+                (640, 66 + bob),
+                "¡Bravo, Maitê!",
+                font=load_font("baloo", 58, weight=800),
+                fill=CORAL,
+                stroke_width=10,
+                scale=sc,
+                angle=-1.5,
+                alpha=al,
             )
-            bb = draw.textbbox((0, 0), label, font=f_card)
-            draw.text((x0 + (cw - (bb[2] - bb[0])) // 2, y0 + 13), label, font=f_card, fill=(248, 250, 252, a))
+
+        # Confetes pastéis suaves
+        confetti_cols = [SUNNY, PINK, SKY, GREEN, PURPLE]
+        for i in range(20):
+            cx = (i * 67 + int(t * (22 + (i % 5) * 7))) % WIDTH
+            cy = (i * 89 + int(t * (70 + (i % 4) * 18))) % 560
+            col = confetti_cols[i % len(confetti_cols)]
+            draw.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=_rgba(col, 0.85))
+
+        # 4 mini-adesivos nas laterais (140, 230/340) e (1140, 230/340)
+        stickers = [
+            (140, 230, "1. Cestas 3×4", CORAL, 0.35),
+            (140, 340, "2. Tarta = 12", GOLD, 0.65),
+            (1140, 230, "3. Canción 67", PINK, 0.95),
+            (1140, 340, "4. Rana × 5", GREEN, 1.25),
+        ]
+        f_mini = load_font("baloo", 23, weight=800)
+        for sx, sy, lbl, col, delay in stickers:
+            v, msc, mal = pop_anim(t, t_cel + delay)
+            if v:
+                draw_pastel_card(canvas, (sx - 108, sy - 34, sx + 108, sy + 34), outline=col, radius=24, scale=msc, alpha=mal)
+                draw_sticker_text(canvas, (sx, sy), lbl, font=f_mini, fill=col, stroke_width=0, scale=msc, alpha=mal)
 
 
 def _prep_ken_burns_source(img_path: Path) -> Image.Image:
     with Image.open(img_path) as raw:
         im = raw.convert("RGB")
-    target_w = int(WIDTH * 1.12)
-    target_h = int(HEIGHT * 1.12)
-    scale = max(target_w / im.width, target_h / im.height)
-    nw = max(target_w, int(round(im.width * scale)))
-    nh = max(target_h, int(round(im.height * scale)))
+    scale = max(WIDTH / im.width, HEIGHT / im.height)
+    nw = max(WIDTH, int(round(im.width * scale)))
+    nh = max(HEIGHT, int(round(im.height * scale)))
     im = im.resize((nw, nh), Image.Resampling.LANCZOS)
-    left = (nw - target_w) // 2
-    top = (nh - target_h) // 2
-    return im.crop((left, top, left + target_w, top + target_h))
+    left = (nw - WIDTH) // 2
+    top = (nh - HEIGHT) // 2
+    return im.crop((left, top, left + WIDTH, top + HEIGHT))
 
 
-def _sample_ken_burns(src: Image.Image, prog: float, zoom_in: bool = True, pan_dir: int = 1) -> Image.Image:
+def _sample_ken_burns(src: Image.Image, prog: float, zoom_in: bool = True) -> Image.Image:
+    """Respiração centrada suave (1.00 -> 1.02) preservando alinhamento exato com ilustrações."""
     sw, sh = src.size
     e = ease_in_out(prog)
-    zoom = (1.0 + 0.08 * e) if zoom_in else (1.08 - 0.08 * e)
+    zoom = (1.0 + 0.02 * e) if zoom_in else (1.02 - 0.02 * e)
     win_w = sw / zoom
     win_h = sh / zoom
-    # Mantém 16:9 exato
-    if win_w / win_h > WIDTH / HEIGHT:
-        win_w = win_h * (WIDTH / HEIGHT)
-    else:
-        win_h = win_w * (HEIGHT / WIDTH)
-
-    slack_x = max(0.0, sw - win_w)
-    slack_y = max(0.0, sh - win_h)
-    cx = sw * 0.5 + pan_dir * (e - 0.5) * slack_x * 0.65
-    cy = sh * 0.5 - (e - 0.5) * slack_y * 0.45
-    x0 = max(0.0, min(sw - win_w, cx - win_w * 0.5))
-    y0 = max(0.0, min(sh - win_h, cy - win_h * 0.5))
+    x0 = (sw - win_w) * 0.5
+    y0 = (sh - win_h) * 0.5
     return src.transform(
         (WIDTH, HEIGHT),
         Image.Transform.EXTENT,
@@ -715,19 +867,28 @@ def _sample_ken_burns(src: Image.Image, prog: float, zoom_in: bool = True, pan_d
     )
 
 
-def create_flow_overlay(scene: dict, out_png: Path) -> Path:
+def create_flow_overlay(scene: dict, subtitle_text: str, out_png: Path) -> Path:
     img = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-    draw_header_hud(img, scene, t=1.0)
-    draw_subtitle_box(img, scene["narration"])
+    draw_kids_subtitle(img, subtitle_text)
     img.save(out_png, "PNG")
     return out_png
 
 
 def render_flow_scene(
-    clip_path: Path, scene: dict, audio_path: Path, scene_dur: float, out_mp4: Path
+    clip_path: Path,
+    scene: dict,
+    audio_path: Path,
+    scene_dur: float,
+    out_mp4: Path,
+    subtitle_timeline: list[tuple[float, float, str]] | None = None,
 ) -> None:
     overlay_png = TMP_DIR / f"{scene['id']}_overlay.png"
-    create_flow_overlay(scene, overlay_png)
+    first_sub = (
+        subtitle_timeline[0][2]
+        if subtitle_timeline
+        else (scene.get("segments", [{}])[0].get("subtitle") or scene.get("title", ""))
+    )
+    create_flow_overlay(scene, first_sub, overlay_png)
     fade_out_st = max(0.0, scene_dur - 0.25)
     vf = (
         f"[0:v]scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,"
@@ -781,14 +942,20 @@ def render_flow_scene(
 def render_animated_scene(
     scene: dict,
     audio_path: Path,
-    audio_dur: float,
     scene_dur: float,
     out_mp4: Path,
     scene_index: int = 0,
+    cue_times: dict[str, float] | None = None,
+    subtitle_timeline: list[tuple[float, float, str]] | None = None,
 ) -> str:
+    if cue_times is None or subtitle_timeline is None:
+        syn_cues, syn_subs = synthetic_timelines_for_test(scene, scene_dur)
+        cue_times = cue_times or syn_cues
+        subtitle_timeline = subtitle_timeline or syn_subs
+
     clip_path = CLIPS_DIR / f"{scene['id']}.mp4"
     if clip_path.exists():
-        render_flow_scene(clip_path, scene, audio_path, scene_dur, out_mp4)
+        render_flow_scene(clip_path, scene, audio_path, scene_dur, out_mp4, subtitle_timeline=subtitle_timeline)
         return "flow"
 
     img_names = scene.get("images") or []
@@ -796,7 +963,6 @@ def render_animated_scene(
         raise FileNotFoundError(f"Nenhuma imagem configurada para {scene['id']}")
     sources = [_prep_ken_burns_source(ILUST_DIR / name) for name in img_names]
 
-    sub_timeline = split_subtitle_phrases(scene["narration"], audio_dur)
     total_frames = max(1, int(round(scene_dur * FPS)))
     fade_out_st = max(0.0, scene_dur - 0.25)
 
@@ -846,6 +1012,11 @@ def render_animated_scene(
         str(out_mp4),
     ]
 
+    # Crossfade de 0.4s sincronizado com cue da cena (cena3 -> tarta_reveal, cena5 -> hand_show)
+    switch_cue = "tarta_reveal" if scene["id"] == "cena3" else ("hand_show" if scene["id"] == "cena5" else None)
+    switch_t = cue_times.get(switch_cue, scene_dur * 0.50) if switch_cue else scene_dur * 0.50
+    xfade_d = 0.40
+
     ffmpeg_log = TMP_DIR / f"{scene['id']}_ffmpeg.log"
     with ffmpeg_log.open("wb") as log_f:
         proc = subprocess.Popen(
@@ -856,37 +1027,32 @@ def render_animated_scene(
         )
         assert proc.stdin is not None
 
-        pan_dir = 1 if scene_index % 2 == 0 else -1
-        switch_t = scene_dur * 0.50
-        xfade_d = 0.45
-
         try:
             for frame_idx in range(total_frames):
                 t = frame_idx / FPS
                 prog = t / max(0.01, scene_dur)
 
                 if len(sources) == 1:
-                    frame_rgb = _sample_ken_burns(sources[0], prog, zoom_in=(scene_index % 2 == 0), pan_dir=pan_dir)
+                    frame_rgb = _sample_ken_burns(sources[0], prog, zoom_in=(scene_index % 2 == 0))
                 else:
-                    half_start = max(0.0, switch_t - xfade_d * 0.5)
-                    half_end = min(scene_dur, switch_t + xfade_d * 0.5)
+                    half_start = max(0.0, switch_t)
+                    half_end = min(scene_dur, half_start + xfade_d)
                     if t <= half_start:
-                        frame_rgb = _sample_ken_burns(sources[0], clamp01(t / max(0.1, half_end)), zoom_in=True, pan_dir=pan_dir)
+                        frame_rgb = _sample_ken_burns(sources[0], clamp01(t / max(0.1, half_end)), zoom_in=True)
                     elif t >= half_end:
                         rem = max(0.1, scene_dur - half_start)
-                        frame_rgb = _sample_ken_burns(sources[1], clamp01((t - half_start) / rem), zoom_in=False, pan_dir=-pan_dir)
+                        frame_rgb = _sample_ken_burns(sources[1], clamp01((t - half_start) / rem), zoom_in=False)
                     else:
                         alpha = ease_in_out((t - half_start) / max(0.01, xfade_d))
-                        f0 = _sample_ken_burns(sources[0], clamp01(t / max(0.1, half_end)), zoom_in=True, pan_dir=pan_dir)
+                        f0 = _sample_ken_burns(sources[0], clamp01(t / max(0.1, half_end)), zoom_in=True)
                         rem = max(0.1, scene_dur - half_start)
-                        f1 = _sample_ken_burns(sources[1], clamp01((t - half_start) / rem), zoom_in=False, pan_dir=-pan_dir)
+                        f1 = _sample_ken_burns(sources[1], clamp01((t - half_start) / rem), zoom_in=False)
                         frame_rgb = Image.blend(f0, f1, alpha)
 
                 canvas = frame_rgb.convert("RGBA")
-                draw_header_hud(canvas, scene, t)
-                draw_scene_graphics(canvas, scene, t, scene_dur)
-                sub_txt, sub_alpha = active_subtitle(sub_timeline, t)
-                draw_subtitle_box(canvas, sub_txt, alpha_scale=sub_alpha)
+                draw_scene_graphics(canvas, scene, t, scene_dur, cue_times)
+                sub_txt, sub_alpha = active_subtitle(subtitle_timeline, t)
+                draw_kids_subtitle(canvas, sub_txt, alpha_scale=sub_alpha, bottom_margin=16)
 
                 proc.stdin.write(canvas.convert("RGB").tobytes())
             proc.stdin.close()
@@ -904,16 +1070,15 @@ def render_animated_scene(
 def _synth_chord_bed(t: np.ndarray, bpm: float) -> np.ndarray:
     """Progressão suave C - G - Am - F a 104 BPM com timbres quentes."""
     chords = [
-        (261.63, 329.63, 392.00, 130.81),  # C
-        (196.00, 246.94, 293.66, 98.00),   # G
-        (220.00, 261.63, 329.63, 110.00),  # Am
-        (174.61, 220.00, 261.63, 87.31),   # F
+        (261.63, 329.63, 392.00, 130.81),
+        (196.00, 246.94, 293.66, 98.00),
+        (220.00, 261.63, 329.63, 110.00),
+        (174.61, 220.00, 261.63, 87.31),
     ]
     beat_dur = 60.0 / bpm
     bar_dur = beat_dur * 4.0
     out = np.zeros_like(t)
 
-    # Pad suave por compasso
     bar_idx = np.floor(t / bar_dur).astype(int) % len(chords)
     bar_local = np.mod(t, bar_dur) / bar_dur
     pad_env = np.sin(np.pi * np.clip(bar_local, 0.0, 1.0)) ** 0.35
@@ -931,7 +1096,6 @@ def _synth_chord_bed(t: np.ndarray, bpm: float) -> np.ndarray:
         )
         out[mask] += chord_sig * pad_env[mask]
 
-    # Marimba leve em colcheias (2 notas por batida)
     eighth_dur = beat_dur * 0.5
     step_idx = np.floor(t / eighth_dur).astype(int)
     step_local = np.mod(t, eighth_dur)
@@ -959,13 +1123,11 @@ def _synth_beat67(t: np.ndarray, bpm: float = 116.0) -> np.ndarray:
 
     out = np.zeros_like(t)
 
-    # Bumbo nos tempos 1 e 3
     kick_mask = (beat_idx == 0) | (beat_idx == 2)
     kt = beat_local[kick_mask]
     kick_freq = 55.0 + 95.0 * np.exp(-kt * 28.0)
     out[kick_mask] += 0.45 * np.sin(2 * np.pi * kick_freq * kt) * np.exp(-kt * 14.0)
 
-    # Palma / caixa nos tempos 2 e 4 (ruído filtrado com scipy.signal)
     rng = np.random.default_rng(67)
     noise = rng.standard_normal(len(t))
     b_bp, a_bp = signal.butter(2, [900.0 / (SAMPLE_RATE * 0.5), 4200.0 / (SAMPLE_RATE * 0.5)], btype="bandpass")
@@ -974,12 +1136,10 @@ def _synth_beat67(t: np.ndarray, bpm: float = 116.0) -> np.ndarray:
     ct = beat_local[clap_mask]
     out[clap_mask] += 0.30 * clap_noise[clap_mask] * np.exp(-ct * 22.0)
 
-    # Chimbal suave em colcheias
     b_hp, a_hp = signal.butter(2, 5500.0 / (SAMPLE_RATE * 0.5), btype="highpass")
     hat_noise = signal.lfilter(b_hp, a_hp, noise)
     out += 0.08 * hat_noise * np.exp(-eighth_local * 45.0)
 
-    # Baixo animado C-G-Am-F + melodia brilhante
     chords = [
         (130.81, 523.25, 659.25, 783.99),
         (98.00, 392.00, 493.88, 587.33),
@@ -1014,7 +1174,6 @@ def build_soundtrack_wav(scene_intervals: list[dict], total_dur: float, out_wav:
     bed_normal = _synth_chord_bed(t, bpm=104.0)
     bed_beat67 = _synth_beat67(t, bpm=116.0)
 
-    # Máscara de crossfade (0.5s) para o intervalo de music_style == "beat67" e ganho por trecho
     beat_weight = np.zeros(n_samples, dtype=np.float64)
     gain_curve = np.full(n_samples, 0.14, dtype=np.float64)
     xfade_s = 0.45
@@ -1030,15 +1189,12 @@ def build_soundtrack_wav(scene_intervals: list[dict], total_dur: float, out_wav:
             gain_curve = 0.14 * (1.0 - beat_weight) + 0.18 * beat_weight
 
     mono = bed_normal * (1.0 - beat_weight) + bed_beat67 * beat_weight
-    # Filtro passa-baixa suave para evitar aspereza e manter voz na frente
     b_lp, a_lp = signal.butter(2, 6800.0 / (SAMPLE_RATE * 0.5), btype="lowpass")
     mono = signal.lfilter(b_lp, a_lp, mono)
 
-    # Normaliza para pico ~0.85 antes de aplicar a curva de volume (0.14 / 0.18)
     peak = float(np.max(np.abs(mono))) or 1.0
     mono = (mono / peak) * 0.85 * gain_curve
 
-    # Fade-in 0.8s e fade-out 1.4s
     fi = min(n_samples, int(0.8 * SAMPLE_RATE))
     fo = min(n_samples, int(1.4 * SAMPLE_RATE))
     if fi > 0:
@@ -1046,7 +1202,6 @@ def build_soundtrack_wav(scene_intervals: list[dict], total_dur: float, out_wav:
     if fo > 0:
         mono[-fo:] *= np.linspace(1.0, 0.0, fo)
 
-    # Estéreo com leve abertura de fase
     delayed = np.roll(mono, int(0.008 * SAMPLE_RATE))
     left = np.clip(mono * 0.96 + delayed * 0.06, -0.98, 0.98)
     right = np.clip(mono * 0.94 - delayed * 0.06, -0.98, 0.98)
@@ -1074,29 +1229,15 @@ def find_music_file(scene_intervals: list[dict], total_dur: float) -> tuple[Path
 
 
 def collect_sfx_events(scene_intervals: list[dict]) -> list[tuple[Path, float, float]]:
-    """Mapeia SFX existentes do repositório para instantes-chave das cenas."""
+    """Fallback de SFX para --self-test ou cenas sem eventos por segmento."""
     events: list[tuple[Path, float, float]] = []
     star = SFX_DIR / "star_chime.wav"
     coin = SFX_DIR / "coin_bling.wav"
-    pop = SFX_DIR / "btn_pop.wav"
-    clap = SFX_DIR / "clap_highfive.wav"
-
     for item in scene_intervals:
-        sid = item["id"]
-        st = item["start"]
-        dur = item["end"] - st
-        if sid == "cena1" and star.exists():
-            events.append((star, st + 0.25, 0.22))
-        elif sid == "cena2" and coin.exists():
-            events.append((coin, st + dur * 0.62, 0.22))
-        elif sid == "cena3" and star.exists():
-            events.append((star, st + dur * 0.52, 0.20))
-        elif sid == "cena4" and coin.exists():
-            events.append((coin, st + dur * 0.42, 0.24))
-        elif sid == "cena5" and pop.exists():
-            events.append((pop, st + dur * 0.62, 0.24))
-        elif sid == "cena6" and clap.exists():
-            events.append((clap, st + 0.30, 0.26))
+        if item["id"] == "cena4" and coin.exists():
+            events.append((coin, item["start"] + 0.5, 0.24))
+        elif item["id"] == "cena1" and star.exists():
+            events.append((star, item["start"] + 0.2, 0.22))
     return events
 
 
@@ -1167,6 +1308,7 @@ def mix_audio_tracks(
 
 def run_self_test(roteiro: dict) -> None:
     ensure_dirs()
+    ensure_kids_fonts()
     st_dir = TMP_DIR / "selftest"
     if st_dir.exists():
         shutil.rmtree(st_dir)
@@ -1214,7 +1356,7 @@ def run_self_test(roteiro: dict) -> None:
         scene_dur = audio_dur + 0.5
 
         render_flow_scene(clip_syn, cena1, audio_test, scene_dur, flow_mp4)
-        mode_anim = render_animated_scene(cena4, audio_test, audio_dur, scene_dur, anim_mp4, scene_index=3)
+        mode_anim = render_animated_scene(cena4, audio_test, scene_dur, anim_mp4, scene_index=3)
         assert mode_anim in ("ilustracao_animada", "flow")
 
         intervals = [{"id": "cena4", "start": 0.0, "end": scene_dur, "music_style": "beat67"}]
@@ -1236,7 +1378,7 @@ def run_self_test(roteiro: dict) -> None:
             raise AssertionError(f"Duração inválida no self-test: {dur}")
 
         print(
-            f"[SELF-TEST OK] Ilustração animada + Flow + Trilha(104/116BPM) + SFX: "
+            f"[SELF-TEST OK] Design infantil + Flow + Trilha(104/116BPM) + SFX: "
             f"{WIDTH}x{HEIGHT}, dur={dur:.2f}s, streams=video+audio"
         )
     finally:
@@ -1245,30 +1387,38 @@ def run_self_test(roteiro: dict) -> None:
 
 def build_pilot(roteiro: dict, regen_audio: bool) -> None:
     ensure_dirs()
+    ensure_kids_fonts()
     prepare_ingredients()
     warm_tts()
     hashes = load_tts_hashes()
 
     scenes_meta: list[dict] = []
     scene_intervals: list[dict] = []
+    all_sfx_events: list[tuple[Path, float, float]] = []
     modes_used: set[str] = set()
     concat_lines: list[str] = []
     t_cursor = 0.0
 
     for idx, scene in enumerate(roteiro["scenes"]):
         sid = scene["id"]
-        audio_path, audio_dur = fetch_tts_audio(scene, regen=regen_audio, hashes=hashes)
-        scene_dur = audio_dur + 0.6
+        voice_wav, audio_dur, cue_times, sub_timeline, scene_sfx = build_scene_audio(
+            scene, regen=regen_audio, hashes=hashes
+        )
+        scene_dur = audio_dur
         scene_mp4 = TMP_DIR / f"{sid}.mp4"
 
         mode = render_animated_scene(
             scene=scene,
-            audio_path=audio_path,
-            audio_dur=audio_dur,
+            audio_path=voice_wav,
             scene_dur=scene_dur,
             out_mp4=scene_mp4,
             scene_index=idx,
+            cue_times=cue_times,
+            subtitle_timeline=sub_timeline,
         )
+
+        for sfx_path, rel_t, vol in scene_sfx:
+            all_sfx_events.append((sfx_path, t_cursor + rel_t, vol))
 
         modes_used.add(mode)
         concat_lines.append(f"file '{scene_mp4.name}'")
@@ -1281,15 +1431,18 @@ def build_pilot(roteiro: dict, regen_audio: bool) -> None:
                 "music_style": scene.get("music_style", "normal"),
             }
         )
-        t_cursor += real_dur
         scenes_meta.append(
             {
                 "id": sid,
                 "mode": mode,
+                "start_s": round(t_cursor, 3),
+                "end_s": round(t_cursor + real_dur, 3),
                 "audio_duration_s": round(audio_dur, 3),
                 "scene_duration_s": round(real_dur, 3),
+                "cue_times": cue_times,
             }
         )
+        t_cursor += real_dur
 
     concat_txt = TMP_DIR / "concat.txt"
     concat_txt.write_text("\n".join(concat_lines) + "\n", encoding="utf-8")
@@ -1302,10 +1455,9 @@ def build_pilot(roteiro: dict, regen_audio: bool) -> None:
 
     total_joined = ffprobe_duration(joined_mp4)
     music_file, is_user_music = find_music_file(scene_intervals, total_joined)
-    sfx_events = collect_sfx_events(scene_intervals)
 
     final_src = TMP_DIR / "mixed.mp4"
-    mix_audio_tracks(joined_mp4, music_file, is_user_music, sfx_events, final_src)
+    mix_audio_tracks(joined_mp4, music_file, is_user_music, all_sfx_events, final_src)
 
     out_mp4 = OUT_DIR / "mat-mult-piloto.mp4"
     out_ogv = OUT_DIR / "mat-mult-piloto.ogv"
@@ -1337,14 +1489,18 @@ def build_pilot(roteiro: dict, regen_audio: bool) -> None:
             "-y",
             "-i",
             str(final_src),
+            "-vf",
+            "scale=854:480:force_original_aspect_ratio=decrease,pad=854:480:(ow-iw)/2:(oh-ih)/2,fps=24",
             "-c:v",
             "libtheora",
             "-q:v",
-            "7",
+            "5",
             "-c:a",
             "libvorbis",
+            "-ac",
+            "1",
             "-q:a",
-            "5",
+            "4",
             str(out_ogv),
         ]
     )
@@ -1355,7 +1511,7 @@ def build_pilot(roteiro: dict, regen_audio: bool) -> None:
         "mode": overall_mode,
         "has_music": True,
         "music_source": music_file.name,
-        "sfx_count": len(sfx_events),
+        "sfx_count": len(all_sfx_events),
         "total_duration_s": round(total_dur, 3),
         "mp4_bytes": out_mp4.stat().st_size,
         "ogv_bytes": out_ogv.stat().st_size,
@@ -1365,13 +1521,13 @@ def build_pilot(roteiro: dict, regen_audio: bool) -> None:
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     print(
-        f"[OK] Piloto gerado ({overall_mode}, has_music=True, sfx={len(sfx_events)}): "
+        f"[OK] Piloto gerado ({overall_mode}, has_music=True, sfx={len(all_sfx_events)}): "
         f"{total_dur:.2f}s | mp4={manifest['mp4_bytes']}B | ogv={manifest['ogv_bytes']}B"
     )
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Montador cinematográfico do piloto de Matemática")
+    parser = argparse.ArgumentParser(description="Montador cinematográfico infantil do piloto de Matemática")
     parser.add_argument("--regen-audio", action="store_true", help="Regerar áudios TTS")
     parser.add_argument("--self-test", action="store_true", help="Testar animação + Flow + música + SFX")
     args = parser.parse_args()
