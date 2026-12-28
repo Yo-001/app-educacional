@@ -20,6 +20,7 @@ const STALL_STAGE1_SEC := 5
 const STALL_STAGE2_SEC := 11
 
 const SOFT_CLOSE_DIRECTIVE := "Último turno de energía: cierra el cuento con cariño y propone descansar un poquito, sin cortar de golpe."
+const FREE_CHAT_SOFT_CLOSE_DIRECTIVE := "Último turno de energía: despídete con cariño en 1-2 frases y propone descansar un poquito."
 const CLOZE_DIRECTIVE := "Cuento guiado: 1 frase muy corta (máx 14 palabras) y termina con '¿X o Y?' (ej: ¿un oso o un gato?)."
 const FREE_CHAT_DIRECTIVE := "Conversación libre por voz con Maitê: escucha lo que cuenta, responde con cariño en 1-2 frases cortas y haz una pregunta natural, sin forzar opciones A o B."
 const STORY_PROMPT_TITLE := "📖 Creamos un cuento juntas"
@@ -90,7 +91,11 @@ func set_listening_state(active: bool) -> void:
 
 func build_buddy_context(base_ctx: String, cur_energy: int) -> String:
 	var base := base_ctx.strip_edges()
-	var directive := FREE_CHAT_DIRECTIVE if _session_mode == SessionMode.FREE_CHAT else (SOFT_CLOSE_DIRECTIVE if cur_energy <= 1 else CLOZE_DIRECTIVE)
+	var directive := ""
+	if _session_mode == SessionMode.FREE_CHAT:
+		directive = FREE_CHAT_SOFT_CLOSE_DIRECTIVE if cur_energy <= 1 else FREE_CHAT_DIRECTIVE
+	else:
+		directive = SOFT_CLOSE_DIRECTIVE if cur_energy <= 1 else CLOZE_DIRECTIVE
 	var rem := 195 - directive.length()
 	if not base.is_empty() and rem > 4:
 		return (base.substr(0, rem - 1) + " " + directive).substr(0, 195)
@@ -327,10 +332,7 @@ func send_turn(user_text: String) -> void:
 	if epoch != _turn_epoch or not is_inside_tree():
 		return
 
-	if _session_mode == SessionMode.STORY:
-		_energy = maxi(0, _energy - 1)
-	else:
-		_energy = ENERGY_MAX
+	_energy = maxi(0, _energy - 1)
 	_turns_completed += 1
 	energy_changed.emit(_energy, ENERGY_MAX)
 	rewards_earned.emit(1 if _turns_completed % 2 == 1 else 0, 10)
@@ -345,9 +347,10 @@ func send_turn(user_text: String) -> void:
 		if epoch != _turn_epoch or not is_inside_tree():
 			return
 
-	if _session_mode == SessionMode.STORY and _energy <= 0:
+	if _energy <= 0:
 		_set_state(TurnState.RESTING)
-		rest_requested.emit("⚡ ¡Qué aventura! Mía y Gatuno están recargando energía.")
+		var rest_msg := "⚡ ¡Qué charla tan bonita! Mía y Gatuno están recargando energía." if _session_mode == SessionMode.FREE_CHAT else "⚡ ¡Qué aventura! Mía y Gatuno están recargando energía."
+		rest_requested.emit(rest_msg)
 	elif _session_mode == SessionMode.STORY and _turns_completed % 3 == 0:
 		_set_state(TurnState.IDLE)
 		if stt_bridge != null:

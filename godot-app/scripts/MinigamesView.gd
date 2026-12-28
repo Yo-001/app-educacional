@@ -12,11 +12,131 @@ const DARK_OUTLINE := Color(0.14, 0.10, 0.22, 1.0)
 const MEMORIA_EMOJIS: Array[String] = ["🐱", "🦄", "🌸", "⭐", "🍎", "🦋"]
 const LLUVIA_FRUITS: Array[String] = ["🍎", "🍌", "🍓", "🍇", "🍊", "🍉"]
 const SIMON_PADS: Array[Dictionary] = [
-	{"label": "🐱 Gato", "color": Color(0.96, 0.44, 0.50, 1.0), "sfx": "simon_cat"},
-	{"label": "🐸 Rana", "color": Color(0.24, 0.78, 0.44, 1.0), "sfx": "simon_frog"},
-	{"label": "🦋 Mariposa", "color": Color(0.32, 0.62, 0.98, 1.0), "sfx": "simon_butterfly"},
-	{"label": "🐝 Abeja", "color": Color(0.96, 0.74, 0.18, 1.0), "sfx": "simon_bee"},
+	{"label": "🐱 Gato", "color": Color("#ffb75c"), "sfx": "simon_cat"},
+	{"label": "🐸 Rana", "color": Color("#7c5cff"), "sfx": "simon_frog"},
+	{"label": "🦋 Mariposa", "color": Color("#22b573"), "sfx": "simon_butterfly"},
+	{"label": "🐝 Abeja", "color": Color("#ff70a6"), "sfx": "simon_bee"},
 ]
+
+
+class _SimonWheelControl extends Control:
+	signal pad_clicked(idx: int)
+	signal hub_clicked
+
+	const QUADS: Array[Dictionary] = [
+		{"a0": PI, "a1": 1.5 * PI, "color": Color("#ffb75c"), "emoji": "🐱", "name": "Gato"},
+		{"a0": 1.5 * PI, "a1": TAU, "color": Color("#7c5cff"), "emoji": "🐸", "name": "Rana"},
+		{"a0": 0.5 * PI, "a1": PI, "color": Color("#22b573"), "emoji": "🦋", "name": "Mariposa"},
+		{"a0": 0.0, "a1": 0.5 * PI, "color": Color("#ff70a6"), "emoji": "🐝", "name": "Abeja"},
+	]
+
+	var active_pad: int = -1
+	var hub_number: String = "▶"
+	var hub_label: String = "JUGAR"
+	var hub_ring_color: Color = Color(0.16, 0.78, 0.90, 1.0)
+
+	func set_active_pad(idx: int) -> void:
+		if active_pad != idx:
+			active_pad = idx
+			queue_redraw()
+
+	func set_hub(num: String, lbl: String, ring: Color) -> void:
+		hub_number = num
+		hub_label = lbl
+		hub_ring_color = ring
+		queue_redraw()
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var r := minf(size.x, size.y) * 0.46
+		if r < 24.0:
+			return
+		var r_hub := r * 0.34
+		draw_circle(c, r, Color(0.12, 0.09, 0.22))
+
+		var r_in := r_hub + 5.0
+		var r_out := r - 6.0
+		var gap_in := clampf(4.5 / maxf(r_in, 1.0), 0.02, 0.14)
+		var gap_out := clampf(4.5 / maxf(r_out, 1.0), 0.015, 0.10)
+		var segs := 32
+		var font := ThemeDB.fallback_font
+
+		for i in range(4):
+			var q: Dictionary = QUADS[i]
+			var a0: float = float(q["a0"])
+			var a1: float = float(q["a1"])
+			var pts := PackedVector2Array()
+			for s in range(segs + 1):
+				var ao := lerpf(a0 + gap_out, a1 - gap_out, float(s) / float(segs))
+				pts.append(c + Vector2(cos(ao), sin(ao)) * r_out)
+			for s in range(segs, -1, -1):
+				var ai := lerpf(a0 + gap_in, a1 - gap_in, float(s) / float(segs))
+				pts.append(c + Vector2(cos(ai), sin(ai)) * r_in)
+
+			var base_col: Color = q["color"]
+			var is_active := (i == active_pad)
+			var fill_col := base_col.lightened(0.42) if is_active else base_col
+			draw_colored_polygon(pts, fill_col)
+			if is_active:
+				var border_pts := PackedVector2Array(pts)
+				border_pts.append(pts[0])
+				draw_polyline(border_pts, Color(1.0, 0.96, 0.72, 1.0), 4.0, true)
+
+			var mid_a := (a0 + a1) * 0.5
+			var mid_r := (r_in + r_out) * 0.5
+			var q_center := c + Vector2(cos(mid_a), sin(mid_a)) * mid_r
+			if font != null:
+				var em_sz := int(clampf(r * 0.22, 18.0, 34.0))
+				var nm_sz := int(clampf(r * 0.105, 11.0, 17.0))
+				var box_w := maxf(80.0, r * 0.65)
+				draw_string(font, Vector2(q_center.x - box_w * 0.5, q_center.y + float(em_sz) * 0.10), str(q["emoji"]), HORIZONTAL_ALIGNMENT_CENTER, box_w, em_sz, Color.WHITE)
+				draw_string(font, Vector2(q_center.x - box_w * 0.5 + 1.0, q_center.y + float(em_sz) * 0.55 + 1.0), str(q["name"]), HORIZONTAL_ALIGNMENT_CENTER, box_w, nm_sz, Color(0.12, 0.09, 0.22, 0.85))
+				draw_string(font, Vector2(q_center.x - box_w * 0.5, q_center.y + float(em_sz) * 0.55), str(q["name"]), HORIZONTAL_ALIGNMENT_CENTER, box_w, nm_sz, Color.WHITE)
+
+		draw_circle(c, r_hub + 2.0, Color(0.12, 0.09, 0.22))
+		draw_circle(c, r_hub, Color("#1e2440"))
+		draw_arc(c, maxf(4.0, r_hub - 3.5), 0.0, TAU, 48, hub_ring_color, 4.0, true)
+		if font != null:
+			var num_sz := int(clampf(r_hub * 0.56, 16.0, 34.0))
+			var lbl_sz := int(clampf(r_hub * 0.22, 10.0, 15.0))
+			var hub_w := r_hub * 2.0
+			draw_string(font, Vector2(c.x - r_hub, c.y + float(num_sz) * 0.12), hub_number, HORIZONTAL_ALIGNMENT_CENTER, hub_w, num_sz, Color.WHITE)
+			draw_string(font, Vector2(c.x - r_hub, c.y + float(num_sz) * 0.12 + float(lbl_sz) * 1.25), hub_label, HORIZONTAL_ALIGNMENT_CENTER, hub_w, lbl_sz, Color(0.88, 0.94, 1.0, 0.95))
+
+	func _gui_input(event: InputEvent) -> void:
+		var click_pos := Vector2.ZERO
+		var triggered := false
+		if event is InputEventMouseButton:
+			var mb := event as InputEventMouseButton
+			if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+				click_pos = mb.position
+				triggered = true
+		elif event is InputEventScreenTouch:
+			var st := event as InputEventScreenTouch
+			if st.pressed:
+				click_pos = st.position
+				triggered = true
+		if not triggered:
+			return
+		var c := size * 0.5
+		var r := minf(size.x, size.y) * 0.46
+		var r_hub := r * 0.34
+		var v := click_pos - c
+		var dist := v.length()
+		if dist <= r_hub:
+			hub_clicked.emit()
+			accept_event()
+		elif dist <= r:
+			var ang := fposmod(atan2(v.y, v.x), TAU)
+			var idx := 3
+			if ang >= PI and ang < 1.5 * PI:
+				idx = 0
+			elif ang >= 1.5 * PI:
+				idx = 1
+			elif ang >= 0.5 * PI:
+				idx = 2
+			pad_clicked.emit(idx)
+			accept_event()
 const AHO_WORDS: Array[Dictionary] = [
 	{"w": "FOTOSINTESE", "clue": "Proceso polo que as plantas fabrican o seu alimento coa luz do sol"},
 	{"w": "CELULA", "clue": "Unidade máis pequena con vida dos seres vivos"},
@@ -69,8 +189,9 @@ var _lluvia_spawn_acc: float = 0.0
 var _lluvia_fruits: Array[Dictionary] = []
 
 # Simon
-var _simon_buttons: Array[CartoonButton] = []
-var _simon_play_btn: CartoonButton
+var _simon_wheel: _SimonWheelControl
+var _simon_info_label: Label
+var _simon_busy: bool = false
 var _simon_seq: Array[int] = []
 var _simon_step: int = 0
 var _simon_accepting: bool = false
@@ -246,6 +367,7 @@ func stop_active_game() -> void:
 	set_process(false)
 	_lluvia_running = false
 	_simon_accepting = false
+	_simon_busy = false
 	_mem_locked = false
 	_simon_timer = null
 
@@ -262,7 +384,8 @@ func stop_active_game() -> void:
 
 	_mem_buttons.clear()
 	_lluvia_fruits.clear()
-	_simon_buttons.clear()
+	_simon_wheel = null
+	_simon_info_label = null
 	_sumas_opt_buttons.clear()
 	_tres_buttons.clear()
 	_aho_key_buttons.clear()
@@ -549,49 +672,53 @@ func _process(delta: float) -> void:
 # 3. SIMÓN MUSICAL
 # ==============================================================================
 func _build_simon() -> void:
-	_simon_buttons.clear()
 	_simon_seq.clear()
 	_simon_step = 0
 	_simon_accepting = false
+	_simon_busy = false
 	var best := _store.get_simon_best() if _store != null else 0
 	_set_status("🎵 Simón · Ronda: 0 · Récord: %d" % best)
 
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	_game_area.add_child(grid)
+	_simon_wheel = _SimonWheelControl.new()
+	_simon_wheel.name = "SimonWheelControl"
+	_simon_wheel.custom_minimum_size = Vector2(260, 260)
+	_simon_wheel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_simon_wheel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_simon_wheel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_simon_wheel.set_hub("▶", "JUGAR", Color(0.16, 0.78, 0.90, 1.0))
+	_simon_wheel.pad_clicked.connect(_on_simon_pad_pressed)
+	_simon_wheel.hub_clicked.connect(_on_simon_hub_clicked)
+	_game_area.add_child(_simon_wheel)
 
-	for i in range(4):
-		var pad: Dictionary = SIMON_PADS[i]
-		var btn := CartoonButton.new()
-		btn.accent_color = pad["color"]
-		btn.text = str(pad["label"])
-		btn.custom_minimum_size = Vector2(0, 120)
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		btn.add_theme_font_size_override("font_size", 22)
-		btn.pressed.connect(_on_simon_pad_pressed.bind(i))
-		grid.add_child(btn)
-		_simon_buttons.append(btn)
+	_simon_info_label = Label.new()
+	_simon_info_label.text = "🏆 Récord: %d · Mira, escucha y repite" % best
+	_simon_info_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_simon_info_label.add_theme_font_size_override("font_size", 15)
+	_simon_info_label.add_theme_color_override("font_color", DARK_OUTLINE)
+	_game_area.add_child(_simon_info_label)
 
-	_simon_play_btn = CartoonButton.new()
-	_simon_play_btn.accent_color = Color(0.56, 0.42, 0.96, 1.0)
-	_simon_play_btn.text = "▶ Jugar"
-	_simon_play_btn.custom_minimum_size = Vector2(0, 52)
-	_simon_play_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_simon_play_btn.add_theme_font_size_override("font_size", 19)
-	_simon_play_btn.pressed.connect(_start_simon)
-	_game_area.add_child(_simon_play_btn)
+
+func _on_simon_hub_clicked() -> void:
+	if _simon_busy:
+		return
+	_start_simon()
+
+
+func start_simon_for_test() -> void:
+	if _game_id == "simon":
+		_start_simon()
+
+
+func press_simon_pad_for_test(idx: int) -> void:
+	if _game_id == "simon":
+		_on_simon_pad_pressed(idx)
 
 
 func _start_simon() -> void:
 	_simon_seq.clear()
 	_simon_step = 0
 	_simon_accepting = false
-	_simon_play_btn.disabled = true
+	_simon_busy = true
 	_simon_next_round()
 
 
@@ -603,6 +730,9 @@ func _simon_next_round() -> void:
 	_simon_flash_on = false
 	var best := _store.get_simon_best() if _store != null else 0
 	_set_status("🎵 Simón · Ronda: %d · Récord: %d (Observa)" % [_simon_seq.size(), best])
+	if is_instance_valid(_simon_wheel):
+		_simon_wheel.set_active_pad(-1)
+		_simon_wheel.set_hub(str(_simon_seq.size()), "OBSERVA", Color(0.96, 0.72, 0.18, 1.0))
 
 	if _simon_timer != null and is_instance_valid(_simon_timer):
 		_simon_timer.stop()
@@ -618,11 +748,8 @@ func _on_simon_seq_tick() -> void:
 	if _game_id != "simon":
 		return
 	if _simon_flash_on:
-		# Apaga o pad anterior
-		var prev_idx := _simon_seq[_simon_play_idx]
-		if prev_idx >= 0 and prev_idx < _simon_buttons.size():
-			_simon_buttons[prev_idx].accent_color = SIMON_PADS[prev_idx]["color"]
-			_simon_buttons[prev_idx].scale = Vector2.ONE
+		if is_instance_valid(_simon_wheel):
+			_simon_wheel.set_active_pad(-1)
 		_simon_flash_on = false
 		_simon_play_idx += 1
 		if _simon_play_idx >= _simon_seq.size():
@@ -634,24 +761,43 @@ func _on_simon_seq_tick() -> void:
 			_simon_accepting = true
 			var best := _store.get_simon_best() if _store != null else 0
 			_set_status("🎵 Simón · Ronda: %d · Récord: %d (¡Tu turno!)" % [_simon_seq.size(), best])
+			if is_instance_valid(_simon_wheel):
+				_simon_wheel.set_hub(str(_simon_seq.size()), "TU TURNO", Color(0.16, 0.78, 0.90, 1.0))
 		elif is_instance_valid(_simon_timer):
 			_simon_timer.wait_time = 0.20
 	else:
 		var pad_idx := _simon_seq[_simon_play_idx]
-		if pad_idx >= 0 and pad_idx < _simon_buttons.size():
-			var base_col: Color = SIMON_PADS[pad_idx]["color"]
-			_simon_buttons[pad_idx].accent_color = base_col.lightened(0.45)
-			_simon_buttons[pad_idx].scale = Vector2(1.05, 1.05)
+		if pad_idx >= 0 and pad_idx < SIMON_PADS.size():
+			if is_instance_valid(_simon_wheel):
+				_simon_wheel.set_active_pad(pad_idx)
 			_play_sfx(str(SIMON_PADS[pad_idx]["sfx"]))
 		_simon_flash_on = true
 		if is_instance_valid(_simon_timer):
 			_simon_timer.wait_time = 0.42
 
 
+func _flash_simon_pad_briefly(idx: int) -> void:
+	if not is_instance_valid(_simon_wheel):
+		return
+	_simon_wheel.set_active_pad(idx)
+	var t := _make_timer(0.18, true)
+	t.timeout.connect(func() -> void:
+		if is_instance_valid(t):
+			_active_timers.erase(t)
+			t.queue_free()
+		if _game_id == "simon" and is_instance_valid(_simon_wheel) and not _simon_flash_on:
+			_simon_wheel.set_active_pad(-1)
+	)
+	t.start()
+
+
 func _on_simon_pad_pressed(idx: int) -> void:
 	if not _simon_accepting or _simon_seq.is_empty():
 		return
+	if idx < 0 or idx >= SIMON_PADS.size():
+		return
 	_play_sfx(str(SIMON_PADS[idx]["sfx"]))
+	_flash_simon_pad_briefly(idx)
 	if idx == _simon_seq[_simon_step]:
 		_simon_step += 1
 		if _simon_step >= _simon_seq.size():
@@ -662,6 +808,10 @@ func _on_simon_pad_pressed(idx: int) -> void:
 			_award_coins(3)
 			var best := _store.get_simon_best() if _store != null else round_num
 			_set_status("🎵 Simón · Ronda: %d · Récord: %d" % [round_num, best])
+			if is_instance_valid(_simon_info_label):
+				_simon_info_label.text = "🏆 Récord: %d · Mira, escucha y repite" % best
+			if is_instance_valid(_simon_wheel):
+				_simon_wheel.set_hub(str(round_num), "¡BIEN!", Color(0.16, 0.85, 0.52, 1.0))
 			feedback_message.emit("🎵 ¡Ronda %d superada! +3 🪙" % round_num)
 			var next_t := _make_timer(0.65, true)
 			next_t.timeout.connect(func() -> void:
@@ -674,14 +824,17 @@ func _on_simon_pad_pressed(idx: int) -> void:
 			next_t.start()
 	else:
 		_simon_accepting = false
+		_simon_busy = false
 		_play_sfx("meow_soft")
 		var achieved := maxi(0, _simon_seq.size() - 1)
 		var best := _store.get_simon_best() if _store != null else achieved
 		_set_status("🎵 Simón · Fin (Ronda %d) · Récord: %d" % [achieved, best])
+		if is_instance_valid(_simon_info_label):
+			_simon_info_label.text = "🏆 Récord: %d · Mira, escucha y repite" % best
+		if is_instance_valid(_simon_wheel):
+			_simon_wheel.set_active_pad(-1)
+			_simon_wheel.set_hub("▶", "OTRA VEZ", Color(0.96, 0.42, 0.52, 1.0))
 		feedback_message.emit("🎵 ¡Ups! Llegaste a la ronda %d" % achieved)
-		if is_instance_valid(_simon_play_btn):
-			_simon_play_btn.disabled = false
-			_simon_play_btn.text = "▶ Jugar otra vez"
 
 
 # ==============================================================================

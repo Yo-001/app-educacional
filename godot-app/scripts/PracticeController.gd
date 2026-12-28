@@ -147,6 +147,8 @@ func submit_answer(given: String) -> bool:
 				"expected": str(ex.get("a", "")),
 				"given": given,
 			})
+			if _store != null:
+				_store.set_pending_video_errors(_session_errors)
 		if has_node("/root/AudioManager"):
 			AudioManager.play_sfx_wav("meow_soft")
 			AudioManager.play_local_fx("animar_2")

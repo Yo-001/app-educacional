@@ -112,6 +112,7 @@ const FOOD_ITEMS: Array[Dictionary] = [
 
 @onready var photo_file_dialog: FileDialog = $PhotoFileDialog
 
+var home_explain_banner: CartoonButton
 var _stars: int = 0
 var _coins: int = 0
 var _energy: int = ChatSessionController.ENERGY_MAX
@@ -212,6 +213,7 @@ func _ready() -> void:
 	_setup_free_chat_ui()
 	_setup_parents_overlay()
 	_set_parents_locked(true)
+	_setup_home_explain_banner()
 	_setup_chat_runtime()
 	if chat_controller != null and progress_store != null:
 		chat_controller.set_child_name(progress_store.get_child_name())
@@ -369,7 +371,7 @@ func navigate_to(screen: Screen) -> void:
 		gatuno_bubble.anchor_right = 0.50
 		gatuno_bubble.anchor_bottom = 0.61
 
-	energy_bar.visible = (screen == Screen.STORY)
+	energy_bar.visible = (screen == Screen.STORY or screen == Screen.CHAT)
 	mic_button.visible = (screen == Screen.STORY)
 	quick_actions.visible = (screen == Screen.CHAT or screen == Screen.STORY)
 	high_five_button.visible = (screen == Screen.STORY)
@@ -381,6 +383,7 @@ func navigate_to(screen: Screen) -> void:
 
 	match screen:
 		Screen.HOME:
+			_refresh_home_explain_banner()
 			subtitle_label.text = "¡Hola! ¿Qué hacemos hoy?"
 		Screen.CHAT:
 			big_mic_button.disabled = false
@@ -653,6 +656,48 @@ func _refresh_hud() -> void:
 		block.add_theme_stylebox_override("panel", style)
 
 
+func _setup_home_explain_banner() -> void:
+	home_explain_banner = CartoonButton.new()
+	home_explain_banner.name = "HomeExplainBanner"
+	home_explain_banner.visible = false
+	home_explain_banner.accent_color = Color(0.96, 0.56, 0.16, 1.0)
+	home_explain_banner.custom_minimum_size = Vector2(0, 48)
+	home_explain_banner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	home_explain_banner.add_theme_font_size_override("font_size", 18)
+	home_explain_banner.pressed.connect(_start_explain_video)
+	home_panel.add_child(home_explain_banner)
+	home_panel.move_child(home_explain_banner, 0)
+
+
+func _refresh_home_explain_banner() -> void:
+	if home_explain_banner == null:
+		return
+	var pend := progress_store.get_pending_video_errors().size() if progress_store != null else 0
+	if pend > 0:
+		home_explain_banner.visible = true
+		home_explain_banner.text = "🎬 Ver vídeo de repaso (%d) · +10 🪙" % pend
+		hub_chat_card.custom_minimum_size.y = 62
+		for ch in home_grid.get_children():
+			if ch is Control:
+				(ch as Control).custom_minimum_size.y = 64
+	else:
+		home_explain_banner.visible = false
+		hub_chat_card.custom_minimum_size.y = 72
+		for ch in home_grid.get_children():
+			if ch is Control:
+				(ch as Control).custom_minimum_size.y = 74
+
+
+func _handle_practice_end_action(val: String) -> void:
+	match val:
+		"__watch_explain__":
+			_start_explain_video()
+		"__retry_practice__":
+			practice_controller.start_session(6)
+		"__go_home__":
+			navigate_to(Screen.HOME)
+
+
 func _on_choice_1_pressed() -> void:
 	stt_bridge.stop_listening()
 	if _current_screen == Screen.PRACTICE:
@@ -660,8 +705,8 @@ func _on_choice_1_pressed() -> void:
 			_blitz_timer.stop()
 		if practice_controller.is_active():
 			practice_controller.submit_answer(_choice_1_value)
-		elif _choice_1_value == "__retry_practice__":
-			practice_controller.start_session(6)
+		else:
+			_handle_practice_end_action(_choice_1_value)
 		return
 	AudioManager.play_sfx_wav_if_quiet("star_chime")
 	chat_controller.send_turn(_choice_1_value)
@@ -674,8 +719,8 @@ func _on_choice_2_pressed() -> void:
 			_blitz_timer.stop()
 		if practice_controller.is_active():
 			practice_controller.submit_answer(_choice_2_value)
-		elif _choice_2_value == "__go_home__":
-			navigate_to(Screen.HOME)
+		else:
+			_handle_practice_end_action(_choice_2_value)
 		return
 	AudioManager.play_sfx_wav_if_quiet("coin_bling")
 	chat_controller.send_turn(_choice_2_value)
@@ -965,6 +1010,11 @@ func _on_chat_high_five_requested(reason: String) -> void:
 
 
 func _on_chat_rest_requested(summary_text: String) -> void:
+	_free_chat_mic_open = false
+	_auto_reopen_seq += 1
+	if stt_bridge != null:
+		stt_bridge.cancel_all()
+	_refresh_free_chat_mic_button()
 	rest_summary_label.text = summary_text
 	rest_overlay.visible = true
 
@@ -992,7 +1042,9 @@ func _on_rest_high_five_pressed() -> void:
 
 func _on_recharge_pressed() -> void:
 	rest_overlay.visible = false
-	chat_controller.reset_session()
+	if chat_controller != null:
+		chat_controller.reset_session()
+	_refresh_hud()
 
 
 func _on_type_button_pressed() -> void:
@@ -1517,6 +1569,7 @@ func _on_explore_topic_completed(topic_id: String, correct_count: int, total_que
 	if progress_store != null:
 		if topic_id == "__explain__":
 			progress_store.clear_pending_video_errors()
+			_refresh_home_explain_banner()
 		_stars = progress_store.get_stars()
 		_coins = progress_store.get_coins()
 		_refresh_hud()
@@ -2199,17 +2252,19 @@ func _start_explain_video() -> void:
 	if errs.is_empty():
 		subtitle_label.text = "No hay errores pendientes para repasar."
 		return
+	navigate_to(Screen.EXPLORE)
+	if wave1_ui != null:
+		wave1_ui.show_explore_video_loading({"materia": "Repaso de errores", "em": "🎬"})
 	subtitle_label.text = "🎬 Preparando tu vídeo de repaso..."
 	var cname := progress_store.get_child_name() if progress_store != null else "Maitê"
 	var res: Dictionary = await ApiClient.send_explain(cname, errs)
-	if not is_instance_valid(self):
+	if not is_instance_valid(self) or _current_screen != Screen.EXPLORE:
 		return
 	var lesson: Dictionary = {}
 	if bool(res.get("ok", false)) and res.get("lesson") is Dictionary and not (res["lesson"] as Dictionary).is_empty():
 		lesson = (res["lesson"] as Dictionary).duplicate(true)
 	else:
 		lesson = _build_local_explain_fallback(errs)
-	navigate_to(Screen.EXPLORE)
 	if not explore_controller.start_custom_lesson(lesson, "Repaso de errores", "__explain__"):
 		subtitle_label.text = "No pudimos abrir el vídeo de repaso ahora."
 
@@ -2820,10 +2875,19 @@ func _on_practice_session_completed(correct_count: int, total_count: int) -> voi
 	practice_progress_label.text = "¡Completado! %d / %d" % [correct_count, total_count]
 	practice_question_label.text = "¡Práctica terminada! %d/%d aciertos 🌟" % [correct_count, total_count]
 	subtitle_label.text = "¡Práctica terminada! %d/%d aciertos 🌟" % [correct_count, total_count]
-	choice_card_1.text = "🔄 Practicar otra vez"
-	_choice_1_value = "__retry_practice__"
-	choice_card_2.text = "🏠 Volver al inicio"
-	_choice_2_value = "__go_home__"
+	var errs: Array = progress_store.get_pending_video_errors() if progress_store != null else []
+	if errs.is_empty() and practice_controller != null:
+		errs = practice_controller.get_last_session_errors()
+	if not errs.is_empty():
+		choice_card_1.text = "🎬 Ver vídeo de repaso (%d) · +10 🪙" % errs.size()
+		_choice_1_value = "__watch_explain__"
+		choice_card_2.text = "🔄 Practicar otra vez"
+		_choice_2_value = "__retry_practice__"
+	else:
+		choice_card_1.text = "🔄 Practicar otra vez"
+		_choice_1_value = "__retry_practice__"
+		choice_card_2.text = "🏠 Volver al inicio"
+		_choice_2_value = "__go_home__"
 	choice_card_1.disabled = false
 	choice_card_2.disabled = false
 	if progress_store != null:

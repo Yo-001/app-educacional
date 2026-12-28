@@ -114,6 +114,9 @@ func _check_screen_layout(main_inst: Control, screen: int, target_size: Vector2i
 
 	match screen:
 		0: # HOME
+			var explain_banner := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HomeExplainBanner") as Control
+			if explain_banner != null and explain_banner.visible:
+				stage_entries.append(["HomeExplainBanner", explain_banner])
 			var chat_card := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/HomePanel/HubChatCard") as Control
 			if chat_card == null or not chat_card.visible:
 				return "HOME missing/hidden card HubChatCard"
@@ -137,8 +140,11 @@ func _check_screen_layout(main_inst: Control, screen: int, target_size: Vector2i
 			var bmic := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/FreeChatCard/FreeChatVBox/BigMicButton") as Control
 			var ccards := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/ChoiceCards") as Control
 			var shcard := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/Stage/RightArea/SectionHeaderCard") as Control
+			var ebar := main_inst.get_node_or_null("Center/SafeZone/SafeMargin/LayoutVBox/BottomHUD/ControlsRow/EnergyBar") as Control
 			if fcard == null or not fcard.visible or bmic == null or not bmic.visible:
 				return "CHAT missing/hidden FreeChatCard or BigMicButton"
+			if ebar == null or not ebar.visible:
+				return "CHAT missing/hidden EnergyBar"
 			if ccards == null or ccards.visible:
 				return "CHAT ChoiceCards should be hidden"
 			if shcard == null or shcard.visible:
@@ -626,8 +632,23 @@ func _run_smoke() -> void:
 	await ctrl.send_turn("Tenía muchos colores")
 	ctrl.prompt_updated.disconnect(prompt_conn)
 	ctrl.choices_updated.disconnect(fc_choice_conn)
-	if ctrl.get_session_mode() != ChatSessionController.SessionMode.FREE_CHAT or ctrl.get_energy() != ChatSessionController.ENERGY_MAX:
-		_fail("UX: SessionMode.FREE_CHAT energy/mode mismatch")
+	if ctrl.get_session_mode() != ChatSessionController.SessionMode.FREE_CHAT or ctrl.get_energy() != ChatSessionController.ENERGY_MAX - 2:
+		_fail("UX: SessionMode.FREE_CHAT energy/mode mismatch (got %d)" % ctrl.get_energy())
+		return
+	if not ctrl.build_buddy_context("Castillo", 1).contains(ChatSessionController.FREE_CHAT_SOFT_CLOSE_DIRECTIVE):
+		_fail("UX: SessionMode.FREE_CHAT soft close directive missing at energy=1")
+		return
+	var fc_rest_events: Array[String] = []
+	var fc_rest_conn := func(summary: String) -> void:
+		fc_rest_events.append(summary)
+	ctrl.rest_requested.connect(fc_rest_conn)
+	for turn_i in range(4):
+		await ctrl.send_turn("Turno %d" % (turn_i + 3))
+	ctrl.rest_requested.disconnect(fc_rest_conn)
+	if ctrl.get_energy() != 0 or ctrl.get_state() != ChatSessionController.TurnState.RESTING or fc_rest_events.size() != 1:
+		_fail("UX: SessionMode.FREE_CHAT did not enter RESTING after 6 turns (energy=%d state=%d rest=%d)" % [
+			ctrl.get_energy(), int(ctrl.get_state()), fc_rest_events.size()
+		])
 		return
 	if not free_chat_choices.is_empty() or free_chat_prompts.size() != 2 or free_chat_prompts[0] != ChatSessionController.FREE_CHAT_PROMPT_TITLE:
 		_fail("UX: SessionMode.FREE_CHAT prompts/choices mismatch")
@@ -1425,6 +1446,18 @@ func _run_smoke() -> void:
 		_fail("WAVE-2: MinigamesView slide_2048 failed")
 		return
 
+	if not mv.launch_game("simon", w2_store):
+		mv.queue_free()
+		_fail("WAVE-2: MinigamesView launch simon failed")
+		return
+	var simon_wheel := mv.find_child("SimonWheelControl", true, false) as MinigamesView._SimonWheelControl
+	if simon_wheel == null:
+		mv.queue_free()
+		_fail("SIMON: _SimonWheelControl missing in MinigamesView")
+		return
+	mv.start_simon_for_test()
+	mv.press_simon_pad_for_test(0)
+
 	mv.stop_active_game()
 	if mv.is_processing():
 		mv.queue_free()
@@ -2071,6 +2104,62 @@ func _run_smoke() -> void:
 		return
 	e3_main.progress_store.set_parent_pin(prev_e3_pin)
 	e3_main.close_diag_button.pressed.emit()
+
+	# Check immediate pending_video_errors, end-of-session button, HomeExplainBanner at 1280x720, and circular Simon in Main
+	var prev_e3_pve: Array = e3_main.progress_store.get_pending_video_errors()
+	e3_main.progress_store.clear_pending_video_errors()
+	e3_main.practice_controller.skip_audio_wait_for_tests = true
+	e3_main.navigate_to(3) # Screen.PRACTICE
+	await get_tree().process_frame
+	var smk_q: Array[Dictionary] = [
+		{"id": "smk_err:1", "subject": "mat", "q": "¿4+4?", "a": "8", "opts": ["8", "9"]},
+		{"id": "smk_err:2", "subject": "mat", "q": "¿1+1?", "a": "2", "opts": ["2", "3"]},
+	]
+	e3_main.practice_controller.start_custom_queue(smk_q, "Matemáticas", false)
+	if e3_main.practice_controller.submit_answer("9"):
+		e3_main.progress_store.set_pending_video_errors(prev_e3_pve)
+		e3_main.queue_free()
+		_fail("EXPLAIN: PracticeController accepted wrong answer")
+		return
+	if e3_main.progress_store.get_pending_video_errors().size() != 1:
+		e3_main.progress_store.set_pending_video_errors(prev_e3_pve)
+		e3_main.queue_free()
+		_fail("EXPLAIN: pending_video_errors was not saved immediately after wrong answer")
+		return
+	e3_main.practice_controller.submit_answer("2")
+	await get_tree().process_frame
+	if not e3_main.choice_card_1.text.contains("🎬 Ver vídeo de repaso"):
+		e3_main.progress_store.set_pending_video_errors(prev_e3_pve)
+		e3_main.queue_free()
+		_fail("EXPLAIN: end-of-session button missing '🎬 Ver vídeo de repaso', got: " + e3_main.choice_card_1.text)
+		return
+	e3_main.navigate_to(0) # Screen.HOME
+	await get_tree().create_timer(0.22).timeout
+	if e3_main.home_explain_banner == null or not e3_main.home_explain_banner.visible:
+		e3_main.progress_store.set_pending_video_errors(prev_e3_pve)
+		e3_main.queue_free()
+		_fail("EXPLAIN: HomeExplainBanner not visible on Screen.HOME with pending error")
+		return
+	var banner_err := await _check_screen_layout(e3_main, 0, Vector2i(1280, 720))
+	if not banner_err.is_empty():
+		e3_main.progress_store.set_pending_video_errors(prev_e3_pve)
+		e3_main.queue_free()
+		_fail("EXPLAIN HomeExplainBanner layout 1280x720: " + banner_err)
+		return
+	e3_main.progress_store.set_pending_video_errors(prev_e3_pve)
+
+	e3_main.launch_minigame("simon")
+	await get_tree().process_frame
+	var main_simon_wheel := e3_main.minigames_view.find_child("SimonWheelControl", true, false) as MinigamesView._SimonWheelControl
+	if main_simon_wheel == null:
+		e3_main.queue_free()
+		_fail("SIMON: Main MinigamesView missing _SimonWheelControl")
+		return
+	var simon_err := await _check_screen_layout(e3_main, 11, Vector2i(1280, 720))
+	if not simon_err.is_empty():
+		e3_main.queue_free()
+		_fail("SIMON Main layout 1280x720: " + simon_err)
+		return
 
 	AudioManager.stop_voice()
 	e3_main.navigate_to(0)
