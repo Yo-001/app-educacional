@@ -425,16 +425,17 @@ def draw_sticker_text(
     ox = pad - bb[0]
     oy = pad - bb[1]
 
-    # Sombra quente suave
-    sh_a = int(105 * alpha)
-    pd.text(
-        (ox, oy + 5),
-        text,
-        font=font,
-        fill=(WARM_SHADOW[0], WARM_SHADOW[1], WARM_SHADOW[2], sh_a),
-        stroke_width=stroke_width,
-        stroke_fill=(WARM_SHADOW[0], WARM_SHADOW[1], WARM_SHADOW[2], sh_a),
-    )
+    # Sombra quente suave apenas para texto adesivo solto (stroke_width > 0)
+    if stroke_width > 0:
+        sh_a = int(105 * alpha)
+        pd.text(
+            (ox, oy + 5),
+            text,
+            font=font,
+            fill=(WARM_SHADOW[0], WARM_SHADOW[1], WARM_SHADOW[2], sh_a),
+            stroke_width=stroke_width,
+            stroke_fill=(WARM_SHADOW[0], WARM_SHADOW[1], WARM_SHADOW[2], sh_a),
+        )
     # Texto com contorno branco grosso
     pd.text(
         (ox, oy),
