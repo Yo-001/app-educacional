@@ -226,8 +226,11 @@ hr{border:0;border-top:1px solid #eef0f7;margin:12px 0}
   opacity:0;transform:translate3d(0,0,0);
   transition:transform var(--mia-dur,7s) cubic-bezier(.45,.05,.55,.95),opacity .9s ease}
 #mia.in{opacity:1}
+#mia.in.mia-recede{opacity:.38}
 #mia .mia-f{position:relative;z-index:1;transform-origin:50% 92%;
-  animation:miaBob 4.2s ease-in-out infinite;filter:drop-shadow(0 9px 11px rgba(28,35,51,.18))}
+  animation:miaBob 4.2s ease-in-out infinite;filter:drop-shadow(0 9px 11px rgba(28,35,51,.18));
+  transition:transform .35s ease}
+#mia.mia-recede .mia-f{transform:translateX(14px) scale(.92)}
 #mia img{display:block;width:100%;height:auto;transition:opacity .3s ease;
   user-select:none;-webkit-user-drag:none;pointer-events:none}
 #mia video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;
@@ -269,7 +272,9 @@ body.mia-tutor .app{padding-bottom:290px}
   100%{transform:translateY(0) scale(1) rotate(0)}}
 @media (prefers-reduced-motion:reduce){
   #mia{transition:opacity .3s}
-  #mia .mia-f{animation:none}
+  #mia .mia-f,#mia.cheer .mia-f{animation:none}
+  #mia.mia-recede .mia-f{transform:none;transition:none}
+  #mia video{display:none!important}
 }
 /* ===================== DISEÑO v2 — cuaderno (papel, washi, iconos dibujados) ===================== */
 /* cuero de la app: papel punteado (herencia para minijuegos vía --bg/--card/--mut/--accent) */
@@ -368,6 +373,24 @@ h2,h1{font-family:var(--font-display);letter-spacing:-.01em}
   border:1px solid var(--line);border-radius:14px;font-size:12px;font-weight:800;line-height:1.15;text-align:center}
 .util svg{width:22px;height:22px;color:var(--accent)}
 .util b{font-size:12px;color:var(--muted);font-weight:700}
+/* --- trilha de niveles (NIV-02 / NIV-03) --- */
+.cur-trail{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.cur-unit{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r3)}
+.cur-unit.locked{opacity:.78}
+.cur-unit-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:14.5px}
+.cur-unit-pct{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:var(--pill);background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.cur-unit-pct.ok{background:var(--good-soft);color:var(--good-ink)}
+.cur-lessons{display:flex;flex-direction:column;gap:6px}
+.cur-lesson{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r2);text-align:left;font-weight:700;font-size:14px;color:var(--ink)}
+.cur-lesson:active{transform:scale(.98)}
+.cur-lesson.done{border-color:#9ae6b4;background:#f0fdf4}
+.cur-lesson.locked{background:#f3f4f6;color:var(--muted);border-style:dashed}
+.cur-lesson-st{font-size:12px;font-weight:800;white-space:nowrap;color:var(--accent)}
+.cur-lesson.done .cur-lesson-st{color:var(--good)}
+.cur-lesson.locked .cur-lesson-st{color:var(--muted)}
+.cur-srs-banner{border:2px solid var(--gold);background:var(--gold-soft);border-radius:var(--r3);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.cur-srs-title{font-weight:800;font-size:15px;color:var(--gold-ink)}
+.cur-srs-sub{font-size:13px;color:var(--ink)}
 /* --- abas de navegación --- */
 .topbar{display:block}
 #nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--paper);
@@ -943,6 +966,12 @@ body.vid-open #mia{display:none!important}
       <h2 class="h2">¿Qué toca <mark>hoy</mark>?</h2>
       <div id="vidBanner" class="vid-banner" style="display:none" role="region" aria-label="Vídeo de repaso de Mía"></div>
       <div class="grid-subj" id="subjects"></div>
+      <div id="curriculumTrailBox" class="cur-trail" style="display:none">
+        <div id="srsDueBanner" class="cur-srs-banner" style="display:none"></div>
+        <h3 style="margin:2px 0 0;font-size:16px">🗺️ Trilha de Niveles</h3>
+        <div id="curCourses" class="cat" role="tablist" aria-label="Cursos"></div>
+        <div id="curUnits"></div>
+      </div>
       <div class="utils">
         <button class="util" id="btnPractice"><svg><use href="#i-repeat"/></svg><span>Práctica<b>últimos temas · 24</b></span></button>
         <button class="util" id="btnBlitz"><svg><use href="#i-bolt"/></svg><span>Relámpago<b>12 preguntas</b></span></button>
@@ -1029,6 +1058,7 @@ body.vid-open #mia{display:none!important}
   <div class="card" id="card-rev" data-tab="rev">
     <h2>📚 Repaso del examen</h2>
     <div class="mut" style="font-size:14px;margin-bottom:12px">Elige una materia y una parte para repasar lo que entra en el examen.</div>
+    <div id="srsDueBannerRev" class="cur-srs-banner" style="display:none;margin-bottom:12px"></div>
     <div id="dailyExamPlan" style="display:none;margin-bottom:14px"></div>
     <div id="examReviews" class="exam-rev" style="display:none" aria-label="Repaso próximos exames"></div>
   </div>
@@ -1383,6 +1413,7 @@ body.vid-open #mia{display:none!important}
   </div>
 </div>
 
+<script src="js/curriculum.js"></script>
 <script>
 /* ============== ESTADO ============== */
 const LS_KEY="estudo_v1";
@@ -1393,7 +1424,8 @@ function defaultState(){
   return {v:LS_VER, coins:0, totalEarned:0, totalSpent:0, exDone:0, exRight:0,
     streakDay:"", streak:0, bestStreak:0, lastDay:"", name:"Maitê", owned:[], wornHat:null, worn:{}, board:[], lastUnlockedAt:null, custom:[], examen:[], examen1:[], examen2:[], examenMateria:"",
     examPlans:[], examSrs:{}, examDailyDone:{date:"",count:0},
-    subjectStats:{}, curDif:1, difStreak:0, activeSession:null, sessionLog:[], pendingVideo:null, introDone:{}};
+    subjectStats:{}, curDif:1, difStreak:0, activeSession:null, sessionLog:[], pendingVideo:null, introDone:{},
+    curLog:{v:1,eventos:[]}};
 }
 /* Exercises generated by the assistant from the homework photos (Ciencias
    Naturales, 2026-11-13). Reinforcement based on the material, not copies
@@ -1490,6 +1522,12 @@ function withFoto(st){ if(!Array.isArray(st.custom)) st.custom=[];
   /* migración única: os exercicios antigos gardados en castelán xa non valen (todo vai en galego) */
   if(st.migr!==1){ st.custom=st.custom.filter(e=>e.tema!=="de la foto 📷"); st.migr=1; }
   const seenQ=new Set(st.custom.map(e=>e.q)); FOTO_EX.concat(FOTO_EXTRA).forEach(e=>{ if(!seenQ.has(e.q)) st.custom.push(e); }); return st; }
+function normalizeCurLogSafe(raw){
+  if(typeof Curriculum!=="undefined"&&typeof Curriculum.normalizeLog==="function") return Curriculum.normalizeLog(raw);
+  if(!raw||typeof raw!=="object"||Array.isArray(raw)||(raw.v!=null&&raw.v!==1&&!Array.isArray(raw.eventos))) return {v:1,eventos:[]};
+  const src=Array.isArray(raw.eventos)?raw.eventos:[];
+  return {v:1,eventos:src.filter(ev=>ev&&typeof ev==="object"&&!Array.isArray(ev)&&typeof ev.type==="string"&&typeof ev.lessonId==="string")};
+}
 function normalizeState(raw){
   if(!raw||typeof raw!=="object"||Array.isArray(raw)||(raw.v!=null&&raw.v!==LS_VER)) return withFoto(defaultState());
   const st=Object.assign(defaultState(),raw);
@@ -1536,6 +1574,7 @@ function normalizeState(raw){
     if(typeof st.examDailyDone.count!=="number"||!Number.isFinite(st.examDailyDone.count)) st.examDailyDone.count=0;
   }
   if(!st.introDone||typeof st.introDone!=="object"||Array.isArray(st.introDone)) st.introDone={};
+  st.curLog=normalizeCurLogSafe(st.curLog);
   return withFoto(st);
 }
 function load(){
@@ -2008,9 +2047,29 @@ const Mia=(()=>{
                "¿Jugamos un poquito más?",
                "¡Hola! ¡Qué ganas de aprender jugando juntos!"];
   const OBS_SEL=".top,#speech,.note,.h2,#vidBanner,.q,.opts,.feedback,#btnNextEx,#exercise .row,.grid-subj,.utils,#chatLog,.composer,#chatTyping,#examReviews,#cats,#goal,#items,#board,#stkBar,#card-cam textarea,#card-cam input,#card-examen textarea,.rep,.verdict,.co-art,.mem,.fallbox,.simon,.tres,.aho,.keys,.g2048,.mines,[role='dialog'],.modal,.toast.on";
+  const STATES=["idle","talking","cheer","wait"];
   const still=matchMedia("(prefers-reduced-motion: reduce)");
   const rnd=(a,b)=>a+Math.random()*(b-a);
-  let el=null,box=null,vid=null,ready=false,canAnim=false,wantTalk=false,timer=0,ct=0,off=0,x=0,y=0,tutorMode=false;
+  let el=null,box=null,vid=null,ready=false,canAnim=false,wantTalk=false,timer=0,ct=0,off=0,x=0,y=0,tutorMode=false,miaState="idle";
+
+  function updateRecede(){
+    if(!el) return;
+    const sy=(typeof window!=="undefined" ? (window.scrollY||window.pageYOffset||0) : 0);
+    const should=sy>80 && !wantTalk && miaState!=="talking";
+    el.classList.toggle("mia-recede",should);
+  }
+  function setState(st){
+    if(!STATES.includes(st)) return miaState;
+    miaState=st;
+    if(el){
+      STATES.forEach(s=>el.classList.toggle("mia-st-"+s,s===st));
+      if(typeof el.setAttribute==="function") el.setAttribute("data-state",st);
+      if(el.dataset) el.dataset.state=st;
+    }
+    updateRecede();
+    return miaState;
+  }
+  function getState(){ return miaState; }
 
   /* área segura na viewport: incluye márxenes laterais externas en pantallas anchas */
   function area(){
@@ -2148,7 +2207,11 @@ const Mia=(()=>{
     timer=setTimeout(roam,ms+rnd(1600,4200));
   }
   function apply(){
-    if(!ready||!canAnim) return;
+    if(!ready||!canAnim||still.matches){
+      if(el) el.classList.remove("talk");
+      try{ if(vid) vid.pause(); }catch(e){}
+      return;
+    }
     const on=wantTalk && !document.hidden;
     if(on && el.classList.contains("talk") && vid && !vid.paused) return;   /* ya está animando: no reinicia el clip */
     el.classList.toggle("talk",on);
@@ -2161,12 +2224,27 @@ const Mia=(()=>{
   /* apaga con 250 ms de gracia: entre dos frases seguidas no parpadea */
   function talk(on){
     wantTalk=!!on; clearTimeout(off);
-    if(wantTalk) apply(); else off=setTimeout(apply,250);
+    if(wantTalk){
+      setState("talking");
+      apply();
+    }else{
+      off=setTimeout(()=>{
+        apply();
+        if(!wantTalk && miaState==="talking") setState(tutorMode?"wait":"idle");
+      },250);
+    }
   }
   function cheer(ok){
-    if(!ready||!ok||still.matches) return;
-    el.classList.remove("cheer"); void el.offsetWidth; el.classList.add("cheer");
-    clearTimeout(ct); ct=setTimeout(()=>el.classList.remove("cheer"),950);
+    if(!ready||!ok) return;
+    setState("cheer");
+    if(!still.matches){
+      el.classList.remove("cheer"); void el.offsetWidth; el.classList.add("cheer");
+    }
+    clearTimeout(ct);
+    ct=setTimeout(()=>{
+      el.classList.remove("cheer");
+      if(miaState==="cheer") setState(wantTalk?"talking":(tutorMode?"wait":"idle"));
+    },950);
   }
   /* modo tutora: con un ejercicio abierto se planta na zona segura (lateral externo ou canto inferior dereito) */
   function tutor(on){
@@ -2175,6 +2253,7 @@ const Mia=(()=>{
     el.classList.toggle("tutor",on);
     document.body.classList.toggle("mia-tutor",on);
     clearTimeout(timer);
+    if(!wantTalk && miaState!=="cheer") setState(on?"wait":"idle");
     if(on){ const a=area(), sp=safePos(a.x1,a.y1,a); jump(sp.x,sp.y,520); }
     else roam();
   }
@@ -2190,10 +2269,11 @@ const Mia=(()=>{
     el=document.getElementById("mia"); if(!el) return;
     box=el.querySelector(".mia-f"); vid=document.getElementById("miaVid");
     ready=true;
+    setState(tutorMode?"wait":"idle");
     const a=area(), sp=safePos(a.x1,a.y1,a);
     jump(sp.x,sp.y,1);                       /* entra na zona segura */
     requestAnimationFrame(()=>el.classList.add("in"));
-    setTimeout(roam,2200);
+    if(!still.matches) setTimeout(roam,2200);
     if(vid){
       const check=()=>{
         canAnim=!still.matches && alphaOK();
@@ -2203,7 +2283,19 @@ const Mia=(()=>{
       if(vid.readyState>=2) check(); else vid.addEventListener("loadeddata",check,{once:true});
     }
     const tap=document.getElementById("miaTap");
-    if(tap) tap.addEventListener("click",()=>{ if(!still.matches) speak(pick(LINES)); });
+    if(tap) tap.addEventListener("click",()=>{
+      const inChat=document.body && document.body.dataset && document.body.dataset.tab==="chat";
+      if(!inChat && typeof setTab==="function") setTab("chat");
+      const inp=document.getElementById("chatIn");
+      if(inp && typeof inp.focus==="function") inp.focus();
+      const nm=(typeof state!=="undefined" && state && state.name) ? String(state.name).trim() : "";
+      const greet=inChat
+        ? (nm ? "¡Aquí estoy, "+nm+"! ¿Qué me cuentas?" : "¡Aquí estoy! ¿Qué me cuentas?")
+        : (nm ? "¡Hola, "+nm+"! ¿En qué te ayudo?" : "¡Hola! ¿En qué te ayudo?");
+      if(!still.matches) cheer(true);
+      if(typeof speak==="function") speak(greet);
+    });
+    addEventListener("scroll",updateRecede,{passive:true});
     addEventListener("resize",()=>{
       const b=area(), sp2=safePos(x,y,b);
       jump(sp2.x,sp2.y,350);
@@ -2213,11 +2305,16 @@ const Mia=(()=>{
       else { roam(); apply(); }
     });
     if(still.addEventListener) still.addEventListener("change",()=>{
-      if(still.matches){ clearTimeout(timer); wantTalk=false; el.classList.remove("talk"); try{ if(vid) vid.pause(); }catch(e){} }
+      if(still.matches){
+        clearTimeout(timer); clearTimeout(ct); wantTalk=false;
+        el.classList.remove("talk","cheer");
+        if(miaState==="cheer"||miaState==="talking") setState(tutorMode?"wait":"idle");
+        try{ if(vid) vid.pause(); }catch(e){}
+      }
       else roam();
     });
   }
-  return {init,talk,cheer,tutor,avoidText};
+  return {init,talk,cheer,tutor,avoidText,setState,getState};
 })();
 /* devuelve Promise que resuelve cuando el audio termina (o es interrumpido por otra fala) */
 let speechPlaying=0; /* >0 mientras suena la voz del gato (evita que el micro se escuche a sí mismo) */
@@ -2350,8 +2447,10 @@ function setTab(id){
   });
   if(id!=="chat" && typeof stopChatMic==="function") stopChatMic();
   if(id==="chat"){ initChat(); }
+  if(id==="ex"&&typeof renderCurriculumTrail==="function") renderCurriculumTrail();
   if(id==="new"&&typeof renderIntroLessons==="function") renderIntroLessons();
   if(id==="rev"){
+    if(typeof renderSrsDueBanner==="function") renderSrsDueBanner();
     if(typeof renderExamPlansUI==="function") renderExamPlansUI();
     if(typeof syncCfg!=="undefined"&&syncCfg.code&&syncCfg.mode==="child"&&typeof pullCloudState==="function"){
       const now=Date.now();
@@ -2386,8 +2485,13 @@ function syncTutor(){
 [...document.querySelectorAll("#nav button")].forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 function renderWallet(){
   $("coins").textContent=fmt(state.coins);
-  const lvl=1+Math.floor(state.totalEarned/100);
-  $("levelLine").textContent="Nivel "+lvl+" · "+fmt(state.totalEarned)+" monedas ganadas";
+  if(typeof CURRICULUM_DATA!=="undefined"&&CURRICULUM_DATA&&typeof Curriculum!=="undefined"&&typeof Curriculum.getOverallLevel==="function"){
+    const ov=Curriculum.getOverallLevel(CURRICULUM_DATA,state.curLog);
+    $("levelLine").textContent="Nivel "+ov.level+" · "+ov.completedLessons+"/"+ov.totalLessons+" lecciones";
+  }else{
+    const lvl=1+Math.floor(state.totalEarned/100);
+    $("levelLine").textContent="Nivel "+lvl+" · "+fmt(state.totalEarned)+" monedas ganadas";
+  }
 }
 (function(){
   const el=$("levelLine");
@@ -2478,6 +2582,162 @@ fetch("content/revisoes-provas.json?v=3",{cache:"no-cache"}).then(r=>r.ok?r.json
   }
   renderExamReviews(list);
 }).catch(()=>{});
+/* ============== TRILHA DE NIVELES + SRS (NIV-02 / NIV-03) ============== */
+let CURRICULUM_DATA=null;
+let _curCourseId="mat";
+let _curActiveLesson=null;
+const CUR_COURSE_LABELS={mat:"Matemáticas",nat:"Naturales",cast:"Castellano"};
+function curCourseLabel(c){
+  if(!c) return "";
+  return CUR_COURSE_LABELS[c.id]||c.title||c.id;
+}
+function findCurriculumLesson(lessonId){
+  if(!CURRICULUM_DATA||!Array.isArray(CURRICULUM_DATA.courses)) return null;
+  for(let c=0;c<CURRICULUM_DATA.courses.length;c++){
+    const course=CURRICULUM_DATA.courses[c];
+    const units=Array.isArray(course.units)?course.units:[];
+    for(let u=0;u<units.length;u++){
+      const unit=units[u];
+      const lessons=Array.isArray(unit.lessons)?unit.lessons:[];
+      for(let l=0;l<lessons.length;l++){
+        if(lessons[l].id===lessonId) return {course,unit,lesson:lessons[l]};
+      }
+    }
+  }
+  return null;
+}
+function startCurriculumLesson(lesson,course,unit,bypassLock){
+  if(!lesson||!Array.isArray(lesson.exercises)||!lesson.exercises.length) return false;
+  if(!bypassLock&&typeof Curriculum!=="undefined"&&CURRICULUM_DATA){
+    const unlocked=Curriculum.isLessonUnlocked(CURRICULUM_DATA,state.curLog,course.id,unit.id,lesson.id);
+    if(!unlocked){
+      const unitUnlocked=Array.isArray(unit.lessons)&&unit.lessons.length
+        ? Curriculum.isLessonUnlocked(CURRICULUM_DATA,state.curLog,course.id,unit.id,unit.lessons[0].id)
+        : false;
+      toast(unitUnlocked?"Completa la lección anterior con 80% para abrir":"Completa la unidad anterior con 80% para abrir");
+      return false;
+    }
+  }
+  const deck=lesson.exercises.map(ex=>Object.assign({},ex,{tema:course.id,_curLessonId:lesson.id}));
+  startDeck(deck,curCourseLabel(course)+" · "+lesson.title,15,0,true);
+  return true;
+}
+function renderSrsDueBanner(){
+  const banners=[$("srsDueBanner"),$("srsDueBannerRev")].filter(Boolean);
+  if(!banners.length) return;
+  if(!CURRICULUM_DATA||typeof Curriculum==="undefined"||typeof Curriculum.getDueLessons!=="function"){
+    banners.forEach(b=>{ b.style.display="none"; b.innerHTML=""; });
+    return;
+  }
+  const due=Curriculum.getDueLessons(CURRICULUM_DATA,state.curLog,Date.now());
+  if(!due.length){
+    banners.forEach(b=>{ b.style.display="none"; b.innerHTML=""; });
+    return;
+  }
+  const first=due[0];
+  banners.forEach(b=>{
+    b.innerHTML="";
+    const title=document.createElement("div");
+    title.className="cur-srs-title";
+    title.textContent="🔁 Repaso de hoy (SRS)";
+    const sub=document.createElement("div");
+    sub.className="cur-srs-sub";
+    sub.textContent=due.length+(due.length===1?" lección pendiente":" lecciones pendientes")+" · Más atrasada: "+first.title;
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="big";
+    btn.style.width="100%";
+    btn.textContent="▶ Repaso de hoy (SRS) · "+first.title;
+    btn.onclick=()=>{
+      const found=findCurriculumLesson(first.lessonId);
+      if(found) startCurriculumLesson(found.lesson,found.course,found.unit,true);
+    };
+    b.append(title,sub,btn);
+    b.style.display="";
+  });
+}
+function renderCurriculumTrail(){
+  const box=$("curriculumTrailBox");
+  const coursesEl=$("curCourses");
+  const unitsEl=$("curUnits");
+  renderSrsDueBanner();
+  if(!box||!coursesEl||!unitsEl) return;
+  if(!CURRICULUM_DATA||!Array.isArray(CURRICULUM_DATA.courses)||!CURRICULUM_DATA.courses.length||typeof Curriculum==="undefined"){
+    box.style.display="none";
+    return;
+  }
+  if(!CURRICULUM_DATA.courses.some(c=>c.id===_curCourseId)) _curCourseId=CURRICULUM_DATA.courses[0].id;
+  box.style.display="";
+  coursesEl.innerHTML="";
+  CURRICULUM_DATA.courses.forEach(c=>{
+    const b=document.createElement("button");
+    b.type="button";
+    b.textContent=curCourseLabel(c);
+    b.setAttribute("aria-pressed",c.id===_curCourseId?"true":"false");
+    b.onclick=()=>{ _curCourseId=c.id; renderCurriculumTrail(); };
+    coursesEl.appendChild(b);
+  });
+  const course=CURRICULUM_DATA.courses.find(c=>c.id===_curCourseId)||CURRICULUM_DATA.courses[0];
+  unitsEl.innerHTML="";
+  const units=Array.isArray(course.units)?course.units:[];
+  units.forEach((unit,uIdx)=>{
+    const lessons=Array.isArray(unit.lessons)?unit.lessons:[];
+    const unitUnlocked=uIdx===0||(lessons.length>0&&Curriculum.isLessonUnlocked(CURRICULUM_DATA,state.curLog,course.id,unit.id,lessons[0].id));
+    let sumPct=0, doneCount=0;
+    const statsList=lessons.map(l=>{
+      const st=Curriculum.getLessonStats(state.curLog,l.id);
+      sumPct+=st.bestPct;
+      if(st.completed) doneCount++;
+      return st;
+    });
+    const avgPct=lessons.length?Math.round(sumPct/lessons.length):0;
+    const uCard=document.createElement("div");
+    uCard.className="cur-unit"+(unitUnlocked?"":" locked");
+    const uHd=document.createElement("div");
+    uHd.className="cur-unit-hd";
+    const uTitle=document.createElement("span");
+    uTitle.textContent=(unitUnlocked?"🔓 ":"🔒 ")+unit.title;
+    const uPct=document.createElement("span");
+    uPct.className="cur-unit-pct"+(avgPct>=80?" ok":"");
+    uPct.textContent=avgPct+"% · "+doneCount+"/"+lessons.length;
+    uHd.append(uTitle,uPct);
+    const lBox=document.createElement("div");
+    lBox.className="cur-lessons";
+    lessons.forEach((lesson,lIdx)=>{
+      const st=statsList[lIdx];
+      const unlocked=Curriculum.isLessonUnlocked(CURRICULUM_DATA,state.curLog,course.id,unit.id,lesson.id);
+      const btn=document.createElement("button");
+      btn.type="button";
+      btn.className="cur-lesson"+(st.completed?" done":(unlocked?"":" locked"));
+      btn.dataset.lessonId=lesson.id;
+      const lbl=document.createElement("span");
+      lbl.textContent=lesson.title;
+      const badge=document.createElement("span");
+      badge.className="cur-lesson-st";
+      if(st.completed) badge.textContent="✅ "+st.bestPct+"%";
+      else if(unlocked) badge.textContent=st.attempts>0?("▶ "+st.bestPct+"%"):"▶ Empezar";
+      else badge.textContent="🔒";
+      btn.append(lbl,badge);
+      btn.onclick=()=>startCurriculumLesson(lesson,course,unit,false);
+      lBox.appendChild(btn);
+    });
+    uCard.append(uHd,lBox);
+    unitsEl.appendChild(uCard);
+  });
+}
+function loadCurriculum(){
+  if(typeof fetch!=="function") return Promise.resolve(null);
+  return fetch("content/curriculum.json?v=1",{cache:"no-cache"})
+    .then(r=>r&&r.ok?r.json():null)
+    .then(d=>{
+      if(!d||!Array.isArray(d.courses)) return null;
+      CURRICULUM_DATA=typeof Curriculum!=="undefined"?Curriculum.init(d):d;
+      if(typeof renderWallet==="function") renderWallet();
+      renderCurriculumTrail();
+      return CURRICULUM_DATA;
+    })
+    .catch(()=>null);
+}
 /* ============== EXPLORAR PRÓXIMOS TEMAS (primeiro contacto) ============== */
 let INTRO_TOPICS=[];
 function renderIntroLessons(list){
@@ -2601,6 +2861,7 @@ function paintExercise(ex,after,timer){
   $("exQ").style.cursor="pointer"; $("exQ").title="Toca para escuchar a Mía"; $("exQ").onclick=()=>speak(ex.q);
   const box=$("exOpts"); box.innerHTML=""; box.className="opts";
   if(Mia && Mia.avoidText) requestAnimationFrame(()=>Mia.avoidText(520));
+  if(Mia && Mia.setState) Mia.setState("wait");
   if(ex.tipo==="ordenar") return paintOrdenar(ex,box,after);
   if(ex.tipo==="parejas") return paintParejas(ex,box,after);
   if(ex.tipo==="dis"){ paintDis(ex,box,after); if(timer) startExTimer(timer,box,after); return; }
@@ -3003,6 +3264,10 @@ function prefetchDeckAudio(list){
 }
 function startDeck(list,label,bonus,timer,keepTypes){
   curSubj=null;
+  if(typeof _curActiveLesson!=="undefined"){
+    const lid=Array.isArray(list)&&list.length&&list[0]&&list[0]._curLessonId?String(list[0]._curLessonId):null;
+    _curActiveLesson=lid?{lessonId:lid,total:list.length,right:0}:null;
+  }
   deckQ=((timer||keepTypes)?list.slice():interleaveDis(list)).map(e=>withDif(e)); deckN=deckQ.length; deckLabel=label; deckBonus=bonus; deckTimer=timer||0;
   const ei=document.getElementById("exIntro"); if(ei) ei.style.display="none";
   $("subjects").style.display="none"; $("exercise").style.display="";
@@ -3014,6 +3279,14 @@ function startDeck(list,label,bonus,timer,keepTypes){
 function nextInDeck(){
   if(!deckQ.length){
     _deckPrefetchTok++;
+    if(typeof Curriculum!=="undefined"&&typeof _curActiveLesson!=="undefined"&&_curActiveLesson){
+      const doneLesson=_curActiveLesson;
+      _curActiveLesson=null;
+      state.curLog=Curriculum.recordLessonClose(state.curLog,doneLesson.lessonId,doneLesson.right,doneLesson.total);
+      if(typeof save==="function") save();
+      if(typeof renderWallet==="function") renderWallet();
+      if(typeof renderCurriculumTrail==="function") renderCurriculumTrail();
+    }
     const ei=document.getElementById("exIntro"); if(ei) ei.style.display="";
     $("exercise").style.display="none"; $("subjects").style.display="";
     $("btnNew").style.display="";
@@ -3195,6 +3468,10 @@ function registerResult(ok,say,meta){
   streakTouch(ok);
   Mia.cheer(ok); catCheer(ok);
   if(curEx && curEx._srsKey && typeof recordExamSrsResult==="function") recordExamSrsResult(curEx._srsKey, ok);
+  if(typeof Curriculum!=="undefined"&&typeof _curActiveLesson!=="undefined"&&_curActiveLesson&&curEx&&curEx._curLessonId===_curActiveLesson.lessonId){
+    state.curLog=Curriculum.recordAnswer(state.curLog,_curActiveLesson.lessonId,!!ok,1,curEx.tipo||"mc");
+    if(ok) _curActiveLesson.right++;
+  }
   save(); renderReport();
   if(curEx && curEx._srsKey && typeof renderExamPlansUI==="function") renderExamPlansUI();
   return p;
@@ -4997,7 +5274,7 @@ $("btnNextEx").onclick=()=>{
   if(!advGo||advTk!==exToken) return; /* outro exercício xa pintou: ignora o toque atrasado */
   const go=advGo; hideNext(); go();
 };
-$("btnBack").onclick=()=>{ _deckPrefetchTok++; curSubj=null; deckQ=[]; stopExTimer(); const ei=document.getElementById("exIntro"); if(ei) ei.style.display=""; $("btnNew").style.display=""; $("exercise").style.display="none"; $("subjects").style.display=""; syncTutor(); };
+$("btnBack").onclick=()=>{ _deckPrefetchTok++; if(typeof _curActiveLesson!=="undefined") _curActiveLesson=null; curSubj=null; deckQ=[]; stopExTimer(); const ei=document.getElementById("exIntro"); if(ei) ei.style.display=""; $("btnNew").style.display=""; $("exercise").style.display="none"; $("subjects").style.display=""; syncTutor(); };
 $("btnReset").onclick=()=>{
   if(confirm("¿Empezar de nuevo? Borra monedas y desbloqueos.")){
     clearTimeout(_syncPushTimer); _syncPushTimer=null; _syncPushPending=false;
@@ -5009,6 +5286,7 @@ $("btnReset").onclick=()=>{
     if(typeof closeVideoPlayer==="function") closeVideoPlayer();
     if(typeof renderVideoBanner==="function") renderVideoBanner();
     renderWallet(); renderShop(); renderReport(); renderAvatar(); renderSyncCard();
+    if(typeof renderCurriculumTrail==="function") renderCurriculumTrail();
   }
 };
 
@@ -5119,6 +5397,7 @@ function applySyncedState(remoteState, remoteUpdatedAt){
   if(typeof renderExamPlansUI==="function") renderExamPlansUI();
   if(typeof renderBoard==="function") renderBoard();
   if(typeof renderBoardBar==="function") renderBoardBar();
+  if(typeof renderCurriculumTrail==="function") renderCurriculumTrail();
   renderSyncCard();
   return true;
 }
@@ -7252,6 +7531,7 @@ document.addEventListener("visibilitychange",()=>{
 
 promoteRevisitVideo();
 renderWallet(); renderSubjects(); renderShop(); renderReport(); renderAvatar(); updateExamUI();
+if(typeof loadCurriculum==="function") loadCurriculum();
 setExamInputMode("ambos"); updateExamReadyHint();
 if(typeof renderExamPlansUI==="function") renderExamPlansUI();
 renderBoard(); renderBoardBar(); initChat(); setTab("ex");

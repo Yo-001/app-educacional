@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparativo Visual · Caminho A (2.5D Vivo) vs Caminho B (3D Real)</title>
+<style>
+@font-face{font-family:"Fredoka";src:url("../estudo-moedas-proposta/fonts/fredoka-latin.woff2") format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Nunito";src:url("../estudo-moedas-proposta/fonts/nunito-latin.woff2") format("woff2");font-weight:300 900;font-display:swap}
+
+:root{
+  --bg:#1c1522;
+  --bg-2:#261d2e;
+  --card:#2d2236;
+  --card-border:rgba(255,255,255,.11);
+  --ink:#faf6fc;
+  --muted:#bfb3c9;
+  --gold:#f2bd48;
+  --gold-soft:rgba(242,189,72,.16);
+  --rose:#e84a76;
+  --rose-soft:rgba(232,74,118,.18);
+  --mint:#38d399;
+  --mint-soft:rgba(56,211,153,.16);
+  --sky:#60a5fa;
+  --r1:12px;
+  --r2:18px;
+  --r3:24px;
+  --pill:999px;
+  --font-display:"Fredoka",ui-rounded,"Segoe UI",system-ui,sans-serif;
+  --font-text:"Nunito",ui-rounded,"Segoe UI",system-ui,sans-serif;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 620px at 15% -10%, #3a2347 0%, transparent 60%),
+             radial-gradient(900px 540px at 90% 0%, #3b242c 0%, transparent 55%),
+             var(--bg);
+  color:var(--ink);
+  font:400 15px/1.5 var(--font-text);
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+.wrap{max-width:1360px;margin:0 auto;padding:24px 20px 60px}
+
+/* Header */
+.hero{
+  display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;
+  margin-bottom:20px;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--gold);background:var(--gold-soft);border:1px solid rgba(242,189,72,.3);
+  padding:5px 12px;border-radius:var(--pill);margin-bottom:10px;
+}
+.hero h1{
+  font:600 clamp(24px,3vw,34px)/1.12 var(--font-display);
+  margin:0 0 6px;letter-spacing:-.01em;
+}
+.hero p{margin:0;color:var(--muted);max-width:68ch;font-size:14.5px}
+
+/* Toolbar */
+.toolbar{
+  background:var(--card);border:1px solid var(--card-border);border-radius:var(--r2);
+  padding:14px 16px;margin-bottom:20px;
+  display:flex;flex-direction:column;gap:14px;
+  box-shadow:0 16px 36px -24px rgba(0,0,0,.75);
+}
+.toolbar-top{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+  padding-bottom:12px;border-bottom:1px solid var(--card-border);
+}
+.anim-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.group-label{
+  font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--muted);margin-right:4px;
+}
+.pill-btn{
+  padding:8px 14px;border-radius:var(--pill);font-weight:700;font-size:13.5px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  color:var(--ink);transition:transform .12s ease, background .15s ease, border-color .15s ease;
+}
+.pill-btn:hover{background:rgba(255,255,255,.12)}
+.pill-btn:active{transform:scale(.97)}
+.pill-btn.active{
+  background:var(--gold);color:#2b1a00;border-color:var(--gold);
+  box-shadow:0 6px 18px -6px rgba(242,189,72,.65);
+}
+.preset-group{display:flex;flex-wrap:wrap;gap:8px}
+.preset-btn{
+  padding:7px 12px;border-radius:var(--pill);font-size:12.5px;font-weight:800;
+  background:var(--rose-soft);border:1px solid rgba(232,74,118,.35);color:#ffd8e3;
+}
+.preset-btn.secondary{
+  background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:var(--muted);
+}
+
+/* Wardrobe controls */
+.wardrobe-grid{
+  display:grid;grid-template-columns:1.35fr 1fr;gap:14px;
+}
+.wardrobe-box{
+  background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08);
+  border-radius:var(--r1);padding:12px 14px;display:flex;flex-direction:column;gap:10px;
+}
+.wardrobe-title{
+  font:600 14px/1.2 var(--font-display);color:var(--gold);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.wardrobe-title small{font-family:var(--font-text);font-weight:700;color:var(--muted);font-size:12px}
+.ctrl-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ctrl-row .lbl{
+  font-size:12px;font-weight:800;color:var(--muted);min-width:66px;
+}
+.chip{
+  padding:5px 10px;border-radius:var(--pill);font-size:12.5px;font-weight:700;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--ink);
+  display:inline-flex;align-items:center;gap:6px;transition:all .12s ease;
+}
+.chip:hover{background:rgba(255,255,255,.12)}
+.chip.active{
+  background:#fff;color:#24162c;border-color:#fff;font-weight:800;
+}
+.swatch{
+  width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.3);display:inline-block;
+}
+.toggle-chip.active{
+  background:var(--mint-soft);color:#b7ffe3;border-color:rgba(56,211,153,.55);
+}
+
+/* Main comparison grid */
+.panels{
+  display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch;
+}
+.panel{
+  background:var(--card);border:1px solid var(--card-border);border-radius:var(--r3);
+  overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 22px 48px -28px rgba(0,0,0,.85);
+}
+.panel-head{
+  padding:14px 18px;border-bottom:1px solid var(--card-border);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+}
+.panel-head h2{font:600 19px/1.15 var(--font-display);margin:0}
+.badge{
+  font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:var(--pill);
+}
+.badge-a{background:var(--mint-soft);color:#9bf7d1;border:1px solid rgba(56,211,153,.35)}
+.badge-b{background:rgba(96,165,250,.16);color:#bfdbfe;border:1px solid rgba(96,165,250,.35)}
+
+/* Sub-tabs in Panel B */
+.subtabs{
+  display:inline-flex;gap:4px;background:rgba(0,0,0,.28);
+  border:1px solid rgba(255,255,255,.1);border-radius:var(--pill);padding:3px;
+}
+.subtabs button{
+  padding:5px 11px;border-radius:var(--pill);font-size:12px;font-weight:800;color:var(--muted);
+}
+.subtabs button.active{background:#fff;color:#22152b}
+
+/* Stage shared */
+.stage{
+  position:relative;height:520px;overflow:hidden;background:#191221;
+}
+
+/* ---------- PANEL A: 2.5D Puppet Stage ---------- */
+.stage-a-bg{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;
+  filter:saturate(1.04) brightness(.96);transform:scale(1.02);
+}
+.stage-a-vignette{
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 50% 42%, rgba(255,244,225,.05) 35%, rgba(22,12,30,.52) 100%),
+             linear-gradient(to top, rgba(20,11,27,.62) 0%, transparent 28%);
+}
+.stage-a-actors{
+  position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;
+  gap:clamp(10px,2.4vw,26px);padding:24px 18px 28px;
+}
+
+.puppet-slot{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  transform-origin:50% 94%;will-change:transform;
+}
+.puppet-mia{width:min(52%,275px);aspect-ratio:474 / 760}
+.puppet-gatuno{width:min(38%,196px);aspect-ratio:382 / 560;margin-bottom:4px}
+
+.ground-shadow{
+  position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);
+  width:76%;height:20px;border-radius:50%;
+  background:radial-gradient(ellipse at center, rgba(18,8,28,.55) 0%, rgba(18,8,28,.22) 55%, transparent 76%);
+  pointer-events:none;z-index:0;transition:transform .2s ease, opacity .2s ease;
+}
+
+.rig-inner{
+  position:relative;width:100%;height:100%;transform-origin:50% 92%;
+  will-change:transform;
+}
+.rig-layer{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+}
+.rig-base{z-index:2;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.rig-back{z-index:1}
+.rig-dress-tint{z-index:3;mix-blend-mode:color;opacity:0;transition:opacity .2s ease}
+.rig-dress-shade{z-index:4;mix-blend-mode:soft-light;opacity:0;transition:opacity .2s ease}
+.rig-front{z-index:5}
+.rig-fx{z-index:6}
+
+/* Puppet animations */
+@keyframes miaIdle{
+  0%,100%{transform:translateY(0) scale(1,1) rotate(0deg)}
+  50%{transform:translateY(-3px) scale(1.012,.992) rotate(.4deg)}
+}
+@keyframes gatunoIdle{
+  0%,100%{transform:translateY(0) scale(1,1) rotate(0deg)}
+  50%{transform:translateY(-2.5px) scale(1.015,.988) rotate(-.5deg)}
+}
+@keyframes talkBob{
+  0%,100%{transform:translateY(0) scale(1,1) rotate(0deg)}
+  25%{transform:translateY(-3px) scale(1.01,.995) rotate(-1.1deg)}
+  50%{transform:translateY(-1px) scale(.996,1.008) rotate(.8deg)}
+  75%{transform:translateY(-4px) scale(1.012,.992) rotate(-.6deg)}
+}
+@keyframes cheerJump{
+  0%,100%{transform:translateY(0) scale(1.04,.95)}
+  18%{transform:translateY(-26px) scale(.97,1.04) rotate(-2deg)}
+  40%{transform:translateY(0) scale(1.05,.94)}
+  60%{transform:translateY(-18px) scale(.98,1.03) rotate(2deg)}
+  82%{transform:translateY(0) scale(1.03,.96)}
+}
+@keyframes shadowCheer{
+  0%,100%{transform:translateX(-50%) scale(1.05);opacity:.95}
+  18%,60%{transform:translateX(-50%) scale(.76);opacity:.55}
+}
+@keyframes mouthPulse{
+  0%,100%{transform:scale(1,.32);opacity:.28}
+  20%{transform:scale(1.08,1.1);opacity:.82}
+  45%{transform:scale(.92,.55);opacity:.5}
+  70%{transform:scale(1.12,1.25);opacity:.9}
+  88%{transform:scale(.96,.42);opacity:.4}
+}
+@keyframes sparkleFloat{
+  0%,100%{transform:translateY(0) scale(.88) rotate(0deg);opacity:.45}
+  50%{transform:translateY(-10px) scale(1.15) rotate(14deg);opacity:1}
+}
+@keyframes fishBob{
+  0%,100%{transform:rotate(0deg) translateY(0)}
+  50%{transform:rotate(-5deg) translateY(-2px)}
+}
+
+.anim-idle .puppet-mia .rig-inner{animation:miaIdle 3.4s ease-in-out infinite}
+.anim-idle .puppet-gatuno .rig-inner{animation:gatunoIdle 3.1s ease-in-out infinite .4s}
+
+.anim-talking .puppet-mia .rig-inner{animation:talkBob .95s ease-in-out infinite}
+.anim-talking .puppet-gatuno .rig-inner{animation:talkBob .88s ease-in-out infinite .15s}
+
+.anim-cheer .puppet-mia .rig-inner{animation:cheerJump 1.15s cubic-bezier(.34,1.56,.64,1) infinite}
+.anim-cheer .puppet-gatuno .rig-inner{animation:cheerJump 1.05s cubic-bezier(.34,1.56,.64,1) infinite .12s}
+.anim-cheer .ground-shadow{animation:shadowCheer 1.15s ease-in-out infinite}
+
+.mouth-pulse-group{display:none;transform-box:fill-box;transform-origin:center}
+.anim-talking .mouth-pulse-group{display:block;animation:mouthPulse .42s ease-in-out infinite}
+
+.cheer-fx-group{display:none}
+.anim-cheer .cheer-fx-group{display:block}
+.cheer-star{transform-box:fill-box;transform-origin:center;animation:sparkleFloat 1s ease-in-out infinite}
+.cheer-star.s2{animation-delay:.25s}
+.cheer-star.s3{animation-delay:.5s}
+
+.fish-animated{transform-box:fill-box;transform-origin:15% 50%;animation:fishBob 2.2s ease-in-out infinite}
+
+.stage-note{
+  position:absolute;left:12px;bottom:10px;z-index:8;
+  background:rgba(18,12,26,.72);backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.14);border-radius:var(--pill);
+  padding:5px 12px;font-size:12px;font-weight:700;color:#efe7f5;
+}
+
+/* ---------- PANEL B: 3D Stage ---------- */
+.b-view{display:none;position:relative;width:100%;height:100%}
+.b-view.active{display:block}
+
+#three-wrap{
+  position:relative;width:100%;height:100%;
+  background:radial-gradient(circle at 50% 35%, #4a3556 0%, #271a31 58%, #160f1d 100%);
+}
+#three-canvas{width:100%;height:100%;display:block}
+
+.three-hud{
+  position:absolute;top:12px;right:12px;z-index:6;display:flex;gap:6px;
+}
+.hud-btn{
+  background:rgba(20,13,28,.75);backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.16);border-radius:var(--pill);
+  padding:6px 11px;font-size:12px;font-weight:800;color:var(--ink);
+}
+.hud-btn.active{background:var(--gold);color:#2b1a00;border-color:var(--gold)}
+
+.three-status{
+  position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;
+  padding:24px;text-align:center;background:rgba(20,13,28,.88);backdrop-filter:blur(6px);
+}
+.three-status.hidden{display:none}
+.status-card{
+  max-width:440px;background:var(--card);border:1px solid rgba(255,255,255,.16);
+  border-radius:var(--r2);padding:20px 22px;box-shadow:0 20px 44px rgba(0,0,0,.5);
+}
+.status-card h3{margin:0 0 8px;font:600 18px/1.2 var(--font-display);color:var(--gold)}
+.status-card p{margin:0 0 10px;font-size:13.5px;color:var(--muted)}
+.status-card code{
+  display:block;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.1);
+  border-radius:8px;padding:8px 10px;font-size:12px;color:#d6f6e0;user-select:all;
+}
+
+/* B2 external image */
+.b2-wrap{
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:18px;background:radial-gradient(circle at 50% 40%, #372844 0%, #191221 80%);
+}
+.b2-wrap img{
+  max-width:100%;max-height:calc(100% - 58px);object-fit:contain;border-radius:14px;
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 40px -16px rgba(0,0,0,.75);
+}
+.b2-fallback{
+  display:none;max-width:430px;text-align:center;padding:24px;border-radius:16px;
+  border:1px dashed rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:var(--muted);
+}
+.b2-caption{
+  margin-top:10px;font-size:12.5px;font-weight:700;color:var(--muted);text-align:center;
+}
+
+.panel-foot{
+  padding:12px 18px;border-top:1px solid var(--card-border);
+  font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;
+}
+.panel-foot strong{color:var(--ink)}
+
+/* Comparison Table */
+.table-card{
+  margin-top:22px;background:var(--card);border:1px solid var(--card-border);
+  border-radius:var(--r3);overflow:hidden;box-shadow:0 22px 48px -28px rgba(0,0,0,.85);
+}
+.table-head{
+  padding:16px 20px;border-bottom:1px solid var(--card-border);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+}
+.table-head h2{font:600 20px/1.15 var(--font-display);margin:0}
+.table-head span{font-size:13px;color:var(--muted)}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:13px 18px;text-align:left;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top}
+th{
+  font:600 13px/1.2 var(--font-display);text-transform:uppercase;letter-spacing:.04em;
+  color:var(--muted);background:rgba(0,0,0,.2);
+}
+tr:last-child td{border-bottom:0}
+td.crit{font-weight:800;color:var(--ink);min-width:210px}
+.tag{
+  display:inline-block;padding:2px 8px;border-radius:var(--pill);font-size:11.5px;font-weight:800;
+  margin-bottom:4px;
+}
+.tag-good{background:var(--mint-soft);color:#9bf7d1}
+.tag-mid{background:var(--gold-soft);color:#ffd97d}
+.tag-low{background:var(--rose-soft);color:#ffb3c7}
+
+@media (max-width:1040px){
+  .wardrobe-grid,.panels{grid-template-columns:1fr}
+  .stage{height:470px}
+}
+@media (max-width:560px){
+  .wrap{padding:16px 12px 44px}
+  .stage{height:410px}
+}
+</style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">Comparativo Visual · Mía &amp; Gatuno</div>
+      <h1>Caminho A (2.5D Vivo) vs Caminho B (3D Real)</h1>
+      <p>Teste ao vivo das animações, troca de cor do vestido e encaixe do "combo difícil" de roupas e acessórios sobre as artes originais do site contra os modelos <code>.glb</code> em Three.js.</p>
+    </div>
+  </header>
+
+  <section class="toolbar" aria-label="Controles sincronizados">
+    <div class="toolbar-top">
+      <div class="anim-group" role="group" aria-label="Animação ao vivo">
+        <span class="group-label">Animação:</span>
+        <button class="pill-btn active" data-anim="idle">Parados (Idle)</button>
+        <button class="pill-btn" data-anim="talking">Falando (Talk + pulso labial)</button>
+        <button class="pill-btn" data-anim="cheer">Comemorando (Pulo + brilho)</button>
+      </div>
+      <div class="preset-group">
+        <button class="preset-btn" id="btn-combo-dificil">Ativar Combo difícil</button>
+        <button class="preset-btn secondary" id="btn-reset-original">Original limpo</button>
+      </div>
+    </div>
+
+    <div class="wardrobe-grid">
+      <div class="wardrobe-box">
+        <div class="wardrobe-title">
+          <span>Mía · Guarda-roupa</span>
+          <small>Overlay SVG + recoloração de vestido</small>
+        </div>
+        <div class="ctrl-row" data-slot="miaHat">
+          <span class="lbl">Chapéu</span>
+          <button class="chip active" data-val="crown">Coroa Real</button>
+          <button class="chip" data-val="cap">Gorra Azul</button>
+          <button class="chip" data-val="none">Sem chapéu</button>
+        </div>
+        <div class="ctrl-row" data-slot="miaEyes">
+          <span class="lbl">Olhos</span>
+          <button class="chip active" data-val="sunglasses">Óculos de sol</button>
+          <button class="chip" data-val="glasses">Óculos de ver</button>
+          <button class="chip" data-val="none">Sem</button>
+        </div>
+        <div class="ctrl-row" data-slot="miaDress">
+          <span class="lbl">Vestido</span>
+          <button class="chip" data-val="pink"><span class="swatch" style="background:#f39ac0"></span>Rosa original</button>
+          <button class="chip active" data-val="blue"><span class="swatch" style="background:#56a8f5"></span>Azul céu</button>
+          <button class="chip" data-val="lilac"><span class="swatch" style="background:#b47cf6"></span>Lilás</button>
+          <button class="chip" data-val="emerald"><span class="swatch" style="background:#2cc98d"></span>Verde esmeralda</button>
+          <button class="chip" data-val="gold"><span class="swatch" style="background:#eeb437"></span>Dourado</button>
+        </div>
+        <div class="ctrl-row">
+          <span class="lbl">Pés</span>
+          <button class="chip toggle-chip active" id="toggle-mia-shoes">Sapatos de princesa</button>
+        </div>
+      </div>
+
+      <div class="wardrobe-box">
+        <div class="wardrobe-title">
+          <span>Gatuno · Guarda-roupa</span>
+          <small>Peças SVG ancoradas ao corpo</small>
+        </div>
+        <div class="ctrl-row" data-slot="gatunoOutfit">
+          <span class="lbl">Traje</span>
+          <button class="chip active" data-val="bow">Laço vermelho</button>
+          <button class="chip" data-val="cape">Capa real</button>
+          <button class="chip" data-val="none">Sem</button>
+        </div>
+        <div class="ctrl-row">
+          <span class="lbl">Acessório</span>
+          <button class="chip toggle-chip active" id="toggle-gatuno-fish">Peixinho</button>
+        </div>
+        <div class="ctrl-row">
+          <span class="lbl">Patas</span>
+          <button class="chip toggle-chip active" id="toggle-gatuno-shoes">Tênis vermelhos</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panels">
+    <!-- PAINEL A -->
+    <article class="panel">
+      <div class="panel-head">
+        <h2>Painel A — Caminho A (2.5D Vivo)</h2>
+        <span class="badge badge-a">Artes originais + SVG Rig</span>
+      </div>
+
+      <div class="stage anim-idle" id="stage-a">
+        <img class="stage-a-bg" src="../../../godot-app/assets/bg/castle_room.jpg" alt="Quarto do castelo">
+        <div class="stage-a-vignette"></div>
+
+        <div class="stage-a-actors">
+          <!-- MIA PUPPET -->
+          <div class="puppet-slot puppet-mia">
+            <div class="ground-shadow"></div>
+            <div class="rig-inner">
+              <img class="rig-layer rig-base" src="../../../godot-app/assets/mia/mia.webp" alt="Mía original">
+
+              <!-- Recolor overlay clipped strictly to Mia's pink bodice + overskirt, keeping skin, hair, white sleeves & hand natural -->
+              <svg class="rig-layer rig-dress-tint" id="mia-dress-tint" viewBox="0 0 474 760" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                  <clipPath id="mia-dress-clip">
+                    <!-- Bodice excluding neck skin, white puffed sleeves and chest hand -->
+                    <path d="M198 302 C215 314 258 314 274 302 L278 336 C268 340 258 345 256 355 C254 366 254 388 263 402 L276 410 L195 410 L198 352 Z"/>
+                    <!-- Outer pink overskirt (left, right, and lower layered ruffles) excluding central cream underskirt & hand -->
+                    <path d="M188 412 C130 462 72 560 28 666 C56 678 88 680 116 664 C146 610 184 510 218 424 Z"/>
+                    <path d="M294 412 C346 462 406 555 446 654 C422 674 386 676 358 660 C328 602 292 508 262 424 Z"/>
+                    <path d="M52 675 C82 686 112 680 132 664 L118 738 C86 736 58 728 42 718 Z"/>
+                    <path d="M424 666 C398 682 368 678 346 662 L360 738 C392 734 420 726 436 712 Z"/>
+                  </clipPath>
+                  <linearGradient id="mia-tint-grad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#56a8f5" id="mia-grad-top"/>
+                    <stop offset="100%" stop-color="#2c7dd8" id="mia-grad-bot"/>
+                  </linearGradient>
+                </defs>
+                <rect x="0" y="290" width="474" height="465" fill="url(#mia-tint-grad)" clip-path="url(#mia-dress-clip)"/>
+              </svg>
+
+              <svg class="rig-layer rig-dress-shade" id="mia-dress-shade" viewBox="0 0 474 760" preserveAspectRatio="xMidYMid meet">
+                <rect x="0" y="290" width="474" height="465" fill="url(#mia-tint-grad)" clip-path="url(#mia-dress-clip)"/>
+              </svg>
+
+              <!-- Mia SVG Accessories + Mouth Pulse + Sparkles -->
+              <svg class="rig-layer rig-front" viewBox="0 0 474 760" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                  <linearGradient id="gold-metal" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#fff0a6"/>
+                    <stop offset="45%" stop-color="#f4b932"/>
+                    <stop offset="100%" stop-color="#b97708"/>
+                  </linearGradient>
+                  <linearGradient id="cap-blue" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#5bb5ff"/>
+                    <stop offset="100%" stop-color="#1e63c9"/>
+                  </linearGradient>
+                  <linearGradient id="sunglass-lens" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#2c3347"/>
+                    <stop offset="60%" stop-color="#0f1420"/>
+                    <stop offset="100%" stop-color="#27324a"/>
+                  </linearGradient>
+                  <linearGradient id="shoe-pink" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ff9ec7"/>
+                    <stop offset="100%" stop-color="#d43f7d"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Hat: Coroa Real -->
+                <g id="svg-mia-crown">
+                  <path d="M174 50 L166 16 L202 33 L237 4 L272 33 L308 16 L300 50 Q237 60 174 50 Z" fill="url(#gold-metal)" stroke="#7b4a00" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M178 48 Q237 56 296 48" fill="none" stroke="#fff7c8" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="237" cy="6" r="5" fill="#ffe680" stroke="#7b4a00" stroke-width="1.8"/>
+                  <circle cx="166" cy="17" r="4" fill="#ffe680" stroke="#7b4a00" stroke-width="1.8"/>
+                  <circle cx="308" cy="17" r="4" fill="#ffe680" stroke="#7b4a00" stroke-width="1.8"/>
+                  <ellipse cx="237" cy="36" rx="7" ry="9" fill="#e11d48" stroke="#fff4d6" stroke-width="1.5"/>
+                  <circle cx="204" cy="41" r="5" fill="#3b82f6" stroke="#fff4d6" stroke-width="1.3"/>
+                  <circle cx="270" cy="41" r="5" fill="#3b82f6" stroke="#fff4d6" stroke-width="1.3"/>
+                </g>
+
+                <!-- Hat: Gorra Azul -->
+                <g id="svg-mia-cap" style="display:none">
+                  <path d="M148 92 C152 34 190 14 237 14 C284 14 322 34 326 92 Z" fill="url(#cap-blue)" stroke="#113d82" stroke-width="2.8"/>
+                  <path d="M237 14 C216 28 212 58 212 86" fill="none" stroke="#184da1" stroke-width="2" opacity=".55"/>
+                  <path d="M237 14 C258 28 262 58 262 86" fill="none" stroke="#184da1" stroke-width="2" opacity=".55"/>
+                  <circle cx="237" cy="14" r="5.5" fill="#1e63c9" stroke="#113d82" stroke-width="2"/>
+                  <!-- Star emblem -->
+                  <polygon points="237,33 242,45 255,46 245,54 248,67 237,60 226,67 229,54 219,46 232,45" fill="#fbbf24" stroke="#fff" stroke-width="1.4"/>
+                  <!-- Curved visor -->
+                  <path d="M146 88 Q237 64 328 88 Q336 105 237 104 Q138 105 146 88 Z" fill="#1952ad" stroke="#0f3470" stroke-width="2.6"/>
+                  <path d="M158 90 Q237 72 316 90" fill="none" stroke="#7ec8ff" stroke-width="2" opacity=".65" stroke-linecap="round"/>
+                </g>
+
+                <!-- Eyes: Óculos de sol -->
+                <g id="svg-mia-sunglasses">
+                  <path d="M144 190 L161 190" stroke="#181c26" stroke-width="4.5" stroke-linecap="round"/>
+                  <path d="M313 190 L330 190" stroke="#181c26" stroke-width="4.5" stroke-linecap="round"/>
+                  <path d="M222 192 Q237 185 252 192" fill="none" stroke="#d4af37" stroke-width="4.2" stroke-linecap="round"/>
+                  <rect x="158" y="172" width="66" height="44" rx="17" fill="url(#sunglass-lens)" stroke="#d4af37" stroke-width="3.4"/>
+                  <rect x="250" y="172" width="66" height="44" rx="17" fill="url(#sunglass-lens)" stroke="#d4af37" stroke-width="3.4"/>
+                  <path d="M170 183 L188 180 L173 204 Z" fill="#fff" opacity=".24"/>
+                  <path d="M262 183 L280 180 L265 204 Z" fill="#fff" opacity=".24"/>
+                </g>
+
+                <!-- Eyes: Óculos de ver -->
+                <g id="svg-mia-glasses" style="display:none">
+                  <path d="M144 192 L160 192" stroke="#6b3e1b" stroke-width="3.6" stroke-linecap="round"/>
+                  <path d="M314 192 L330 192" stroke="#6b3e1b" stroke-width="3.6" stroke-linecap="round"/>
+                  <path d="M223 193 Q237 187 251 193" fill="none" stroke="#b97729" stroke-width="3.5" stroke-linecap="round"/>
+                  <circle cx="191" cy="195" r="32" fill="rgba(220,242,255,.18)" stroke="#7c471e" stroke-width="4"/>
+                  <circle cx="283" cy="195" r="32" fill="rgba(220,242,255,.18)" stroke="#7c471e" stroke-width="4"/>
+                  <path d="M171 178 Q182 170 194 174" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".65"/>
+                  <path d="M263 178 Q274 170 286 174" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".65"/>
+                </g>
+
+                <!-- Shoes: Sapatos de princesa -->
+                <g id="svg-mia-shoes">
+                  <!-- Left shoe -->
+                  <path d="M164 734 C164 722 180 718 196 720 C209 722 215 734 212 746 C206 752 174 752 162 746 C158 742 160 737 164 734 Z" fill="url(#shoe-pink)" stroke="#7f1d4a" stroke-width="2.2"/>
+                  <path d="M164 745 Q187 752 211 745" fill="none" stroke="#fff3c4" stroke-width="2.5" stroke-linecap="round"/>
+                  <ellipse cx="188" cy="726" rx="7" ry="4.5" fill="#fbbf24" stroke="#7b4a00" stroke-width="1.3"/>
+                  <!-- Right shoe -->
+                  <path d="M310 734 C310 722 294 718 278 720 C265 722 259 734 262 746 C268 752 300 752 312 746 C316 742 314 737 310 734 Z" fill="url(#shoe-pink)" stroke="#7f1d4a" stroke-width="2.2"/>
+                  <path d="M263 745 Q287 752 310 745" fill="none" stroke="#fff3c4" stroke-width="2.5" stroke-linecap="round"/>
+                  <ellipse cx="286" cy="726" rx="7" ry="4.5" fill="#fbbf24" stroke="#7b4a00" stroke-width="1.3"/>
+                </g>
+
+                <!-- Lip pulse for Talking -->
+                <g class="mouth-pulse-group">
+                  <ellipse cx="237" cy="249" rx="18" ry="11" fill="#7c1d31" opacity=".82"/>
+                  <ellipse cx="237" cy="253" rx="11" ry="5" fill="#fb7185" opacity=".85"/>
+                </g>
+
+                <!-- Sparkles for Cheer -->
+                <g class="cheer-fx-group">
+                  <path class="cheer-star s1" d="M84 132 L89 146 L103 151 L89 156 L84 170 L79 156 L65 151 L79 146 Z" fill="#fde047" stroke="#fff" stroke-width="1.5"/>
+                  <path class="cheer-star s2" d="M392 145 L396 156 L407 160 L396 164 L392 175 L388 164 L377 160 L388 156 Z" fill="#fde047" stroke="#fff" stroke-width="1.5"/>
+                  <path class="cheer-star s3" d="M362 72 L365 80 L373 83 L365 86 L362 94 L359 86 L351 83 L359 80 Z" fill="#f9a8d4" stroke="#fff" stroke-width="1.2"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- GATUNO PUPPET -->
+          <div class="puppet-slot puppet-gatuno">
+            <div class="ground-shadow"></div>
+            <div class="rig-inner">
+              <!-- Back cape layer behind Gatuno -->
+              <svg class="rig-layer rig-back" id="svg-gatuno-cape-back" viewBox="0 0 382 560" preserveAspectRatio="xMidYMid meet" style="display:none">
+                <defs>
+                  <linearGradient id="cape-red" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#dc2626"/>
+                    <stop offset="100%" stop-color="#7f1d1d"/>
+                  </linearGradient>
+                </defs>
+                <path d="M104 298 C64 335 28 418 16 512 C62 524 100 518 122 504 L240 504 C264 518 302 522 332 508 C314 415 274 335 246 298 Z" fill="url(#cape-red)" stroke="#450a0a" stroke-width="3"/>
+                <path d="M22 500 Q72 512 115 498" fill="none" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M242 498 Q284 512 325 498" fill="none" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+              </svg>
+
+              <img class="rig-layer rig-base" src="../../../godot-app/assets/cat/gatuno.png" alt="Gatuno original">
+
+              <!-- Front Gatuno SVG accessories -->
+              <svg class="rig-layer rig-front" viewBox="0 0 382 560" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                  <linearGradient id="bow-red" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ff4d6d"/>
+                    <stop offset="100%" stop-color="#b91c1c"/>
+                  </linearGradient>
+                  <linearGradient id="fish-blue" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#bae6fd"/>
+                    <stop offset="55%" stop-color="#38bdf8"/>
+                    <stop offset="100%" stop-color="#0284c7"/>
+                  </linearGradient>
+                  <linearGradient id="sneaker-red" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ef4444"/>
+                    <stop offset="100%" stop-color="#991b1b"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Outfit: Laço vermelho -->
+                <g id="svg-gatuno-bow">
+                  <path d="M116 300 Q176 318 236 300" fill="none" stroke="#991b1b" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M176 309 L136 290 C130 302 130 318 136 329 Z" fill="url(#bow-red)" stroke="#690e0e" stroke-width="2.4" stroke-linejoin="round"/>
+                  <path d="M176 309 L216 290 C222 302 222 318 216 329 Z" fill="url(#bow-red)" stroke="#690e0e" stroke-width="2.4" stroke-linejoin="round"/>
+                  <circle cx="176" cy="309" r="10.5" fill="#fbbf24" stroke="#78350f" stroke-width="2.2"/>
+                </g>
+
+                <!-- Outfit front collar: Capa real -->
+                <g id="svg-gatuno-cape-front" style="display:none">
+                  <path d="M106 296 Q176 332 246 296 Q236 318 176 328 Q116 318 106 296 Z" fill="#fefce8" stroke="#92400e" stroke-width="2.2"/>
+                  <circle cx="132" cy="312" r="2.6" fill="#1f2937"/>
+                  <circle cx="154" cy="319" r="2.6" fill="#1f2937"/>
+                  <circle cx="198" cy="319" r="2.6" fill="#1f2937"/>
+                  <circle cx="220" cy="312" r="2.6" fill="#1f2937"/>
+                  <circle cx="176" cy="318" r="9.5" fill="#fbbf24" stroke="#78350f" stroke-width="2.2"/>
+                  <circle cx="176" cy="318" r="4.2" fill="#dc2626"/>
+                </g>
+
+                <!-- Accessory: Peixinho -->
+                <g id="svg-gatuno-fish" class="fish-animated">
+                  <path d="M242 252 L268 236 L263 252 L268 268 Z" fill="url(#fish-blue)" stroke="#075985" stroke-width="2.2" stroke-linejoin="round"/>
+                  <ellipse cx="220" cy="252" rx="28" ry="15.5" fill="url(#fish-blue)" stroke="#075985" stroke-width="2.4"/>
+                  <path d="M214 238 Q223 252 214 266" fill="none" stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M225 239 Q233 252 225 265" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="204" cy="248" r="3.4" fill="#0f172a"/>
+                  <circle cx="203" cy="247" r="1.2" fill="#fff"/>
+                </g>
+
+                <!-- Shoes: Tênis vermelhos -->
+                <g id="svg-gatuno-shoes">
+                  <!-- Left paw sneaker -->
+                  <path d="M74 522 C74 503 94 494 114 494 C132 494 146 505 148 524 L148 538 C130 546 92 546 74 538 Z" fill="url(#sneaker-red)" stroke="#690e0e" stroke-width="2.4"/>
+                  <path d="M76 530 C84 520 138 520 146 530 L147 540 C128 548 94 548 75 540 Z" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+                  <path d="M98 504 L122 504 M96 512 L124 512" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+                  <!-- Right paw sneaker -->
+                  <path d="M168 522 C168 503 188 494 208 494 C226 494 240 505 242 524 L242 538 C224 546 186 546 168 538 Z" fill="url(#sneaker-red)" stroke="#690e0e" stroke-width="2.4"/>
+                  <path d="M170 530 C178 520 232 520 240 530 L241 540 C222 548 188 548 169 540 Z" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+                  <path d="M192 504 L216 504 M190 512 L218 512" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+                </g>
+
+                <!-- Lip pulse for Talking -->
+                <g class="mouth-pulse-group">
+                  <ellipse cx="177" cy="241" rx="14" ry="9" fill="#6b1426" opacity=".75"/>
+                  <ellipse cx="177" cy="245" rx="8" ry="4" fill="#fb7185" opacity=".82"/>
+                </g>
+
+                <!-- Sparkles for Cheer -->
+                <g class="cheer-fx-group">
+                  <path class="cheer-star s1" d="M56 112 L60 123 L71 127 L60 131 L56 142 L52 131 L41 127 L52 123 Z" fill="#fde047" stroke="#fff" stroke-width="1.4"/>
+                  <path class="cheer-star s2" d="M312 104 L316 115 L327 119 L316 123 L312 134 L308 123 L297 119 L308 115 Z" fill="#fde047" stroke="#fff" stroke-width="1.4"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-note">Fundo + rostos 100% originais do site · Itens SVG ancorados</div>
+      </div>
+
+      <div class="panel-foot">
+        <span><strong>Pipeline:</strong> 1 sprite PNG/WebP + peças SVG leves</span>
+        <span><strong>Custo/item:</strong> ~15–30 min</span>
+      </div>
+    </article>
+
+    <!-- PAINEL B -->
+    <article class="panel">
+      <div class="panel-head">
+        <h2>Painel B — Caminho B (3D Real)</h2>
+        <div class="subtabs" role="tablist" aria-label="Sub-abas 3D">
+          <button class="active" data-btab="b1" role="tab" aria-selected="true">B1 · 3D atual (.glb)</button>
+          <button data-btab="b2" role="tab" aria-selected="false">B2 · 3D externo</button>
+        </div>
+      </div>
+
+      <div class="stage">
+        <!-- B1: Three.js live GLB -->
+        <div class="b-view active" id="view-b1">
+          <div id="three-wrap">
+            <canvas id="three-canvas"></canvas>
+            <div class="three-hud">
+              <button class="hud-btn active" id="btn-autorotate">Auto-girar: ON</button>
+              <button class="hud-btn" id="btn-resetcam">Resetar câmera</button>
+            </div>
+            <div class="stage-note">Arraste para girar · Scroll para zoom · Modelos <code>mia_3d.glb</code> &amp; <code>gatuno_3d.glb</code></div>
+            <div class="three-status" id="three-status">
+              <div class="status-card">
+                <h3 id="three-status-title">Carregando modelos 3D…</h3>
+                <p id="three-status-msg">Inicializando Three.js e carregando <code>mia_3d.glb</code> e <code>gatuno_3d.glb</code>.</p>
+                <code id="three-status-cmd" style="display:none">python -m http.server 8080</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- B2: External 3D simulation -->
+        <div class="b-view" id="view-b2">
+          <div class="b2-wrap">
+            <img src="caminho-b-3d-externo.png" alt="Simulação da qualidade de pipeline 3D externo (Tripo3D / Meshy / Hunyuan3D)"
+                 onerror="this.style.display='none';document.getElementById('b2-fallback').style.display='block';">
+            <div class="b2-fallback" id="b2-fallback">
+              <strong style="color:#ffd97d;display:block;margin-bottom:6px">Imagem de referência externa ausente</strong>
+              Coloque <code>caminho-b-3d-externo.png</code> nesta pasta para exibir o render comparativo de Tripo3D / Meshy / Hunyuan3D.
+            </div>
+            <div class="b2-caption">Simulação da qualidade de pipeline 3D externo (Tripo3D / Meshy / Hunyuan3D) · malha estática exige rigging e retopologia</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-foot">
+        <span><strong>Pipeline B1:</strong> Three.js / Godot GLB + anexos procedurais</span>
+        <span><strong>Peso atual:</strong> ~3,8 MB só 2 modelos + texturas</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- TABELA COMPARATIVA -->
+  <section class="table-card" aria-label="Tabela comparativa">
+    <div class="table-head">
+      <h2>Comparativo Técnico e Visual</h2>
+      <span>Critérios decisivos para a experiência das crianças e manutenção da Tienda</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Critério</th>
+            <th>Caminho A · 2.5D Vivo (Artes + SVG Rig)</th>
+            <th>Caminho B1 · 3D atual do app (.glb)</th>
+            <th>Caminho B2 · 3D externo (Tripo3D / Meshy)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="crit">Fidelidade às artes do site</td>
+            <td><span class="tag tag-good">100% idêntico</span><br>Usa diretamente <code>mia.webp</code>, <code>gatuno.png</code> e <code>castle_room.jpg</code> com o mesmo estilo ilustrado.</td>
+            <td><span class="tag tag-low">Baixa / block-style</span><br>Malha low-poly simplificada perde expressão facial, detalhes do pelo e acabamento do vestido.</td>
+            <td><span class="tag tag-mid">Média / varia</span><br>Aproxima o volume, mas altera traços do rosto, olhos e proporções originais da Mía e do Gatuno.</td>
+          </tr>
+          <tr>
+            <td class="crit">Encaixe de roupas/acessórios</td>
+            <td><span class="tag tag-good">Cirúrgico em 2D</span><br>Âncoras fixas no rig acompanham respiração, fala e pulo sem atravessar cabelo ou patas.</td>
+            <td><span class="tag tag-mid">Razoável, mas rígido</span><br>Anexos nos ossos exigem ajuste fino de offset 3D por ângulo para não entrar na malha ao girar.</td>
+            <td><span class="tag tag-low">Difícil</span><br>Malhas geradas por IA vêm sem ossos padronizados; exige rigging manual antes de vestir qualquer item.</td>
+          </tr>
+          <tr>
+            <td class="crit">Tempo para criar 1 item novo na Tienda</td>
+            <td><span class="tag tag-good">15–30 min</span><br>Desenha 1 vetor SVG ou troca cor no shader/overlay e posiciona no rig fixo.</td>
+            <td><span class="tag tag-mid">2–4 horas</span><br>Modelar em 3D, texturizar, testar colisão em 360° e exportar/ajustar offset no Godot.</td>
+            <td><span class="tag tag-low">3–6 horas</span><br>Gerar prompt/imagem, limpar malha pesada, fazer retopologia, UV e adaptar ao esqueleto.</td>
+          </tr>
+          <tr>
+            <td class="crit">Peso extra no APK</td>
+            <td><span class="tag tag-good">~10–30 KB por item</span><br>SVGs vetoriais minúsculos; reutiliza os assets 2D já existentes (~0,9 MB total).</td>
+            <td><span class="tag tag-mid">+2,5 MB base + 150–400 KB/item</span><br>Cada modelo e acessório carrega geometria e texturas PNG extras.</td>
+            <td><span class="tag tag-low">+8–25 MB fácil</span><br>Meshes de IA costumam ter dezenas de milhares de polígonos e texturas 2K/4K pesadas.</td>
+          </tr>
+          <tr>
+            <td class="crit">Fluidez (FPS) no Xiaomi</td>
+            <td><span class="tag tag-good">60 FPS constantes</span><br>Composição 2D/GPU nativa com consumo mínimo de bateria e memória.</td>
+            <td><span class="tag tag-mid">45–60 FPS</span><br>Aceitável para low-poly simples, mas sombras e vários acessórios aumentam draw calls.</td>
+            <td><span class="tag tag-low">20–40 FPS sem otimizar</span><br>Exige decimate agressivo e baking para não engasgar em celulares de entrada.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+// Shared state for both Panel A (2.5D SVG) and Panel B1 (Three.js 3D)
+const appState = {
+  anim: 'idle',
+  miaHat: 'crown',
+  miaEyes: 'sunglasses',
+  miaDress: 'blue',
+  miaShoes: true,
+  gatunoOutfit: 'bow',
+  gatunoFish: true,
+  gatunoShoes: true
+};
+
+const DRESS_PALETTES = {
+  pink:    { top: '#f39ac0', bot: '#d9699b', hex: 0xf39ac0, active: false },
+  blue:    { top: '#60b5ff', bot: '#2574d8', hex: 0x56a8f5, active: true },
+  lilac:   { top: '#c084fc', bot: '#7e3af2', hex: 0xb47cf6, active: true },
+  emerald: { top: '#34d399', bot: '#059669', hex: 0x2cc98d, active: true },
+  gold:    { top: '#fcd34d', bot: '#d97706', hex: 0xeeb437, active: true }
+};
+
+function applyPanelA() {
+  const stageA = document.getElementById('stage-a');
+  stageA.classList.remove('anim-idle', 'anim-talking', 'anim-cheer');
+  stageA.classList.add('anim-' + appState.anim);
+
+  document.getElementById('svg-mia-crown').style.display = appState.miaHat === 'crown' ? '' : 'none';
+  document.getElementById('svg-mia-cap').style.display = appState.miaHat === 'cap' ? '' : 'none';
+
+  document.getElementById('svg-mia-sunglasses').style.display = appState.miaEyes === 'sunglasses' ? '' : 'none';
+  document.getElementById('svg-mia-glasses').style.display = appState.miaEyes === 'glasses' ? '' : 'none';
+
+  document.getElementById('svg-mia-shoes').style.display = appState.miaShoes ? '' : 'none';
+
+  const pal = DRESS_PALETTES[appState.miaDress] || DRESS_PALETTES.pink;
+  document.getElementById('mia-grad-top').setAttribute('stop-color', pal.top);
+  document.getElementById('mia-grad-bot').setAttribute('stop-color', pal.bot);
+  document.getElementById('mia-dress-tint').style.opacity = pal.active ? '0.92' : '0';
+  document.getElementById('mia-dress-shade').style.opacity = pal.active ? '0.32' : '0';
+
+  document.getElementById('svg-gatuno-bow').style.display = appState.gatunoOutfit === 'bow' ? '' : 'none';
+  const showCape = appState.gatunoOutfit === 'cape';
+  document.getElementById('svg-gatuno-cape-back').style.display = showCape ? '' : 'none';
+  document.getElementById('svg-gatuno-cape-front').style.display = showCape ? '' : 'none';
+
+  document.getElementById('svg-gatuno-fish').style.display = appState.gatunoFish ? '' : 'none';
+  document.getElementById('svg-gatuno-shoes').style.display = appState.gatunoShoes ? '' : 'none';
+}
+
+function syncButtons() {
+  document.querySelectorAll('[data-anim]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.anim === appState.anim);
+  });
+  document.querySelectorAll('.ctrl-row[data-slot]').forEach(row => {
+    const slot = row.dataset.slot;
+    row.querySelectorAll('.chip').forEach(ch => {
+      ch.classList.toggle('active', ch.dataset.val === appState[slot]);
+    });
+  });
+  document.getElementById('toggle-mia-shoes').classList.toggle('active', appState.miaShoes);
+  document.getElementById('toggle-gatuno-fish').classList.toggle('active', appState.gatunoFish);
+  document.getElementById('toggle-gatuno-shoes').classList.toggle('active', appState.gatunoShoes);
+}
+
+function updateAll() {
+  syncButtons();
+  applyPanelA();
+  window.dispatchEvent(new CustomEvent('comparativo:state', { detail: { ...appState } }));
+}
+
+document.querySelectorAll('[data-anim]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    appState.anim = btn.dataset.anim;
+    updateAll();
+  });
+});
+
+document.querySelectorAll('.ctrl-row[data-slot]').forEach(row => {
+  const slot = row.dataset.slot;
+  row.querySelectorAll('.chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      appState[slot] = ch.dataset.val;
+      updateAll();
+    });
+  });
+});
+
+document.getElementById('toggle-mia-shoes').addEventListener('click', () => {
+  appState.miaShoes = !appState.miaShoes;
+  updateAll();
+});
+document.getElementById('toggle-gatuno-fish').addEventListener('click', () => {
+  appState.gatunoFish = !appState.gatunoFish;
+  updateAll();
+});
+document.getElementById('toggle-gatuno-shoes').addEventListener('click', () => {
+  appState.gatunoShoes = !appState.gatunoShoes;
+  updateAll();
+});
+
+document.getElementById('btn-combo-dificil').addEventListener('click', () => {
+  Object.assign(appState, {
+    miaHat: 'crown',
+    miaEyes: 'sunglasses',
+    miaDress: 'blue',
+    miaShoes: true,
+    gatunoOutfit: 'bow',
+    gatunoFish: true,
+    gatunoShoes: true
+  });
+  updateAll();
+});
+
+document.getElementById('btn-reset-original').addEventListener('click', () => {
+  Object.assign(appState, {
+    miaHat: 'none',
+    miaEyes: 'none',
+    miaDress: 'pink',
+    miaShoes: false,
+    gatunoOutfit: 'none',
+    gatunoFish: false,
+    gatunoShoes: false
+  });
+  updateAll();
+});
+
+// Panel B sub-tabs
+document.querySelectorAll('[data-btab]').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const target = tab.dataset.btab;
+    document.querySelectorAll('[data-btab]').forEach(t => {
+      const on = t.dataset.btab === target;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    document.getElementById('view-b1').classList.toggle('active', target === 'b1');
+    document.getElementById('view-b2').classList.toggle('active', target === 'b2');
+    window.dispatchEvent(new CustomEvent('comparativo:resize'));
+  });
+});
+
+updateAll();
+</script>
+
+<script type="module">
+const statusBox = document.getElementById('three-status');
+const statusTitle = document.getElementById('three-status-title');
+const statusMsg = document.getElementById('three-status-msg');
+const statusCmd = document.getElementById('three-status-cmd');
+
+function showError(title, msg, showCmd = false) {
+  statusBox.classList.remove('hidden');
+  statusTitle.textContent = title;
+  statusMsg.textContent = msg;
+  statusCmd.style.display = showCmd ? 'block' : 'none';
+}
+
+if (window.location.protocol === 'file:') {
+  showError(
+    'Abra via servidor HTTP para carregar o 3D (.glb)',
+    'Navegadores bloqueiam módulos ES e modelos .glb via file:// por segurança (CORS). Rode um servidor local na raiz do repositório ou abra pelo GitHub Pages:',
+    true
+  );
+} else {
+  initThree().catch(err => {
+    console.error(err);
+    showError(
+      'Não foi possível iniciar a cena 3D',
+      'Verifique a conexão (Three.js via jsDelivr) e se a página está servida via HTTP: ' + (err?.message || err),
+      true
+    );
+  });
+}
+
+async function initThree() {
+  const THREE = await import('three');
+  const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+
+  const wrap = document.getElementById('three-wrap');
+  const canvas = document.getElementById('three-canvas');
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 50);
+  camera.position.set(0, 1.05, 3.65);
+
+  const controls = new OrbitControls(camera, canvas);
+  controls.target.set(0, 0.72, 0);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
+  controls.minDistance = 1.6;
+  controls.maxDistance = 7.0;
+  controls.maxPolarAngle = Math.PI * 0.56;
+  controls.autoRotate = true;
+  controls.autoRotateSpeed = 1.3;
+  controls.update();
+
+  // Warm studio lighting matching castle room
+  const hemi = new THREE.HemisphereLight(0xfff4e2, 0x3b2645, 1.15);
+  scene.add(hemi);
+
+  const keyLight = new THREE.DirectionalLight(0xfff0d4, 1.65);
+  keyLight.position.set(-2.4, 3.4, 2.8);
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0xffd2a6, 0.65);
+  rimLight.position.set(2.5, 2.2, -2.5);
+  scene.add(rimLight);
+
+  // Subtle warm stage floor disc
+  const floorGeo = new THREE.CircleGeometry(1.55, 48);
+  const floorMat = new THREE.MeshStandardMaterial({
+    color: 0x392647,
+    roughness: 0.85,
+    metalness: 0.05
+  });
+  const floor = new THREE.Mesh(floorGeo, floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = 0;
+  scene.add(floor);
+
+  const stageGroup = new THREE.Group();
+  scene.add(stageGroup);
+
+  const loader = new GLTFLoader();
+  const [miaGltf, gatunoGltf] = await Promise.all([
+    loader.loadAsync('../../../godot-app/assets/models/mia_3d.glb'),
+    loader.loadAsync('../../../godot-app/assets/models/gatuno_3d.glb')
+  ]);
+
+  const miaRoot = miaGltf.scene;
+  const gatunoRoot = gatunoGltf.scene;
+
+  // Ground both models on y=0 and place side by side
+  function groundModel(obj, xPos) {
+    const box = new THREE.Box3().setFromObject(obj);
+    obj.position.set(xPos, -box.min.y, 0);
+  }
+  groundModel(miaRoot, -0.52);
+  groundModel(gatunoRoot, 0.54);
+  stageGroup.add(miaRoot);
+  stageGroup.add(gatunoRoot);
+
+  // Setup animation mixers
+  const miaMixer = new THREE.AnimationMixer(miaRoot);
+  const gatunoMixer = new THREE.AnimationMixer(gatunoRoot);
+  const miaActions = {};
+  const gatunoActions = {};
+
+  miaGltf.animations.forEach(clip => {
+    miaActions[clip.name] = miaMixer.clipAction(clip);
+  });
+  gatunoGltf.animations.forEach(clip => {
+    gatunoActions[clip.name] = gatunoMixer.clipAction(clip);
+  });
+
+  // Store original Mia texture for selective dress-region recoloring on canvas
+  let miaBaseTexture = null;
+  let miaMaterial = null;
+  miaRoot.traverse(child => {
+    if (child.isMesh && child.material) {
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+      for (const m of mats) {
+        if (m.name === 'MiaMat' && m.map && m.map.image) {
+          miaMaterial = m;
+          miaBaseTexture = m.map;
+        }
+      }
+    }
+  });
+
+  const recoloredCache = {};
+  function applyMiaDressColor3D(colorKey) {
+    if (!miaMaterial || !miaBaseTexture) return;
+    if (colorKey === 'pink') {
+      miaMaterial.map = miaBaseTexture;
+      miaMaterial.needsUpdate = true;
+      return;
+    }
+    if (recoloredCache[colorKey]) {
+      miaMaterial.map = recoloredCache[colorKey];
+      miaMaterial.needsUpdate = true;
+      return;
+    }
+    const img = miaBaseTexture.image;
+    const w = img.width || 512;
+    const h = img.height || 512;
+    const off = document.createElement('canvas');
+    off.width = w;
+    off.height = h;
+    const ctx = off.getContext('2d');
+    ctx.drawImage(img, 0, 0, w, h);
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+
+    const targetHex = {
+      blue: [86, 168, 245],
+      lilac: [180, 124, 246],
+      emerald: [44, 201, 141],
+      gold: [238, 180, 55]
+    }[colorKey] || [86, 168, 245];
+
+    for (let y = Math.floor(h * 0.5); y < h; y++) {
+      for (let x = Math.floor(w * 0.25); x < w; x++) {
+        // Skip white sleeve square (0.5..0.75, 0.5..0.75) and bottom-mid shoe/gold square (0.25..0.5, 0.72..1.0)
+        const inSleeves = x >= w * 0.5 && x < w * 0.75 && y < h * 0.75;
+        const inTrimOrShoe = x < w * 0.5 && y >= h * 0.72;
+        if (inSleeves || inTrimOrShoe) continue;
+
+        const idx = (y * w + x) * 4;
+        const r = data[idx];
+        const g = data[idx + 1];
+        const b = data[idx + 2];
+        // Recolor pink/magenta dress regions while leaving cream/gold V-insert untouched
+        if (r > g + 16 && b > g + 6) {
+          const lum = (0.3 * r + 0.59 * g + 0.11 * b) / 220;
+          data[idx]     = Math.min(255, Math.round(targetHex[0] * lum));
+          data[idx + 1] = Math.min(255, Math.round(targetHex[1] * lum));
+          data[idx + 2] = Math.min(255, Math.round(targetHex[2] * lum));
+        }
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+    const tex = new THREE.CanvasTexture(off);
+    tex.flipY = miaBaseTexture.flipY;
+    tex.colorSpace = miaBaseTexture.colorSpace;
+    tex.needsUpdate = true;
+    recoloredCache[colorKey] = tex;
+    miaMaterial.map = tex;
+    miaMaterial.needsUpdate = true;
+  }
+
+  // Procedural 3D accessories attached to skeleton bones
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xf4c44e, metalness: 0.65, roughness: 0.28 });
+  const rubyMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, metalness: 0.2, roughness: 0.2 });
+  const blueMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.48 });
+  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
+  const darkLensMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.4, roughness: 0.15 });
+  const clearLensMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.45, roughness: 0.1 });
+  const frameBrownMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.4 });
+  const redMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 });
+  const fishMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35, metalness: 0.15 });
+  const pinkShoeMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.35 });
+
+  // Mia head accessories
+  const miaHead = miaRoot.getObjectByName('head') || miaRoot;
+  const miaCrown3D = new THREE.Group();
+  const crownBase = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.105, 0.055, 16, 1, true), goldMat);
+  crownBase.material.side = THREE.DoubleSide;
+  miaCrown3D.add(crownBase);
+  for (let i = 0; i < 5; i++) {
+    const ang = (i / 5) * Math.PI * 2;
+    const spike = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.06, 8), goldMat);
+    spike.position.set(Math.sin(ang) * 0.105, 0.05, Math.cos(ang) * 0.105);
+    miaCrown3D.add(spike);
+  }
+  const gem = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 10), rubyMat);
+  gem.position.set(0, 0.015, 0.112);
+  miaCrown3D.add(gem);
+  miaCrown3D.position.set(0, 0.285, 0.01);
+  miaHead.add(miaCrown3D);
+
+  const miaCap3D = new THREE.Group();
+  const capDome = new THREE.Mesh(new THREE.SphereGeometry(0.225, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.52), blueMat);
+  miaCap3D.add(capDome);
+  const capVisor = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.21, 0.025, 16, 1, false, -Math.PI * 0.35, Math.PI * 0.7), blueMat);
+  capVisor.position.set(0, 0.01, 0.13);
+  capVisor.rotation.x = 0.16;
+  miaCap3D.add(capVisor);
+  miaCap3D.position.set(0, 0.145, -0.01);
+  miaHead.add(miaCap3D);
+
+  function buildGlasses(lensMat, frameMat) {
+    const g = new THREE.Group();
+    const lRing = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.008, 8, 20), frameMat);
+    lRing.position.set(0.065, 0, 0);
+    const rRing = lRing.clone();
+    rRing.position.set(-0.065, 0, 0);
+    const lLens = new THREE.Mesh(new THREE.CircleGeometry(0.048, 20), lensMat);
+    lLens.position.set(0.065, 0, 0.002);
+    const rLens = lLens.clone();
+    rLens.position.set(-0.065, 0, 0.002);
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.009, 0.009), frameMat);
+    g.add(lRing, rRing, lLens, rLens, bridge);
+    g.position.set(0, 0.03, 0.21);
+    return g;
+  }
+  const miaSunglasses3D = buildGlasses(darkLensMat, goldMat);
+  const miaGlasses3D = buildGlasses(clearLensMat, frameBrownMat);
+  miaHead.add(miaSunglasses3D);
+  miaHead.add(miaGlasses3D);
+
+  // Mia shoes (at base of hips/root)
+  const miaShoes3D = new THREE.Group();
+  [-0.085, 0.085].forEach(x => {
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.065, 0.19), pinkShoeMat);
+    shoe.position.set(x, 0.035, 0.03);
+    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.025, 0.02), goldMat);
+    buckle.position.set(x, 0.065, 0.09);
+    miaShoes3D.add(shoe, buckle);
+  });
+  miaRoot.add(miaShoes3D);
+
+  // Gatuno accessories
+  const gatunoChest = gatunoRoot.getObjectByName('neck') || gatunoRoot.getObjectByName('chest') || gatunoRoot;
+  const gatunoHead = gatunoRoot.getObjectByName('head') || gatunoRoot;
+
+  const gatunoBow3D = new THREE.Group();
+  const bowL = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.08, 4), redMat);
+  bowL.rotation.z = -Math.PI / 2;
+  bowL.position.x = 0.048;
+  const bowR = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.08, 4), redMat);
+  bowR.rotation.z = Math.PI / 2;
+  bowR.position.x = -0.048;
+  const bowKnot = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), goldMat);
+  gatunoBow3D.add(bowL, bowR, bowKnot);
+  gatunoBow3D.position.set(0, -0.03, 0.16);
+  gatunoChest.add(gatunoBow3D);
+
+  const gatunoCape3D = new THREE.Group();
+  const capeMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.18, 0.31, 0.44, 14, 1, true, Math.PI * 0.55, Math.PI * 0.9),
+    redMat
+  );
+  capeMesh.material.side = THREE.DoubleSide;
+  capeMesh.position.set(0, -0.18, -0.05);
+  capeMesh.rotation.x = 0.22;
+  const capeCollar = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.022, 8, 20), whiteMat);
+  capeCollar.rotation.x = Math.PI / 2;
+  capeCollar.position.set(0, 0.02, 0.02);
+  gatunoCape3D.add(capeMesh, capeCollar);
+  gatunoChest.add(gatunoCape3D);
+
+  const gatunoFish3D = new THREE.Group();
+  const fishBody = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), fishMat);
+  fishBody.scale.set(1.5, 0.85, 0.65);
+  const fishTail = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.06, 4), fishMat);
+  fishTail.rotation.z = Math.PI / 2;
+  fishTail.position.x = 0.075;
+  gatunoFish3D.add(fishBody, fishTail);
+  gatunoFish3D.position.set(0.09, -0.08, 0.21);
+  gatunoFish3D.rotation.y = -0.35;
+  gatunoHead.add(gatunoFish3D);
+
+  const gatunoShoes3D = new THREE.Group();
+  const pawL = gatunoRoot.getObjectByName('paw_L');
+  const pawR = gatunoRoot.getObjectByName('paw_R');
+  function buildSneaker() {
+    const g = new THREE.Group();
+    const upper = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.06, 0.145), redMat);
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.022, 0.155), whiteMat);
+    sole.position.y = -0.032;
+    g.add(upper, sole);
+    return g;
+  }
+  const sL = buildSneaker();
+  const sR = buildSneaker();
+  if (pawL && pawR) {
+    sL.position.set(0, -0.02, 0.02);
+    sR.position.set(0, -0.02, 0.02);
+    pawL.add(sL);
+    pawR.add(sR);
+  } else {
+    sL.position.set(0.09, 0.04, 0.1);
+    sR.position.set(-0.09, 0.04, 0.1);
+    gatunoShoes3D.add(sL, sR);
+    gatunoRoot.add(gatunoShoes3D);
+  }
+
+  let currentMiaAct = null;
+  let currentGatunoAct = null;
+  function playClip(actions, currentRef, name) {
+    const next = actions[name] || actions.idle;
+    if (!next || next === currentRef) return currentRef;
+    next.reset().fadeIn(0.2).play();
+    if (currentRef) currentRef.fadeOut(0.2);
+    return next;
+  }
+
+  function applyState3D(st) {
+    miaCrown3D.visible = st.miaHat === 'crown';
+    miaCap3D.visible = st.miaHat === 'cap';
+    miaSunglasses3D.visible = st.miaEyes === 'sunglasses';
+    miaGlasses3D.visible = st.miaEyes === 'glasses';
+    miaShoes3D.visible = !!st.miaShoes;
+    applyMiaDressColor3D(st.miaDress);
+
+    gatunoBow3D.visible = st.gatunoOutfit === 'bow';
+    gatunoCape3D.visible = st.gatunoOutfit === 'cape';
+    gatunoFish3D.visible = !!st.gatunoFish;
+    sL.visible = !!st.gatunoShoes;
+    sR.visible = !!st.gatunoShoes;
+
+    const miaAnimName = st.anim === 'talking' ? 'talking' : st.anim === 'cheer' ? 'cheer' : 'idle';
+    const gatunoAnimName = st.anim === 'talking' ? 'mouth_open' : st.anim === 'cheer' ? 'cheer' : 'idle';
+    currentMiaAct = playClip(miaActions, currentMiaAct, miaAnimName);
+    currentGatunoAct = playClip(gatunoActions, currentGatunoAct, gatunoAnimName);
+  }
+
+  // Initial sync & hide loader
+  applyState3D(appState);
+  statusBox.classList.add('hidden');
+
+  window.addEventListener('comparativo:state', e => applyState3D(e.detail));
+
+  // HUD controls
+  const btnAuto = document.getElementById('btn-autorotate');
+  btnAuto.addEventListener('click', () => {
+    controls.autoRotate = !controls.autoRotate;
+    btnAuto.classList.toggle('active', controls.autoRotate);
+    btnAuto.textContent = controls.autoRotate ? 'Auto-girar: ON' : 'Auto-girar: OFF';
+  });
+  document.getElementById('btn-resetcam').addEventListener('click', () => {
+    camera.position.set(0, 1.05, 3.65);
+    controls.target.set(0, 0.72, 0);
+    controls.update();
+  });
+
+  function resize() {
+    const w = wrap.clientWidth || 500;
+    const h = wrap.clientHeight || 500;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  window.addEventListener('comparativo:resize', resize);
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    miaMixer.update(dt);
+    gatunoMixer.update(dt);
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+}
+</script>
+</body>
+</html>

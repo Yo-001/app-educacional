@@ -86,7 +86,7 @@ const listPos = html.indexOf('id="introTopicsList"');
 assert(listPos > cardNewPos && listPos < revCommentPos, "#introTopicsList deve estar dentro de #card-new");
 
 // 3. Executar em vm com trechos reais de index.html
-const script = html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/i)[1];
+const script = html.match(/<script(?![^>]*\bsrc\s*=)(?:\s[^>]*)?>([\s\S]*?)<\/script>/i)[1];
 
 function sliceBetween(src, startMarker, endMarker) {
   const s = src.indexOf(startMarker);

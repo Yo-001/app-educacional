@@ -10,7 +10,7 @@ const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const libro = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "ejercicios-libro.json"), "utf8"));
 const reviews = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "revisoes-provas.json"), "utf8"));
 
-const scriptMatch = html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/i);
+const scriptMatch = html.match(/<script(?![^>]*\bsrc\s*=)(?:\s[^>]*)?>([\s\S]*?)<\/script>/i);
 assert(scriptMatch, "Bloco <script> principal não encontrado em index.html");
 const script = scriptMatch[1];
 

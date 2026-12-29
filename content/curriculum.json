@@ -1,0 +1,3576 @@
+{
+  "v": 1,
+  "courses": [
+    {
+      "id": "mat",
+      "title": "Matemáticas",
+      "units": [
+        {
+          "id": "mat-u1",
+          "title": "Sumas, restas y propiedades",
+          "courseId": "mat",
+          "lessons": [
+            {
+              "id": "mat-u1-l1",
+              "title": "Partes de la suma y la resta",
+              "unitId": "mat-u1",
+              "courseId": "mat",
+              "exercises": [
+                {
+                  "id": "mat-001",
+                  "q": "En 126 + 243 = 369, los sumandos son",
+                  "a": "126 y 243",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-002",
+                  "q": "El total de esa suma es",
+                  "a": "369",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-003",
+                  "q": "En 385 - 142 = 243, el minuendo es",
+                  "a": "385",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-004",
+                  "q": "El sustraendo es",
+                  "a": "142",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-005",
+                  "q": "y la diferencia es",
+                  "a": "243",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-006",
+                  "q": "Ana tiene una colección de 178 cromos de motos y Javier tiene una colección de 245 cromos de animales.\n¿Cuántos cromos tienen en total?\n2. Piensa qué hay que hacer.",
+                  "a": "una suma.",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "una suma.",
+                    "una multiplicación.",
+                    "una suma y una multiplicación.",
+                    "una resta."
+                  ]
+                },
+                {
+                  "id": "mat-007",
+                  "q": "En la estantería del salón hay colocados 127 libros de historia y 76 libros de cuentos.\n¿Cuántos libros hay en la estantería?\n2. Piensa qué hay que hacer.",
+                  "a": "una suma.",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "una suma.",
+                    "una multiplicación.",
+                    "una suma y una multiplicación.",
+                    "una resta."
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "mat-u1-l2",
+              "title": "Propiedades de la suma",
+              "unitId": "mat-u1",
+              "courseId": "mat",
+              "exercises": [
+                {
+                  "id": "mat-008",
+                  "q": "Completa sin cambiar los números de cada suma.\n28 + 16 = 16 + __",
+                  "a": "28",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-009",
+                  "q": "Completa sin cambiar los números de cada suma.\n135 + 42 = __ + 135",
+                  "a": "42",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-010",
+                  "q": "Completa sin cambiar los números de cada suma.\n247 + 126 = 126 + __",
+                  "a": "247",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-011",
+                  "q": "Completa sin cambiar los números de cada suma.\n(20 + 10) + 5 = 20 + (__ + __)",
+                  "a": "10 + 5",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-012",
+                  "q": "Completa sin cambiar los números de cada suma.\n(15 + 5) + 8 = 15 + (__ + __)",
+                  "a": "5 + 8",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-013",
+                  "q": "Completa sin cambiar los números de cada suma.\n64 + 0 = __",
+                  "a": "64",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-014",
+                  "q": "(7+9)+3 = 7 + (__ + __)",
+                  "a": "9+3",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                }
+              ]
+            },
+            {
+              "id": "mat-u1-l3",
+              "title": "Sumas y restas con llevadas",
+              "unitId": "mat-u1",
+              "courseId": "mat",
+              "exercises": [
+                {
+                  "id": "mat-015",
+                  "q": "Une cada suma sencilla con su resultado correcto:",
+                  "a": "7 + 5-9 + 6-8 + 8-4 + 9",
+                  "tipo": "parejas",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "pares": [
+                    [
+                      "7 + 5",
+                      "12"
+                    ],
+                    [
+                      "9 + 6",
+                      "15"
+                    ],
+                    [
+                      "8 + 8",
+                      "16"
+                    ],
+                    [
+                      "4 + 9",
+                      "13"
+                    ]
+                  ]
+                },
+                {
+                  "id": "mat-016",
+                  "q": "Escribe el resultado de restar 50 menos 18.",
+                  "a": "32",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-017",
+                  "q": "Calcula esta suma con levadas: 1.478 + 2.365 = ?",
+                  "a": "3.843",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "3.843",
+                    "3.743",
+                    "3.833",
+                    "3.943"
+                  ]
+                },
+                {
+                  "id": "mat-018",
+                  "q": "Cantos son 487 + 365?",
+                  "a": "852",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "852",
+                    "752",
+                    "842",
+                    "862"
+                  ]
+                },
+                {
+                  "id": "mat-019",
+                  "q": "Calcula esta resta con levadas: 4.325 - 1.678 = ? (escribe só o resultado sen punto):",
+                  "a": "2647",
+                  "tipo": "escri",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-020",
+                  "q": "Cal é o resultado desta resta con levadas: 634 - 278 = ?",
+                  "a": "356",
+                  "tipo": "mc",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "356",
+                    "366",
+                    "456",
+                    "346"
+                  ]
+                },
+                {
+                  "id": "mat-021",
+                  "q": "Na proba da resta, se sumamos o minuendo máis o subtraendo obtemos a diferenza.",
+                  "a": "Falso",
+                  "tipo": "vf",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Verdadeiro",
+                    "Falso"
+                  ]
+                },
+                {
+                  "id": "mat-022",
+                  "q": "Une cada termo ou regra da resta co seu significado:",
+                  "a": "Minuendo-Subtraendo-Diferenza-Proba da resta",
+                  "tipo": "parejas",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "pares": [
+                    [
+                      "Minuendo",
+                      "Número maior ao que se lle quita"
+                    ],
+                    [
+                      "Subtraendo",
+                      "Número que se quita ou resta"
+                    ],
+                    [
+                      "Diferenza",
+                      "Resultado da resta"
+                    ],
+                    [
+                      "Proba da resta",
+                      "Subtraendo + diferenza = minuendo"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "mat-u1-l4",
+              "title": "Problemas de sumas y restas",
+              "unitId": "mat-u1",
+              "courseId": "mat",
+              "exercises": [
+                {
+                  "id": "mat-023",
+                  "q": "Ana tiene una colección de 178 cromos de motos y Javier tiene una colección de 245 cromos de animales.\n¿Cuántos cromos tienen en total?\n3. Calcula.\nRespuesta:",
+                  "a": "423",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-024",
+                  "q": "En la estantería del salón hay colocados 127 libros de historia y 76 libros de cuentos.\n¿Cuántos libros hay en la estantería?\n3. Calcula.\nRespuesta:",
+                  "a": "203",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-025",
+                  "q": "En una tienda había 2.475 postales. Han recibido 1.368 postales más. ¿Cuántas postales hay ahora?",
+                  "a": "3843",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-026",
+                  "q": "Un museo tenía 5.000 entradas. Se han vendido 2.746. ¿Cuántas entradas quedan por vender?",
+                  "a": "2254",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-027",
+                  "q": "Una familia recorre 1.285 km en una etapa y 1.476 km en otra. ¿Cuántos kilómetros recorre en total?",
+                  "a": "2761",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-028",
+                  "q": "Na biblioteca había 1.250 libros, chegaron 385 novos e prestáronse 140. Cantos libros quedan agora?",
+                  "a": "1.495 libros",
+                  "tipo": "mc",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "1.495 libros",
+                    "1.635 libros",
+                    "1.775 libros",
+                    "1.005 libros"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mat-u2",
+          "title": "Números y descomposición",
+          "courseId": "mat",
+          "lessons": [
+            {
+              "id": "mat-u2-l1",
+              "title": "Anterior y posterior",
+              "unitId": "mat-u2",
+              "courseId": "mat",
+              "exercises": [
+                {
+                  "id": "mat-029",
+                  "q": "Escribe el número anterior y el posterior a 299.",
+                  "a": "298, 300",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-030",
+                  "q": "Escribe el número anterior y el posterior a 400.",
+                  "a": "399, 401",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-031",
+                  "q": "Escribe el número anterior y el posterior a 709.",
+                  "a": "708, 710",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-032",
+                  "q": "Escribe el número anterior y el posterior a 1000.",
+                  "a": "999, 1001",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-033",
+                  "q": "Escribe el número anterior y el posterior a 4099.",
+                  "a": "4098, 4100",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-034",
+                  "q": "Escribe el número anterior y el posterior a 5700.",
+                  "a": "5699, 5701",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-035",
+                  "q": "Escribe el número anterior y el posterior a 8999.",
+                  "a": "8998, 9000",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-036",
+                  "q": "Escribe el número anterior y el posterior a 6001.",
+                  "a": "6000, 6002",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                }
+              ]
+            },
+            {
+              "id": "mat-u2-l2",
+              "title": "Posición y valor de las cifras",
+              "unitId": "mat-u2",
+              "courseId": "mat",
+              "exercises": [
+                {
+                  "id": "mat-037",
+                  "q": "1. Completa las dos descomposiciones de cada número.\n3862\nPosición:",
+                  "a": "3 UM + 8 C + 6 D + 2 U",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-038",
+                  "q": "1. Completa las dos descomposiciones de cada número.\n3862\nValor:",
+                  "a": "3000 + 800 + 60 + 2",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-039",
+                  "q": "1. Completa las dos descomposiciones de cada número.\n5047\nPosición:",
+                  "a": "5 UM + 0 C + 4 D + 7 U",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-040",
+                  "q": "1. Completa las dos descomposiciones de cada número.\n5047\nValor:",
+                  "a": "5000 + 0 + 40 + 7",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-041",
+                  "q": "1. Completa las dos descomposiciones de cada número.\n7219\nPosición:",
+                  "a": "7 UM + 2 C + 1 D + 9 U",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-042",
+                  "q": "1. Completa las dos descomposiciones de cada número.\n7219\nValor:",
+                  "a": "7000 + 200 + 10 + 9",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                }
+              ]
+            },
+            {
+              "id": "mat-u2-l3",
+              "title": "Descomposición hasta 9.999",
+              "unitId": "mat-u2",
+              "courseId": "mat",
+              "exercises": [
+                {
+                  "id": "mat-043",
+                  "q": "1. Completa las dos descomposiciones de cada número.\n9405\nPosición:",
+                  "a": "9 UM + 4 C + 0 D + 5 U",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-044",
+                  "q": "1. Completa las dos descomposiciones de cada número.\n9405\nValor:",
+                  "a": "9000 + 400 + 0 + 5",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-045",
+                  "q": "1. Completa las dos descomposiciones de cada número.\n1680\nPosición:",
+                  "a": "1 UM + 6 C + 8 D + 0 U",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-046",
+                  "q": "1. Completa las dos descomposiciones de cada número.\n1680\nValor:",
+                  "a": "1000 + 600 + 80 + 0",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-047",
+                  "q": "Descompón como en el ejemplo. Incluye los ceros.\n2.581 =",
+                  "a": "2.000 + 500 + 80 + 1",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-048",
+                  "q": "Descompón como en el ejemplo. Incluye los ceros.\n4.306 =",
+                  "a": "4.000 + 300 + 0 + 6",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-049",
+                  "q": "Descompón como en el ejemplo. Incluye los ceros.\n6.070 =",
+                  "a": "6.000 + 0 + 70 + 0",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-050",
+                  "q": "Descompón como en el ejemplo. Incluye los ceros.\n8.009 =",
+                  "a": "8.000 + 0 + 0 + 9",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                }
+              ]
+            },
+            {
+              "id": "mat-u2-l4",
+              "title": "Ordinales y valor posicional",
+              "unitId": "mat-u2",
+              "courseId": "mat",
+              "exercises": [
+                {
+                  "id": "mat-051",
+                  "q": "Escribe con palabras: 5.º viajero",
+                  "a": "quinto",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-052",
+                  "q": "Escribe con palabras: 8.º país",
+                  "a": "octavo",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-053",
+                  "q": "Reúne las piezas y escribe el número.\n5.000 + 200 + 30 + 8 =",
+                  "a": "5.238",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-054",
+                  "q": "Reúne las piezas y escribe el número.\n7 + 0 + 60 + 4 =",
+                  "a": "71",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-055",
+                  "q": "¿Qué número se forma con 3 centenas, 4 decenas y 5 unidades?",
+                  "a": "345",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-056",
+                  "q": "Empareja cada número con su descomposición en decenas y unidades:",
+                  "a": "34-52-78-91",
+                  "tipo": "parejas",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "pares": [
+                    [
+                      "34",
+                      "3D + 4U"
+                    ],
+                    [
+                      "52",
+                      "5D + 2U"
+                    ],
+                    [
+                      "78",
+                      "7D + 8U"
+                    ],
+                    [
+                      "91",
+                      "9D + 1U"
+                    ]
+                  ]
+                },
+                {
+                  "id": "mat-057",
+                  "q": "Escribe el número posterior a 399.",
+                  "a": "400",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                }
+              ]
+            },
+            {
+              "id": "mat-u2-l5",
+              "title": "Ordenación y aproximación",
+              "unitId": "mat-u2",
+              "courseId": "mat",
+              "exercises": [
+                {
+                  "id": "mat-058",
+                  "q": "Toca estos números de menor a mayor:",
+                  "a": "148 → 235 → 419 → 602",
+                  "tipo": "ordenar",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "pasos": [
+                    "148",
+                    "235",
+                    "419",
+                    "602"
+                  ]
+                },
+                {
+                  "id": "mat-059",
+                  "q": "1. Ordena de MENOR a MAYOR. Utiliza el signo <.\n3.409 3.94 3.490 3.094",
+                  "a": "3.094 < 3.409 < 3.490 < 3.94",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-060",
+                  "q": "En una carrera, Ana va 4.ª y adelanta a quien va 3.º. ¿Qué posición ocupa ahora Ana?",
+                  "a": "3.ª",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-061",
+                  "q": "¿Qué valor tiene la cifra 6 en el número 4.620?",
+                  "a": "600",
+                  "tipo": "mc",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "600",
+                    "60",
+                    "6.000",
+                    "6"
+                  ]
+                },
+                {
+                  "id": "mat-062",
+                  "q": "O número 4.680 aproximado á unidade de millar máis próxima é 5.000.",
+                  "a": "Verdadeiro",
+                  "tipo": "vf",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Verdadeiro",
+                    "Falso"
+                  ]
+                },
+                {
+                  "id": "mat-063",
+                  "q": "Cal é a aproximación do número 3.240 á unidade de millar máis próxima?",
+                  "a": "3.000",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "3.000",
+                    "4.000",
+                    "3.200",
+                    "3.300"
+                  ]
+                },
+                {
+                  "id": "mat-064",
+                  "q": "Aproxima o número 6.890 á unidade de millar máis próxima (escribe só o número sen punto):",
+                  "a": "7000",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-065",
+                  "q": "Ordena estes números de menor a maior:",
+                  "a": "4.206 → 4.260 → 4.602 → 4.620",
+                  "tipo": "ordenar",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "pasos": [
+                    "4.206",
+                    "4.260",
+                    "4.602",
+                    "4.620"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mat-u3",
+          "title": "Lectura, escritura y series",
+          "courseId": "mat",
+          "lessons": [
+            {
+              "id": "mat-u3-l1",
+              "title": "Escribir números de 4 cifras",
+              "unitId": "mat-u3",
+              "courseId": "mat",
+              "exercises": [
+                {
+                  "id": "mat-066",
+                  "q": "Escribe con letra el número 1.245.",
+                  "a": "mil doscientos cuarenta y cinco",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-067",
+                  "q": "Escribe con letra el número 3.608.",
+                  "a": "tres mil seiscientos ocho",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-068",
+                  "q": "Escribe con letra el número 5.070.",
+                  "a": "cinco mil setenta",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-069",
+                  "q": "Escribe con letra el número 8.019.",
+                  "a": "ocho mil diecinueve",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-070",
+                  "q": "Escribe con cifras el número Dos mil trescientos dieciséis.",
+                  "a": "2.316",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-071",
+                  "q": "Escribe con cifras el número Cuatro mil noventa.",
+                  "a": "4.090",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-072",
+                  "q": "Escribe con cifras el número Seis mil setecientos cinco.",
+                  "a": "6.705",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-073",
+                  "q": "Escribe con cifras el número Nueve mil ocho.",
+                  "a": "9.008",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                }
+              ]
+            },
+            {
+              "id": "mat-u3-l2",
+              "title": "Series numéricas",
+              "unitId": "mat-u3",
+              "courseId": "mat",
+              "exercises": [
+                {
+                  "id": "mat-074",
+                  "q": "Completa la siguiente serie: 1.000 1.100 1.200 __ 1.400 1.600 1.800",
+                  "a": "1.300",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-075",
+                  "q": "Completa la siguiente serie: 1.000 2.000 3.000 __",
+                  "a": "4.000",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-076",
+                  "q": "Completa la siguiente serie: 5.900 5.800 5.700 __",
+                  "a": "5.600",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-077",
+                  "q": "Escribe el número: cuatro mil trescientos cuatro",
+                  "a": "4.304",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-078",
+                  "q": "Escribe el número: tres mil noventa y ocho",
+                  "a": "3.098",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-079",
+                  "q": "Escribe el número: cinco mil setecientos noventa",
+                  "a": "5.790",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-080",
+                  "q": "Escribe el número: nueve mil setecientos setenta y nueve",
+                  "a": "9.779",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                }
+              ]
+            },
+            {
+              "id": "mat-u3-l3",
+              "title": "Lectura de números",
+              "unitId": "mat-u3",
+              "courseId": "mat",
+              "exercises": [
+                {
+                  "id": "mat-081",
+                  "q": "Escribe cómo se lee el número: 3.617",
+                  "a": "tres mil seiscientos diecisiete",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-082",
+                  "q": "Escribe cómo se lee el número: 9.909",
+                  "a": "nueve mil novecientos nueve",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-083",
+                  "q": "Escribe cómo se lee el número: 5.010",
+                  "a": "cinco mil diez",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-084",
+                  "q": "ochocientos ochenta y uno se lee: ____________",
+                  "a": "881",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-085",
+                  "q": "quinientos quince se lee: ____________",
+                  "a": "515",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-086",
+                  "q": "novecientos noventa se lee: ____________",
+                  "a": "990",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-087",
+                  "q": "setecientos cinco se lee: ____________",
+                  "a": "705",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                }
+              ]
+            },
+            {
+              "id": "mat-u3-l4",
+              "title": "Centenas, decenas y unidades",
+              "unitId": "mat-u3",
+              "courseId": "mat",
+              "exercises": [
+                {
+                  "id": "mat-088",
+                  "q": "¿Cuántos hay? Completa.\n3 centenas 5 decenas se lee: ____________",
+                  "a": "trescientos cincuenta",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-089",
+                  "q": "¿Cuántos hay? Completa.\n8 centenas 9 decenas 3 unidades se lee: ____________",
+                  "a": "ochocientos noventa y tres",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-090",
+                  "q": "¿Cuántos hay? Completa.\n3 centenas 5 unidades se lee: ____________",
+                  "a": "trescientos cinco",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-091",
+                  "q": "¿Cuántos hay? Completa.\n7 centenas 6 decenas 9 unidades se lee: ____________",
+                  "a": "setecientos sesenta y nueve",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-092",
+                  "q": "Escribe cada número:\nnovecientos ochenta y cuatro",
+                  "a": "984",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-093",
+                  "q": "Escribe cómo se lee cada número:\n909",
+                  "a": "novecientos nueve",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-094",
+                  "q": "Escribe cómo se lee cada número:\n330",
+                  "a": "trescientos treinta",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-095",
+                  "q": "Escribe cómo se lee cada número:\n612",
+                  "a": "seiscientos doce",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                }
+              ]
+            },
+            {
+              "id": "mat-u3-l5",
+              "title": "Dobles, mitades y comparaciones",
+              "unitId": "mat-u3",
+              "courseId": "mat",
+              "exercises": [
+                {
+                  "id": "mat-096",
+                  "q": "Escribe cómo se lee cada número:\n878",
+                  "a": "ochocientos setenta y ocho",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-097",
+                  "q": "¿Cuál es el doble del número 18?",
+                  "a": "36",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-098",
+                  "q": "¿Cuál es la mitad de 48?",
+                  "a": "24",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "24",
+                    "22",
+                    "26",
+                    "14"
+                  ]
+                },
+                {
+                  "id": "mat-099",
+                  "q": "El número 47 es un número par.",
+                  "a": "Falso",
+                  "tipo": "vf",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Verdadero",
+                    "Falso"
+                  ]
+                },
+                {
+                  "id": "mat-100",
+                  "q": "Cal destas comparacións entre números é verdadeira?",
+                  "a": "4.260 < 4.602",
+                  "tipo": "mc",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "4.260 < 4.602",
+                    "4.602 < 4.260",
+                    "4.620 < 4.206",
+                    "4.206 > 4.620"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mat-u4",
+          "title": "Multiplicación, división, medida y geometría",
+          "courseId": "mat",
+          "lessons": [
+            {
+              "id": "mat-u4-l1",
+              "title": "Multiplicaciones y problemas",
+              "unitId": "mat-u4",
+              "courseId": "mat",
+              "exercises": [
+                {
+                  "id": "mat-101",
+                  "q": "Di en voz alta cuánto es 6 por 4.",
+                  "a": "24",
+                  "tipo": "dis",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "lang": "es-ES"
+                },
+                {
+                  "id": "mat-102",
+                  "q": "En una caja hay 8 lápices. ¿Cuántos lápices habrá en 7 cajas iguales?",
+                  "a": "56",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-103",
+                  "q": "Une cada multiplicación con su producto:",
+                  "a": "6 × 7-8 × 5-9 × 4-7 × 8",
+                  "tipo": "parejas",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "pares": [
+                    [
+                      "6 × 7",
+                      "42"
+                    ],
+                    [
+                      "8 × 5",
+                      "40"
+                    ],
+                    [
+                      "9 × 4",
+                      "36"
+                    ],
+                    [
+                      "7 × 8",
+                      "56"
+                    ]
+                  ]
+                },
+                {
+                  "id": "mat-104",
+                  "q": "Di en voz alta el doble de 35.",
+                  "a": "70",
+                  "tipo": "dis",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "lang": "es-ES"
+                },
+                {
+                  "id": "mat-105",
+                  "q": "Calcula y escribe el resultado de 23 × 4.",
+                  "a": "92",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-106",
+                  "q": "Un álbum cuesta 14 euros y compras 2 iguales. ¿Cuántos euros pagas?",
+                  "a": "28",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-107",
+                  "q": "En una multiplicación, cambiar el orden de los factores no altera el producto.",
+                  "a": "Verdadero",
+                  "tipo": "vf",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Verdadero",
+                    "Falso"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "mat-u4-l2",
+              "title": "Divisiones y fracciones",
+              "unitId": "mat-u4",
+              "courseId": "mat",
+              "exercises": [
+                {
+                  "id": "mat-108",
+                  "q": "Di en voz alta cuánto es 45 dividido entre 5.",
+                  "a": "9",
+                  "tipo": "dis",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "lang": "es-ES"
+                },
+                {
+                  "id": "mat-109",
+                  "q": "Si repartimos 72 caramelos en 8 bolsas iguales, ¿cuántos caramelos van en cada bolsa?",
+                  "a": "9",
+                  "tipo": "escri",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-110",
+                  "q": "Si divides una pizza en 4 trozos iguales y te comes 1 trozo, ¿qué fracción representa lo que comiste?",
+                  "a": "1/4",
+                  "tipo": "mc",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "1/4",
+                    "4/1",
+                    "1/3",
+                    "3/4"
+                  ]
+                },
+                {
+                  "id": "mat-111",
+                  "q": "Empareja cada fracción con su lectura correcta:",
+                  "a": "1/2-1/3-3/4-2/5",
+                  "tipo": "parejas",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "pares": [
+                    [
+                      "1/2",
+                      "Un medio"
+                    ],
+                    [
+                      "1/3",
+                      "Un tercio"
+                    ],
+                    [
+                      "3/4",
+                      "Tres cuartos"
+                    ],
+                    [
+                      "2/5",
+                      "Dos quintos"
+                    ]
+                  ]
+                },
+                {
+                  "id": "mat-112",
+                  "q": "Ordena estas fracciones de menor a mayor:",
+                  "a": "1/8 → 3/8 → 5/8 → 7/8",
+                  "tipo": "ordenar",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "pasos": [
+                    "1/8",
+                    "3/8",
+                    "5/8",
+                    "7/8"
+                  ]
+                },
+                {
+                  "id": "mat-113",
+                  "q": "Di en voz alta cuánto es 72 dividido entre 8.",
+                  "a": "9",
+                  "tipo": "dis",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "lang": "es-ES"
+                },
+                {
+                  "id": "mat-114",
+                  "q": "Repartimos 29 caramelos en bolsas de 4. ¿Cuántos caramelos sobran sin bolsa?",
+                  "a": "1",
+                  "tipo": "mc",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "1",
+                    "2",
+                    "3",
+                    "7"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "mat-u4-l3",
+              "title": "Tiempo, dinero y medidas",
+              "unitId": "mat-u4",
+              "courseId": "mat",
+              "exercises": [
+                {
+                  "id": "mat-115",
+                  "q": "Ordena estas unidades de tiempo de la más corta a la más larga:",
+                  "a": "Segundo → Minuto → Hora → Día",
+                  "tipo": "ordenar",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "pasos": [
+                    "Segundo",
+                    "Minuto",
+                    "Hora",
+                    "Día"
+                  ]
+                },
+                {
+                  "id": "mat-116",
+                  "q": "Si tienes dos monedas de 50 céntimos, ¿cuánto dinero tienes en total?",
+                  "a": "1 euro",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "1 euro",
+                    "2 euros",
+                    "50 céntimos",
+                    "10 euros"
+                  ]
+                },
+                {
+                  "id": "mat-117",
+                  "q": "¿Cuántos minutos hay en 2 horas?",
+                  "a": "120",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-118",
+                  "q": "¿Cuántos centímetros son 3 metros?",
+                  "a": "300",
+                  "tipo": "mc",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "300",
+                    "30",
+                    "3000",
+                    "3"
+                  ]
+                },
+                {
+                  "id": "mat-119",
+                  "q": "Ordena estas longitudes de menor a mayor:",
+                  "a": "50 cm → 1 m → 150 cm → 2 m",
+                  "tipo": "ordenar",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "pasos": [
+                    "50 cm",
+                    "1 m",
+                    "150 cm",
+                    "2 m"
+                  ]
+                },
+                {
+                  "id": "mat-120",
+                  "q": "En un reloj analógico, media hora equivale a 30 minutos.",
+                  "a": "Verdadero",
+                  "tipo": "vf",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Verdadero",
+                    "Falso"
+                  ]
+                },
+                {
+                  "id": "mat-121",
+                  "q": "¿Cuántos cuartos de litro hay en 3 litros? Escribe el número.",
+                  "a": "12",
+                  "tipo": "escri",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "mat-122",
+                  "q": "¿Cuántos gramos son 2 kilogramos y medio?",
+                  "a": "2.500 g",
+                  "tipo": "mc",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "2.500 g",
+                    "250 g",
+                    "2.050 g",
+                    "5.000 g"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "mat-u4-l4",
+              "title": "Geometría y pasos de resolución",
+              "unitId": "mat-u4",
+              "courseId": "mat",
+              "exercises": [
+                {
+                  "id": "mat-123",
+                  "q": "¿Es cierto que un triángulo tiene exactamente tres lados?",
+                  "a": "Verdadero",
+                  "tipo": "vf",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Verdadero",
+                    "Falso"
+                  ]
+                },
+                {
+                  "id": "mat-124",
+                  "q": "¿Cuántos lados tiene un hexágono?",
+                  "a": "6",
+                  "tipo": "mc",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "6",
+                    "5",
+                    "7",
+                    "8"
+                  ]
+                },
+                {
+                  "id": "mat-125",
+                  "q": "Empareja cada polígono con su número de lados:",
+                  "a": "Triángulo-Cuadrado-Pentágono-Hexágono",
+                  "tipo": "parejas",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "pares": [
+                    [
+                      "Triángulo",
+                      "3 lados"
+                    ],
+                    [
+                      "Cuadrado",
+                      "4 lados"
+                    ],
+                    [
+                      "Pentágono",
+                      "5 lados"
+                    ],
+                    [
+                      "Hexágono",
+                      "6 lados"
+                    ]
+                  ]
+                },
+                {
+                  "id": "mat-126",
+                  "q": "¿Cómo se llama el ángulo que mide exactamente 90 grados?",
+                  "a": "Ángulo recto",
+                  "tipo": "mc",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Ángulo recto",
+                    "Ángulo agudo",
+                    "Ángulo obtuso",
+                    "Ángulo llano"
+                  ]
+                },
+                {
+                  "id": "mat-127",
+                  "q": "¿Cuál es el perímetro de un cuadrado cuyo lado mide 9 cm?",
+                  "a": "36 cm",
+                  "tipo": "mc",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "36 cm",
+                    "18 cm",
+                    "81 cm",
+                    "27 cm"
+                  ]
+                },
+                {
+                  "id": "mat-128",
+                  "q": "Ordena los pasos para resolver un problema matemático:",
+                  "a": "Leer el enunciado → Anotar los datos → Elegir la operación → Comprobar el resultado",
+                  "tipo": "ordenar",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "pasos": [
+                    "Leer el enunciado",
+                    "Anotar los datos",
+                    "Elegir la operación",
+                    "Comprobar el resultado"
+                  ]
+                },
+                {
+                  "id": "mat-129",
+                  "q": "Di en voz alta el perímetro de un triángulo equilátero de 12 cm de lado.",
+                  "a": "36",
+                  "tipo": "dis",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "lang": "es-ES"
+                },
+                {
+                  "id": "mat-130",
+                  "q": "Dos rectas paralelas se cortan siempre en un punto.",
+                  "a": "Falso",
+                  "tipo": "vf",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Verdadero",
+                    "Falso"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nat",
+      "title": "Ciencias Naturales",
+      "units": [
+        {
+          "id": "nat-u1",
+          "title": "Os seres vivos e os ecosistemas",
+          "courseId": "nat",
+          "lessons": [
+            {
+              "id": "nat-u1-l1",
+              "title": "Células e seres inertes",
+              "unitId": "nat-u1",
+              "courseId": "nat",
+              "exercises": [
+                {
+                  "id": "nat-001",
+                  "q": "Que seres están formados por células?",
+                  "a": "Os seres vivos",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Os seres vivos",
+                    "Os seres inertes",
+                    "As pedras",
+                    "A auga"
+                  ]
+                },
+                {
+                  "id": "nat-002",
+                  "q": "Cal destes é un ser inerte?",
+                  "a": "Unha pedra",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Unha pedra",
+                    "Un can",
+                    "Unha flor",
+                    "Unha bacteria"
+                  ]
+                },
+                {
+                  "id": "nat-003",
+                  "q": "Que significa que un ser sexa unicelular?",
+                  "a": "Que ten unha soa célula",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Que ten unha soa célula",
+                    "Que ten moitas células",
+                    "Que non ten células",
+                    "Que ten ósos"
+                  ]
+                },
+                {
+                  "id": "nat-004",
+                  "q": "Os seres pluricelulares…",
+                  "a": "Están formados por moitas células",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Están formados por moitas células",
+                    "Teñen unha soa célula",
+                    "Non teñen células",
+                    "Son sempre microscópicos"
+                  ]
+                },
+                {
+                  "id": "nat-005",
+                  "q": "É certo que os seres inertes non están formados por células?",
+                  "a": "Verdadeiro",
+                  "tipo": "vf",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Verdadeiro",
+                    "Falso"
+                  ]
+                },
+                {
+                  "id": "nat-006",
+                  "q": "Cantas células ten unha bacteria?",
+                  "a": "Unha",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Unha",
+                    "Dúas",
+                    "Moitas",
+                    "Ningunha"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "nat-u1-l2",
+              "title": "Funcións vitais e ecosistemas",
+              "unitId": "nat-u1",
+              "courseId": "nat",
+              "exercises": [
+                {
+                  "id": "nat-007",
+                  "q": "Cal destas é unha función vital?",
+                  "a": "A reprodución",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "A reprodución",
+                    "Xogar",
+                    "Cantar",
+                    "Pintar"
+                  ]
+                },
+                {
+                  "id": "nat-008",
+                  "q": "Para que serve a función de nutrición?",
+                  "a": "Para obter nutrientes e medrar",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Para obter nutrientes e medrar",
+                    "Para percibir o que pasa arredor",
+                    "Para ter descendencia",
+                    "Para moverse dun sitio a outro"
+                  ]
+                },
+                {
+                  "id": "nat-009",
+                  "q": "Que permite a función de relación?",
+                  "a": "Percibir os cambios do contorno",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Percibir os cambios do contorno",
+                    "Comer alimentos",
+                    "Medrar",
+                    "Reproducirse"
+                  ]
+                },
+                {
+                  "id": "nat-010",
+                  "q": "Que permite a función de reprodución?",
+                  "a": "Ter descendencia",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Ter descendencia",
+                    "Nutrirse",
+                    "Relacionarse",
+                    "Medrar"
+                  ]
+                },
+                {
+                  "id": "nat-011",
+                  "q": "De que está formado o compoñente vivo dun ecosistema?",
+                  "a": "De animais, plantas e bacterias",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "De animais, plantas e bacterias",
+                    "De auga, solo e aire",
+                    "De pedras e area",
+                    "De sol e nubes"
+                  ]
+                },
+                {
+                  "id": "nat-012",
+                  "q": "Que é o compoñente inerte dun ecosistema?",
+                  "a": "O medio físico: auga, solo e aire",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "O medio físico: auga, solo e aire",
+                    "Os animais",
+                    "As plantas",
+                    "Os fungos"
+                  ]
+                },
+                {
+                  "id": "nat-013",
+                  "q": "Que é un ecosistema?",
+                  "a": "Os seres vivos xunto co medio físico",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Os seres vivos xunto co medio físico",
+                    "Só os animais",
+                    "Só as plantas",
+                    "O solo e as pedras"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nat-u2",
+          "title": "Os cinco reinos",
+          "courseId": "nat",
+          "lessons": [
+            {
+              "id": "nat-u2-l1",
+              "title": "Clasificación e animais",
+              "unitId": "nat-u2",
+              "courseId": "nat",
+              "exercises": [
+                {
+                  "id": "nat-014",
+                  "q": "Cantos reinos hai na clasificación dos seres vivos?",
+                  "a": "Cinco",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Cinco",
+                    "Dous",
+                    "Tres",
+                    "Sete"
+                  ]
+                },
+                {
+                  "id": "nat-015",
+                  "q": "As bacterias forman o reino…",
+                  "a": "Moneras",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Moneras",
+                    "Protistas",
+                    "Fungos",
+                    "Plantas"
+                  ]
+                },
+                {
+                  "id": "nat-016",
+                  "q": "Que animais son vertebrados?",
+                  "a": "A tartaruga e a gaivota",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "A tartaruga e a gaivota",
+                    "A araña e o polbo",
+                    "A medusa e a miñoca",
+                    "O caracol e a abella"
+                  ]
+                },
+                {
+                  "id": "nat-017",
+                  "q": "Os animais ovíparos…",
+                  "a": "Nacen de ovos",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Nacen de ovos",
+                    "Nacen do ventre da súa nai",
+                    "Nacen de sementes",
+                    "Xorden do solo"
+                  ]
+                },
+                {
+                  "id": "nat-018",
+                  "q": "Os animais vivíparos…",
+                  "a": "Nacen do ventre da súa nai",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Nacen do ventre da súa nai",
+                    "Nacen de ovos",
+                    "Nacen de sementes",
+                    "Nacen de follas"
+                  ]
+                },
+                {
+                  "id": "nat-019",
+                  "q": "Que seres vivos forman o reino Moneras?",
+                  "a": "As bacterias",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "As bacterias",
+                    "As algas",
+                    "Os caracois",
+                    "Os fieitos"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "nat-u2-l2",
+              "title": "Bacterias e protozoos",
+              "unitId": "nat-u2",
+              "courseId": "nat",
+              "exercises": [
+                {
+                  "id": "nat-020",
+                  "q": "As bacterias con forma de coma chámanse…",
+                  "a": "Vibrios",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Vibrios",
+                    "Cocos",
+                    "Bacilos",
+                    "Esporas"
+                  ]
+                },
+                {
+                  "id": "nat-021",
+                  "q": "As bacterias redondas chámanse…",
+                  "a": "Cocos",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Cocos",
+                    "Bacilos",
+                    "Vibrios",
+                    "Protozoos"
+                  ]
+                },
+                {
+                  "id": "nat-022",
+                  "q": "As bacterias alongadas chámanse…",
+                  "a": "Bacilos",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Bacilos",
+                    "Cocos",
+                    "Vibrios",
+                    "Lévedos"
+                  ]
+                },
+                {
+                  "id": "nat-023",
+                  "q": "De que se alimentan os protozoos?",
+                  "a": "Doutros seres vivos",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Doutros seres vivos",
+                    "Da luz do sol",
+                    "Da area",
+                    "Do aire"
+                  ]
+                },
+                {
+                  "id": "nat-024",
+                  "q": "Que seres forman o reino Protistas?",
+                  "a": "As algas e os protozoos",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "As algas e os protozoos",
+                    "As bacterias",
+                    "Os animais",
+                    "As plantas con flores"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "nat-u2-l3",
+              "title": "Algas, fungos e os cinco reinos",
+              "unitId": "nat-u2",
+              "courseId": "nat",
+              "exercises": [
+                {
+                  "id": "nat-025",
+                  "q": "Por que poden fabricar as algas o seu propio alimento?",
+                  "a": "Porque teñen clorofila",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Porque teñen clorofila",
+                    "Porque teñen ósos",
+                    "Porque teñen ás",
+                    "Porque teñen garras"
+                  ]
+                },
+                {
+                  "id": "nat-026",
+                  "q": "Como se reproducen os fungos con sombreiro?",
+                  "a": "Por esporas",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Por esporas",
+                    "Por sementes",
+                    "Por ovos",
+                    "Por crías"
+                  ]
+                },
+                {
+                  "id": "nat-027",
+                  "q": "Para que serven os lévedos?",
+                  "a": "Para facer pan",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Para facer pan",
+                    "Para facer a fotosíntese",
+                    "Para respirar osíxeno",
+                    "Para facer froitos"
+                  ]
+                },
+                {
+                  "id": "nat-028",
+                  "q": "Que seres forman o reino Fungos?",
+                  "a": "Os fungos, os lévedos e os mofos",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Os fungos, os lévedos e os mofos",
+                    "As bacterias",
+                    "As algas",
+                    "As plantas sen flores"
+                  ]
+                },
+                {
+                  "id": "nat-029",
+                  "q": "Une cada ser vivo co seu reino:",
+                  "a": "Bacteria-Alga-Lévedo-Fieito",
+                  "tipo": "parejas",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "pares": [
+                    [
+                      "Bacteria",
+                      "Moneras"
+                    ],
+                    [
+                      "Alga",
+                      "Protistas"
+                    ],
+                    [
+                      "Lévedo",
+                      "Fungos"
+                    ],
+                    [
+                      "Fieito",
+                      "Plantas"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nat-u3",
+          "title": "As plantas",
+          "courseId": "nat",
+          "lessons": [
+            {
+              "id": "nat-u3-l1",
+              "title": "Partes da planta",
+              "unitId": "nat-u3",
+              "courseId": "nat",
+              "exercises": [
+                {
+                  "id": "nat-030",
+                  "q": "Que tres partes teñen moitas plantas?",
+                  "a": "Folla, talo e raíz",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Folla, talo e raíz",
+                    "Flor, froito e semente",
+                    "Cabeza, tronco e cola",
+                    "Ósos, pel e carne"
+                  ]
+                },
+                {
+                  "id": "nat-031",
+                  "q": "Como se chama a parte da folla que se une ao talo?",
+                  "a": "O pecíolo",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "O pecíolo",
+                    "A raíz",
+                    "O bulbo",
+                    "O xerme"
+                  ]
+                },
+                {
+                  "id": "nat-032",
+                  "q": "Que parte da planta absorbe a auga do solo?",
+                  "a": "A raíz",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "A raíz",
+                    "A flor",
+                    "O froito",
+                    "A semente"
+                  ]
+                },
+                {
+                  "id": "nat-033",
+                  "q": "Que parte sostén a planta e transporta as substancias?",
+                  "a": "O talo",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "O talo",
+                    "A folla",
+                    "A semente",
+                    "O pétalo"
+                  ]
+                },
+                {
+                  "id": "nat-034",
+                  "q": "Onde fabrica a planta o seu alimento?",
+                  "a": "Nas follas",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Nas follas",
+                    "Na raíz",
+                    "No talo",
+                    "Na flor"
+                  ]
+                },
+                {
+                  "id": "nat-035",
+                  "q": "É certo que a raíz absorbe a auga do solo?",
+                  "a": "Verdadeiro",
+                  "tipo": "vf",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Verdadeiro",
+                    "Falso"
+                  ]
+                },
+                {
+                  "id": "nat-036",
+                  "q": "Toca as partes da planta de abaixo cara arriba:",
+                  "a": "Raíz → Talo → Folla → Flor",
+                  "tipo": "ordenar",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "pasos": [
+                    "Raíz",
+                    "Talo",
+                    "Folla",
+                    "Flor"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "nat-u3-l2",
+              "title": "Tipos de plantas e fotosíntese",
+              "unitId": "nat-u3",
+              "courseId": "nat",
+              "exercises": [
+                {
+                  "id": "nat-037",
+                  "q": "Os musgos e os fieitos son plantas…",
+                  "a": "Sen flores",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Sen flores",
+                    "Con flores moi grandes",
+                    "Carnívoras",
+                    "De follas de cores"
+                  ]
+                },
+                {
+                  "id": "nat-038",
+                  "q": "As gimnospermas teñen as sementes…",
+                  "a": "Sen protección de froito",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Sen protección de froito",
+                    "Dentro dun froito suculento",
+                    "En flores de cores",
+                    "En ovos coma os paxaros"
+                  ]
+                },
+                {
+                  "id": "nat-039",
+                  "q": "As anxiospermas teñen as sementes…",
+                  "a": "Protexidas por un froito",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Protexidas por un froito",
+                    "Soltas no aire",
+                    "Agochadas baixo terra",
+                    "Nos pétalos"
+                  ]
+                },
+                {
+                  "id": "nat-040",
+                  "q": "Como se chama o proceso co que as plantas fabrican o seu alimento?",
+                  "a": "Fotosíntese",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Fotosíntese",
+                    "Respiración",
+                    "Evaporación",
+                    "Dixestión"
+                  ]
+                },
+                {
+                  "id": "nat-041",
+                  "q": "Que gas toma a planta do aire para facer a fotosíntese?",
+                  "a": "Dióxido de carbono",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Dióxido de carbono",
+                    "Osíxeno",
+                    "Po",
+                    "Vapor de auga"
+                  ]
+                },
+                {
+                  "id": "nat-042",
+                  "q": "Que gas solta a planta ao aire?",
+                  "a": "Osíxeno",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Osíxeno",
+                    "Dióxido de carbono",
+                    "Fume",
+                    "Nitróxeno"
+                  ]
+                },
+                {
+                  "id": "nat-043",
+                  "q": "Como se chama o alimento que fabrica a planta?",
+                  "a": "Zume elaborado",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Zume elaborado",
+                    "Zume de laranxa",
+                    "Zume de froitas",
+                    "Zume de herbas"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "nat-u3-l3",
+              "title": "Flores e polinización",
+              "unitId": "nat-u3",
+              "courseId": "nat",
+              "exercises": [
+                {
+                  "id": "nat-044",
+                  "q": "Como se reproducen as plantas con flores?",
+                  "a": "Por sementes",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Por sementes",
+                    "Por ovos",
+                    "Por crías",
+                    "Por follas"
+                  ]
+                },
+                {
+                  "id": "nat-045",
+                  "q": "Que é a polinización?",
+                  "a": "O paso do pole dunha flor a outra",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "O paso do pole dunha flor a outra",
+                    "O regado das plantas",
+                    "A caída das follas",
+                    "A xerminación da semente"
+                  ]
+                },
+                {
+                  "id": "nat-046",
+                  "q": "Que parte da flor produce o pole?",
+                  "a": "Os estames",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Os estames",
+                    "O pistilo",
+                    "Os pétalos",
+                    "O talo"
+                  ]
+                },
+                {
+                  "id": "nat-047",
+                  "q": "Onde están os óvulos da flor?",
+                  "a": "No pistilo",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "No pistilo",
+                    "Na raíz",
+                    "Na folla",
+                    "No solo"
+                  ]
+                },
+                {
+                  "id": "nat-048",
+                  "q": "Que son as esporas?",
+                  "a": "Células que serven para reproducirse",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Células que serven para reproducirse",
+                    "Sementes moi grandes",
+                    "Follas pequenas",
+                    "Raíces novas"
+                  ]
+                },
+                {
+                  "id": "nat-049",
+                  "q": "É certo que as plantas non fan a fotosíntese?",
+                  "a": "Falso",
+                  "tipo": "vf",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Verdadeiro",
+                    "Falso"
+                  ]
+                },
+                {
+                  "id": "nat-050",
+                  "q": "É certo que o pistilo é a parte masculina da flor?",
+                  "a": "Falso",
+                  "tipo": "vf",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Verdadeiro",
+                    "Falso"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "nat-u3-l4",
+              "title": "Sementes, xerminación e repaso",
+              "unitId": "nat-u3",
+              "courseId": "nat",
+              "exercises": [
+                {
+                  "id": "nat-051",
+                  "q": "Toca as etapas da reprodución dunha planta con flores, en orde:",
+                  "a": "Polinización → Fertilización → Froito e sementes → Xerminación",
+                  "tipo": "ordenar",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "pasos": [
+                    "Polinización",
+                    "Fertilización",
+                    "Froito e sementes",
+                    "Xerminación"
+                  ]
+                },
+                {
+                  "id": "nat-052",
+                  "q": "Que parte do ovo dá lugar á nova planta?",
+                  "a": "O xerme",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "O xerme",
+                    "A casca",
+                    "A clara",
+                    "A xema"
+                  ]
+                },
+                {
+                  "id": "nat-053",
+                  "q": "Que necesita unha semente para xerminar?",
+                  "a": "Auga, aire e temperatura axeitada",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "Auga, aire e temperatura axeitada",
+                    "Só escuridade",
+                    "Só terra seca",
+                    "Só luz moi forte"
+                  ]
+                },
+                {
+                  "id": "nat-054",
+                  "q": "Que é a fertilización?",
+                  "a": "A unión do pole co óvulo",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "opts": [
+                    "A unión do pole co óvulo",
+                    "A caída da flor",
+                    "O regado da planta",
+                    "A saída das follas"
+                  ]
+                },
+                {
+                  "id": "nat-055",
+                  "q": "Toca as etapas da xerminación en orde:",
+                  "a": "Semente → Raíz → Talo → Follas",
+                  "tipo": "ordenar",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "pasos": [
+                    "Semente",
+                    "Raíz",
+                    "Talo",
+                    "Follas"
+                  ]
+                },
+                {
+                  "id": "nat-056",
+                  "q": "Une cada parte da planta coa súa función:",
+                  "a": "Raíz-Talo-Folla-Flor",
+                  "tipo": "parejas",
+                  "dif": 1,
+                  "source": "index.html:FOTO_EX",
+                  "pares": [
+                    [
+                      "Raíz",
+                      "Absorbe a auga"
+                    ],
+                    [
+                      "Talo",
+                      "Sostén a planta"
+                    ],
+                    [
+                      "Folla",
+                      "Fai a fotosíntese"
+                    ],
+                    [
+                      "Flor",
+                      "Reproduce a planta"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cast",
+      "title": "Lengua Castellana",
+      "units": [
+        {
+          "id": "cast-u1",
+          "title": "Sílabas y acentuación",
+          "courseId": "cast",
+          "lessons": [
+            {
+              "id": "cast-u1-l1",
+              "title": "Separar en sílabas",
+              "unitId": "cast-u1",
+              "courseId": "cast",
+              "exercises": [
+                {
+                  "id": "cast-001",
+                  "q": "Separa en sílabas y escribe cuántas tiene: tren",
+                  "a": "tren (1)",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-002",
+                  "q": "Separa en sílabas y escribe cuántas tiene: camisa",
+                  "a": "ca-mi-sa (3)",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-003",
+                  "q": "Separa en sílabas y escribe cuántas tiene: ordenador",
+                  "a": "or-de-na-dor (4)",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-004",
+                  "q": "Separa en sílabas y escribe cuántas tiene: flor",
+                  "a": "flor (1)",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-005",
+                  "q": "Separa en sílabas y escribe cuántas tiene: planeta",
+                  "a": "pla-ne-ta (3)",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-006",
+                  "q": "Separa en sílabas y escribe cuántas tiene: helicóptero",
+                  "a": "he-li-cóp-te-ro (5)",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-007",
+                  "q": "Separa en sílabas y escribe cuántas tiene: lápiz",
+                  "a": "lá-piz (2)",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-008",
+                  "q": "Separa en sílabas y escribe cuántas tiene: carretera",
+                  "a": "ca-rre-te-ra (4)",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                }
+              ]
+            },
+            {
+              "id": "cast-u1-l2",
+              "title": "Conteo de sílabas y sílaba tónica",
+              "unitId": "cast-u1",
+              "courseId": "cast",
+              "exercises": [
+                {
+                  "id": "cast-009",
+                  "q": "Marca la opción correcta.\nteléfono: aguda / llana / esdrújula",
+                  "a": "esdrújula",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "aguda",
+                    "llana",
+                    "esdrújula",
+                    "grave"
+                  ]
+                },
+                {
+                  "id": "cast-010",
+                  "q": "Marca la opción correcta.\npared: aguda / llana / esdrújula",
+                  "a": "aguda",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "aguda",
+                    "llana",
+                    "esdrújula",
+                    "grave"
+                  ]
+                },
+                {
+                  "id": "cast-011",
+                  "q": "Marca la opción correcta.\ncuaderno: aguda / llana / esdrújula",
+                  "a": "llana",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "aguda",
+                    "llana",
+                    "esdrújula",
+                    "grave"
+                  ]
+                },
+                {
+                  "id": "cast-012",
+                  "q": "Marca la opción correcta.\npúblico: aguda / llana / esdrújula",
+                  "a": "esdrújula",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "aguda",
+                    "llana",
+                    "esdrújula",
+                    "grave"
+                  ]
+                },
+                {
+                  "id": "cast-013",
+                  "q": "¿Cuántas sílabas tiene la palabra «mariposa»?",
+                  "a": "4",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "4",
+                    "3",
+                    "5",
+                    "2"
+                  ]
+                },
+                {
+                  "id": "cast-014",
+                  "q": "La palabra «sol» tiene dos sílabas.",
+                  "a": "Falso",
+                  "tipo": "vf",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Verdadero",
+                    "Falso"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "cast-u1-l3",
+              "title": "Agudas, llanas y esdrújulas I",
+              "unitId": "cast-u1",
+              "courseId": "cast",
+              "exercises": [
+                {
+                  "id": "cast-015",
+                  "q": "Escribe A (aguda), L (llana) o E (esdrújula) para la palabra 'sofá'.",
+                  "a": "A",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-016",
+                  "q": "Escribe A (aguda), L (llana) o E (esdrújula) para la palabra 'canción'.",
+                  "a": "A",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-017",
+                  "q": "Escribe A (aguda), L (llana) o E (esdrújula) para la palabra 'reloj'.",
+                  "a": "A",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-018",
+                  "q": "Escribe A (aguda), L (llana) o E (esdrújula) para la palabra 'compás'.",
+                  "a": "A",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-019",
+                  "q": "Escribe A (aguda), L (llana) o E (esdrújula) para la palabra 'lápiz'.",
+                  "a": "L",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-020",
+                  "q": "Escribe A (aguda), L (llana) o E (esdrújula) para la palabra 'ventana'.",
+                  "a": "L",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                }
+              ]
+            },
+            {
+              "id": "cast-u1-l4",
+              "title": "Agudas, llanas y esdrújulas II",
+              "unitId": "cast-u1",
+              "courseId": "cast",
+              "exercises": [
+                {
+                  "id": "cast-021",
+                  "q": "Escribe A (aguda), L (llana) o E (esdrújula) para la palabra 'música'.",
+                  "a": "E",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-022",
+                  "q": "Escribe A (aguda), L (llana) o E (esdrújula) para la palabra 'teléfono'.",
+                  "a": "E",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-023",
+                  "q": "Escribe A (aguda), L (llana) o E (esdrújula) para la palabra 'pájaro'.",
+                  "a": "E",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-024",
+                  "q": "Escribe A (aguda), L (llana) o E (esdrújula) para la palabra 'brújula'.",
+                  "a": "E",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-025",
+                  "q": "Escribe A (aguda), L (llana) o E (esdrújula) para la palabra 'camino'.",
+                  "a": "L",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-026",
+                  "q": "Escribe A (aguda), L (llana) o E (esdrújula) para la palabra 'árbol'.",
+                  "a": "L",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                }
+              ]
+            },
+            {
+              "id": "cast-u1-l5",
+              "title": "Clasificación por acento",
+              "unitId": "cast-u1",
+              "courseId": "cast",
+              "exercises": [
+                {
+                  "id": "cast-027",
+                  "q": "Escribe la palabra 'timón' en su grupo (Agudas, Llanas, Esdrújulas).",
+                  "a": "AGUDAS",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-028",
+                  "q": "Escribe la palabra 'mapa' en su grupo (Agudas, Llanas, Esdrújulas).",
+                  "a": "LLANAS",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-029",
+                  "q": "Escribe la palabra 'pájaro' en su grupo (Agudas, Llanas, Esdrújulas).",
+                  "a": "ESDRÚJULAS",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-030",
+                  "q": "Escribe la palabra 'cristal' en su grupo (Agudas, Llanas, Esdrújulas).",
+                  "a": "AGUDAS",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-031",
+                  "q": "Escribe la palabra 'maleta' en su grupo (Agudas, Llanas, Esdrújulas).",
+                  "a": "LLANAS",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-032",
+                  "q": "Escribe la palabra 'teléfono' en su grupo (Agudas, Llanas, Esdrújulas).",
+                  "a": "ESDRÚJULAS",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-033",
+                  "q": "Según su sílaba tónica, ¿qué tipo de palabra es «árbol»?",
+                  "a": "Llana",
+                  "tipo": "mc",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Llana",
+                    "Aguda",
+                    "Esdrújula",
+                    "Monosílaba"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "cast-u1-l6",
+              "title": "Uso de la tilde",
+              "unitId": "cast-u1",
+              "courseId": "cast",
+              "exercises": [
+                {
+                  "id": "cast-034",
+                  "q": "Escribe bien la palabra 'avion'. Pon tilde solo si la necesita.",
+                  "a": "avión",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-035",
+                  "q": "Escribe bien la palabra 'sabado'. Pon tilde solo si la necesita.",
+                  "a": "sábado",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-036",
+                  "q": "Escribe bien la palabra 'reloj'. Pon tilde solo si la necesita.",
+                  "a": "reloj",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-037",
+                  "q": "Escribe bien la palabra 'cafe'. Pon tilde solo si la necesita.",
+                  "a": "café",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-038",
+                  "q": "Di en voz alta si la palabra «canción» es aguda, llana o esdrújula.",
+                  "a": "aguda",
+                  "tipo": "dis",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "lang": "es-ES"
+                },
+                {
+                  "id": "cast-039",
+                  "q": "¿Cuál de estas palabras es esdrújula y lleva tilde siempre?",
+                  "a": "pájaro",
+                  "tipo": "mc",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "pájaro",
+                    "reloj",
+                    "mesa",
+                    "camión"
+                  ]
+                },
+                {
+                  "id": "cast-040",
+                  "q": "Une cada palabra con su tipo según la sílaba tónica:",
+                  "a": "Reloj-Árbol-Brújula-Sofá",
+                  "tipo": "parejas",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "pares": [
+                    [
+                      "Reloj",
+                      "Aguda"
+                    ],
+                    [
+                      "Árbol",
+                      "Llana"
+                    ],
+                    [
+                      "Brújula",
+                      "Esdrújula"
+                    ],
+                    [
+                      "Sofá",
+                      "Aguda con tilde"
+                    ]
+                  ]
+                },
+                {
+                  "id": "cast-041",
+                  "q": "Todas las palabras esdrújulas en castellano llevan tilde.",
+                  "a": "Verdadero",
+                  "tipo": "vf",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Verdadero",
+                    "Falso"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cast-u2",
+          "title": "Ortografía, vocabulario y formación de palabras",
+          "courseId": "cast",
+          "lessons": [
+            {
+              "id": "cast-u2-l1",
+              "title": "Ortografía y mayúsculas",
+              "unitId": "cast-u2",
+              "courseId": "cast",
+              "exercises": [
+                {
+                  "id": "cast-042",
+                  "q": "Completa la palabra con m o n: «ca___pana».",
+                  "a": "m",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-043",
+                  "q": "Los nombres propios de personas y ciudades se escriben siempre con mayúscula inicial.",
+                  "a": "Verdadero",
+                  "tipo": "vf",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Verdadero",
+                    "Falso"
+                  ]
+                },
+                {
+                  "id": "cast-044",
+                  "q": "Completa correctamente la palabra «ca__pana» escribiendo la palabra entera.",
+                  "a": "campana",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-045",
+                  "q": "Las palabras que empiezan por «hie-» o «hue-» se escriben con h.",
+                  "a": "Verdadero",
+                  "tipo": "vf",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Verdadero",
+                    "Falso"
+                  ]
+                },
+                {
+                  "id": "cast-046",
+                  "q": "¿Qué palabra está escrita correctamente?",
+                  "a": "alrededor",
+                  "tipo": "mc",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "alrededor",
+                    "alrrededor",
+                    "harededor",
+                    "alrededorr"
+                  ]
+                },
+                {
+                  "id": "cast-047",
+                  "q": "¿Qué palabra está escrita correctamente en castellano?",
+                  "a": "estaba",
+                  "tipo": "mc",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "estaba",
+                    "estava",
+                    "hestaba",
+                    "estabha"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "cast-u2-l2",
+              "title": "Sinónimos, antónimos y orden alfabético",
+              "unitId": "cast-u2",
+              "courseId": "cast",
+              "exercises": [
+                {
+                  "id": "cast-048",
+                  "q": "¿Cuál es el antónimo de «subir»?",
+                  "a": "bajar",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "bajar",
+                    "trepar",
+                    "saltar",
+                    "correr"
+                  ]
+                },
+                {
+                  "id": "cast-049",
+                  "q": "Une cada palabra con su antónimo:",
+                  "a": "Alto-Rápido-Día-Lleno",
+                  "tipo": "parejas",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "pares": [
+                    [
+                      "Alto",
+                      "Bajo"
+                    ],
+                    [
+                      "Rápido",
+                      "Lento"
+                    ],
+                    [
+                      "Día",
+                      "Noche"
+                    ],
+                    [
+                      "Lleno",
+                      "Vacío"
+                    ]
+                  ]
+                },
+                {
+                  "id": "cast-050",
+                  "q": "Ordena estas palabras alfabéticamente:",
+                  "a": "Avión → Barco → Casa → Dado",
+                  "tipo": "ordenar",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "pasos": [
+                    "Avión",
+                    "Barco",
+                    "Casa",
+                    "Dado"
+                  ]
+                },
+                {
+                  "id": "cast-051",
+                  "q": "Di en voz alta un sinónimo de la palabra «contento».",
+                  "a": "alegre",
+                  "tipo": "dis",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "lang": "es-ES"
+                },
+                {
+                  "id": "cast-052",
+                  "q": "Tengo hojas y no soy árbol;\ncuento historias y no tengo voz.\nSoy:",
+                  "a": "Un libro",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-053",
+                  "q": "¿Cuál es un sinónimo de la palabra «veloz»?",
+                  "a": "rápido",
+                  "tipo": "mc",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "rápido",
+                    "lento",
+                    "pesado",
+                    "antiguo"
+                  ]
+                },
+                {
+                  "id": "cast-054",
+                  "q": "Ordena alfabéticamente estas palabras que empiezan igual:",
+                  "a": "Casa → Cascada → Casco → Castillo",
+                  "tipo": "ordenar",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "pasos": [
+                    "Casa",
+                    "Cascada",
+                    "Casco",
+                    "Castillo"
+                  ]
+                },
+                {
+                  "id": "cast-055",
+                  "q": "¿Cuál de estas palabras es polisémica porque tiene varios significados (instrumento, animal, parte del cuerpo)?",
+                  "a": "gato",
+                  "tipo": "mc",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "gato",
+                    "hipopótamo",
+                    "martillo",
+                    "semáforo"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "cast-u2-l3",
+              "title": "Prefijos y contrarios",
+              "unitId": "cast-u2",
+              "courseId": "cast",
+              "exercises": [
+                {
+                  "id": "cast-056",
+                  "q": "¿Qué prefijo añadimos a «posible» para formar su antónimo?",
+                  "a": "im-",
+                  "tipo": "mc",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "im-",
+                    "re-",
+                    "sub-",
+                    "pre-"
+                  ]
+                },
+                {
+                  "id": "cast-057",
+                  "q": "Añade el prefijo «des-» a «ordenar» y escribe la nueva palabra.",
+                  "a": "desordenar",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-058",
+                  "q": "Añade el prefijo des- a la palabra «ordenar» para formar su contraria (una sola palabra):",
+                  "a": "desordenar",
+                  "tipo": "escri",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-059",
+                  "q": "En la palabra «deshacer», «des-» es un sufijo porque se añade al final de la palabra.",
+                  "a": "Falso",
+                  "tipo": "vf",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Verdadero",
+                    "Falso"
+                  ]
+                },
+                {
+                  "id": "cast-060",
+                  "q": "¿Qué palabra se forma añadiendo el prefijo in- a «visible»?",
+                  "a": "invisible",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "invisible",
+                    "visibilidad",
+                    "visiblemente",
+                    "revisible"
+                  ]
+                },
+                {
+                  "id": "cast-061",
+                  "q": "¿Qué prefijo añadimos a «leer» para formar «releer» (volver a leer)?",
+                  "a": "re-",
+                  "tipo": "mc",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "re-",
+                    "des-",
+                    "in-",
+                    "-ero"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "cast-u2-l4",
+              "title": "Sufijos, derivados y compuestas",
+              "unitId": "cast-u2",
+              "courseId": "cast",
+              "exercises": [
+                {
+                  "id": "cast-062",
+                  "q": "Escribe la palabra primitiva de la familia: «panadero, panadería, empanada».",
+                  "a": "pan",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-063",
+                  "q": "Une cada palabra con su diminutivo:",
+                  "a": "Perro-Flor-Mesa-Árbol",
+                  "tipo": "parejas",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "pares": [
+                    [
+                      "Perro",
+                      "Perrito"
+                    ],
+                    [
+                      "Flor",
+                      "Florecita"
+                    ],
+                    [
+                      "Mesa",
+                      "Mesita"
+                    ],
+                    [
+                      "Árbol",
+                      "Arbolito"
+                    ]
+                  ]
+                },
+                {
+                  "id": "cast-064",
+                  "q": "Di en voz alta la palabra compuesta formada por «para» y «aguas».",
+                  "a": "paraguas",
+                  "tipo": "dis",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "lang": "es-ES"
+                },
+                {
+                  "id": "cast-065",
+                  "q": "Escribe el gentilicio de una persona nacida en Galicia (masculino singular).",
+                  "a": "gallego",
+                  "tipo": "escri",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-066",
+                  "q": "¿Cuál de estas palabras está formada con el sufijo -ero para indicar un oficio?",
+                  "a": "panadero",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "panadero",
+                    "panecillo",
+                    "empanar",
+                    "pan"
+                  ]
+                },
+                {
+                  "id": "cast-067",
+                  "q": "¿Cuál de estas es la palabra derivada de «pan» que indica la tienda donde se vende?",
+                  "a": "panadería",
+                  "tipo": "mc",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "panadería",
+                    "panadero",
+                    "panecillo",
+                    "panera"
+                  ]
+                },
+                {
+                  "id": "cast-068",
+                  "q": "Une cada palabra derivada con su prefijo o sufijo:",
+                  "a": "desordenar-invisible-florero-perrito",
+                  "tipo": "parejas",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "pares": [
+                    [
+                      "desordenar",
+                      "Prefijo des-"
+                    ],
+                    [
+                      "invisible",
+                      "Prefijo in-"
+                    ],
+                    [
+                      "florero",
+                      "Sufijo -ero"
+                    ],
+                    [
+                      "perrito",
+                      "Sufijo -ito"
+                    ]
+                  ]
+                },
+                {
+                  "id": "cast-069",
+                  "q": "¿Cuál es la palabra primitiva de la que deriva «marinero» (escribe una sola palabra)?",
+                  "a": "mar",
+                  "tipo": "escri",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cast-u3",
+          "title": "Gramática, oración y lectura",
+          "courseId": "cast",
+          "lessons": [
+            {
+              "id": "cast-u3-l1",
+              "title": "Comprensión lectora y cuentos",
+              "unitId": "cast-u3",
+              "courseId": "cast",
+              "exercises": [
+                {
+                  "id": "cast-070",
+                  "q": "¿Qué dos cosas llevaba Nora en su maleta?",
+                  "a": "Un libro de animales y una bufanda.",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-071",
+                  "q": "¿En qué consistía el juego del abuelo?",
+                  "a": "Describir un animal sin decir su nombre.",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-072",
+                  "q": "¿Por qué se puso la bufanda al llegar?",
+                  "a": "Las montañas estaban cubiertas de nieve.",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-073",
+                  "q": "Ordena las partes de una carta de principio a fin:",
+                  "a": "Fecha y lugar → Saludo → Cuerpo del texto → Despedida y firma",
+                  "tipo": "ordenar",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "pasos": [
+                    "Fecha y lugar",
+                    "Saludo",
+                    "Cuerpo del texto",
+                    "Despedida y firma"
+                  ]
+                },
+                {
+                  "id": "cast-074",
+                  "q": "Ordena las partes de un cuento clásico:",
+                  "a": "Introducción → Nudo o conflicto → Clímax → Desenlace",
+                  "tipo": "ordenar",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "pasos": [
+                    "Introducción",
+                    "Nudo o conflicto",
+                    "Clímax",
+                    "Desenlace"
+                  ]
+                },
+                {
+                  "id": "cast-075",
+                  "q": "En un cuento, el inicio presenta a los personajes y el lugar donde empieza la historia.",
+                  "a": "Verdadero",
+                  "tipo": "vf",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Verdadero",
+                    "Falso"
+                  ]
+                },
+                {
+                  "id": "cast-076",
+                  "q": "Ordena las tres partes de un cuento desde el principio hasta el final:",
+                  "a": "Inicio → Nudo → Desenlace",
+                  "tipo": "ordenar",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "pasos": [
+                    "Inicio",
+                    "Nudo",
+                    "Desenlace"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "cast-u3-l2",
+              "title": "Sustantivos, adjetivos y artículos",
+              "unitId": "cast-u3",
+              "courseId": "cast",
+              "exercises": [
+                {
+                  "id": "cast-077",
+                  "q": "Empareja cada sustantivo con su artículo determinado:",
+                  "a": "casa-árbol-flores-libros",
+                  "tipo": "parejas",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "pares": [
+                    [
+                      "casa",
+                      "la"
+                    ],
+                    [
+                      "árbol",
+                      "el"
+                    ],
+                    [
+                      "flores",
+                      "las"
+                    ],
+                    [
+                      "libros",
+                      "los"
+                    ]
+                  ]
+                },
+                {
+                  "id": "cast-078",
+                  "q": "Escribe el plural de la palabra «pez».",
+                  "a": "peces",
+                  "tipo": "escri",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json"
+                },
+                {
+                  "id": "cast-079",
+                  "q": "¿Cuál de estas palabras es un sustantivo propio?",
+                  "a": "Madrid",
+                  "tipo": "mc",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Madrid",
+                    "ciudad",
+                    "montaña",
+                    "río"
+                  ]
+                },
+                {
+                  "id": "cast-080",
+                  "q": "En la frase «El perro negro corre», ¿qué palabra es un adjetivo?",
+                  "a": "negro",
+                  "tipo": "mc",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "negro",
+                    "perro",
+                    "corre",
+                    "El"
+                  ]
+                },
+                {
+                  "id": "cast-081",
+                  "q": "Empareja cada palabra con su categoría gramatical:",
+                  "a": "Saltar-Bonito-Nosotros-Mochila",
+                  "tipo": "parejas",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "pares": [
+                    [
+                      "Saltar",
+                      "Verbo"
+                    ],
+                    [
+                      "Bonito",
+                      "Adjetivo"
+                    ],
+                    [
+                      "Nosotros",
+                      "Pronombre"
+                    ],
+                    [
+                      "Mochila",
+                      "Sustantivo"
+                    ]
+                  ]
+                },
+                {
+                  "id": "cast-082",
+                  "q": "En la frase «La gata blanca duerme», ¿qué palabra es el adjetivo?",
+                  "a": "blanca",
+                  "tipo": "mc",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "blanca",
+                    "gata",
+                    "duerme",
+                    "la"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "cast-u3-l3",
+              "title": "Verbos, pronombres y oraciones",
+              "unitId": "cast-u3",
+              "courseId": "cast",
+              "exercises": [
+                {
+                  "id": "cast-083",
+                  "q": "Ordena las palabras para formar una oración con sentido:",
+                  "a": "El perro → corre → por el → parque",
+                  "tipo": "ordenar",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "pasos": [
+                    "El perro",
+                    "corre",
+                    "por el",
+                    "parque"
+                  ]
+                },
+                {
+                  "id": "cast-084",
+                  "q": "Di en voz alta el tiempo verbal (pasado, presente o futuro) de «mañana estudiaré».",
+                  "a": "futuro",
+                  "tipo": "dis",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "lang": "es-ES"
+                },
+                {
+                  "id": "cast-085",
+                  "q": "¿En qué tiempo verbal está la forma «cantaré»?",
+                  "a": "Futuro",
+                  "tipo": "mc",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Futuro",
+                    "Pasado",
+                    "Presente",
+                    "Infinitivo"
+                  ]
+                },
+                {
+                  "id": "cast-086",
+                  "q": "En «Los niños juegan en el patio», di en voz alta cuál es el verbo.",
+                  "a": "juegan",
+                  "tipo": "dis",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "lang": "es-ES"
+                },
+                {
+                  "id": "cast-087",
+                  "q": "La palabra «vosotros» es un pronombre personal de primera persona.",
+                  "a": "Falso",
+                  "tipo": "vf",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Verdadero",
+                    "Falso"
+                  ]
+                },
+                {
+                  "id": "cast-088",
+                  "q": "¿Qué forma verbal está escrita correctamente?",
+                  "a": "caminaba",
+                  "tipo": "mc",
+                  "dif": 3,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "caminaba",
+                    "caminava",
+                    "kaminaba",
+                    "camynaba"
+                  ]
+                },
+                {
+                  "id": "cast-089",
+                  "q": "¿Qué oración usa bien la mayúscula, las comas y el punto?",
+                  "a": "En mi estuche tengo lápices, gomas y regla.",
+                  "tipo": "mc",
+                  "dif": 2,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "En mi estuche tengo lápices, gomas y regla.",
+                    "en mi estuche tengo lápices, gomas y regla.",
+                    "En mi estuche tengo lápices gomas y regla",
+                    "En mi estuche, tengo, lápices, gomas, y, regla."
+                  ]
+                },
+                {
+                  "id": "cast-090",
+                  "q": "Toda oración debe empezar con letra mayúscula y terminar con un punto.",
+                  "a": "Verdadero",
+                  "tipo": "vf",
+                  "dif": 1,
+                  "source": "ejercicios-libro.json",
+                  "opts": [
+                    "Verdadero",
+                    "Falso"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

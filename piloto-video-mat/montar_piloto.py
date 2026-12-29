@@ -14,7 +14,7 @@ from urllib.parse import quote
 
 import numpy as np
 import requests
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scipy import signal
 from scipy.io import wavfile
 
@@ -62,7 +62,16 @@ GREEN = (34, 197, 94)            # #22C55E
 PURPLE = (139, 92, 246)          # #8B5CF6
 WHITE = (255, 255, 255)
 
+SS = 2
+
 _FONT_CACHE: dict[tuple[str, int, int], ImageFont.FreeTypeFont] = {}
+_FONT_META: dict[int, tuple[str, int, int]] = {}
+_STICKER_CACHE: dict[tuple, Image.Image] = {}
+_PILL_CACHE: dict[tuple, Image.Image] = {}
+_MEDALLION_CACHE: dict[tuple, Image.Image] = {}
+_SUBTITLE_CACHE: dict[str, Image.Image] = {}
+_BADGE6_CACHE: dict[tuple, Image.Image] = {}
+_ARC_CACHE: dict[tuple, Image.Image] = {}
 
 
 def ensure_dirs() -> None:
@@ -161,7 +170,18 @@ def load_font(family: str = "baloo", size: int = 28, weight: int = 800) -> Image
     if font_obj is None:
         font_obj = ImageFont.load_default()
     _FONT_CACHE[key] = font_obj
+    _FONT_META[id(font_obj)] = key
     return font_obj
+
+
+def _scale_font(font: ImageFont.FreeTypeFont, mult: int = SS) -> ImageFont.FreeTypeFont:
+    meta = _FONT_META.get(id(font))
+    if meta is not None:
+        return load_font(meta[0], max(8, int(round(meta[1] * mult))), meta[2])
+    try:
+        return font.font_variant(size=max(8, int(round(getattr(font, "size", 28) * mult))))
+    except Exception:
+        return font
 
 
 def clamp01(x: float) -> float:
@@ -397,6 +417,127 @@ def _rgba(rgb: tuple[int, int, int], alpha: float = 1.0) -> tuple[int, int, int,
     return (rgb[0], rgb[1], rgb[2], int(max(0, min(255, round(255 * alpha)))))
 
 
+def _mix_rgb(c1: tuple[int, int, int], c2: tuple[int, int, int], t: float) -> tuple[int, int, int]:
+    t = clamp01(t)
+    return (
+        int(round(c1[0] * (1.0 - t) + c2[0] * t)),
+        int(round(c1[1] * (1.0 - t) + c2[1] * t)),
+        int(round(c1[2] * (1.0 - t) + c2[2] * t)),
+    )
+
+
+def _darken_rgb(rgb: tuple[int, int, int], factor: float = 0.72) -> tuple[int, int, int]:
+    return (
+        max(0, min(255, int(round(rgb[0] * factor)))),
+        max(0, min(255, int(round(rgb[1] * factor)))),
+        max(0, min(255, int(round(rgb[2] * factor)))),
+    )
+
+
+def _saturate_darken(rgb: tuple[int, int, int], factor: float = 0.72) -> tuple[int, int, int]:
+    """Escurece preservando/realçando saturação para degradês infantis vibrantes."""
+    lo = min(rgb)
+    hi = max(rgb)
+    if hi == lo:
+        return _darken_rgb(rgb, factor)
+    out: list[int] = []
+    for c in rgb:
+        rel = (c - lo) / (hi - lo)
+        val = (lo * (factor * 0.55)) + rel * (hi * factor - lo * (factor * 0.55))
+        out.append(max(0, min(255, int(round(val)))))
+    return (out[0], out[1], out[2])
+
+
+def _apply_alpha_scale(img: Image.Image, alpha: float) -> Image.Image:
+    if alpha >= 0.999:
+        return img
+    arr = np.array(img, dtype=np.uint8)
+    arr[:, :, 3] = np.clip(arr[:, :, 3].astype(np.float32) * alpha, 0, 255).astype(np.uint8)
+    return Image.fromarray(arr, "RGBA")
+
+
+def _build_text_gradient_rgba(
+    mask: Image.Image, y_top: int, y_bot: int, fill: tuple[int, int, int]
+) -> Image.Image:
+    pw, ph = mask.size
+    span = max(1, y_bot - y_top)
+    t_row = np.clip((np.arange(ph, dtype=np.float32) - y_top) / span, 0.0, 1.0)
+    top_c = np.array(_mix_rgb(fill, WHITE, 0.28), dtype=np.float32)
+    mid_c = np.array(fill, dtype=np.float32)
+    bot_c = np.array(_saturate_darken(fill, 0.70), dtype=np.float32)
+
+    u = np.clip(t_row / 0.48, 0.0, 1.0)[:, None]
+    d = np.clip((t_row - 0.48) / 0.52, 0.0, 1.0)[:, None]
+    rgb_1d = np.where(t_row[:, None] < 0.48, top_c * (1.0 - u) + mid_c * u, mid_c * (1.0 - d) + bot_c * d)
+    spec = (np.clip(1.0 - t_row / 0.30, 0.0, 1.0) ** 1.6 * 0.24)[:, None]
+    rgb_1d = np.clip(rgb_1d * (1.0 - spec) + 255.0 * spec, 0, 255)
+
+    arr = np.empty((ph, pw, 4), dtype=np.uint8)
+    arr[:, :, :3] = np.broadcast_to(rgb_1d[:, None, :].astype(np.uint8), (ph, pw, 3))
+    arr[:, :, 3] = np.array(mask, dtype=np.uint8)
+    return Image.fromarray(arr, "RGBA")
+
+
+def _get_sticker_patch_2x(
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    fill: tuple[int, int, int],
+    stroke_fill: tuple[int, int, int],
+    stroke_width: int,
+) -> Image.Image:
+    key = (text, _FONT_META.get(id(font), id(font)), fill, stroke_fill, stroke_width)
+    cached = _STICKER_CACHE.get(key)
+    if cached is not None:
+        return cached
+
+    font2 = _scale_font(font, SS)
+    sw2 = stroke_width * SS
+    probe = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+    bb = probe.textbbox((0, 0), text, font=font2, stroke_width=sw2)
+    tw = bb[2] - bb[0]
+    th = bb[3] - bb[1]
+    pad = sw2 + 28
+    pw = max(12, tw + 2 * pad)
+    ph = max(12, th + 2 * pad)
+    ox = pad - bb[0]
+    oy = pad - bb[1]
+
+    patch = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    if sw2 > 0:
+        sh = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+        sh_d = ImageDraw.Draw(sh, "RGBA")
+        sh_d.text(
+            (ox, oy + 7),
+            text,
+            font=font2,
+            fill=(75, 40, 15, 118),
+            stroke_width=sw2,
+            stroke_fill=(75, 40, 15, 118),
+        )
+        sh = sh.filter(ImageFilter.GaussianBlur(radius=6))
+        patch.alpha_composite(sh)
+
+        pd = ImageDraw.Draw(patch, "RGBA")
+        pd.text(
+            (ox, oy),
+            text,
+            font=font2,
+            fill=_rgba(stroke_fill),
+            stroke_width=sw2,
+            stroke_fill=_rgba(stroke_fill),
+        )
+
+    mask = Image.new("L", (pw, ph), 0)
+    md = ImageDraw.Draw(mask)
+    md.text((ox, oy), text, font=font2, fill=255, stroke_width=0)
+    bb_f = md.textbbox((ox, oy), text, font=font2, stroke_width=0)
+    grad = _build_text_gradient_rgba(mask, max(0, bb_f[1]), min(ph, bb_f[3]), fill)
+    patch.alpha_composite(grad)
+
+    _STICKER_CACHE[key] = patch
+    return patch
+
+
 def draw_sticker_text(
     canvas: Image.Image,
     pos: tuple[float, float],
@@ -409,53 +550,149 @@ def draw_sticker_text(
     angle: float = 0.0,
     alpha: float = 1.0,
 ) -> None:
-    """Desenha texto/número estilo adesivo com contorno branco grosso, sombra quente, escala e inclinação."""
+    """Desenha texto/número estilo adesivo 3D glossy em 2x supersampling com degradê e sombra quente."""
     if scale <= 0.02 or alpha <= 0.02 or not text:
         return
-    dummy = ImageDraw.Draw(canvas)
-    bb = dummy.textbbox((0, 0), text, font=font, stroke_width=stroke_width)
-    tw = bb[2] - bb[0]
-    th = bb[3] - bb[1]
-    pad = stroke_width + 18
-    pw = max(8, tw + 2 * pad)
-    ph = max(8, th + 2 * pad)
-
-    patch = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
-    pd = ImageDraw.Draw(patch, "RGBA")
-    ox = pad - bb[0]
-    oy = pad - bb[1]
-
-    # Sombra quente suave apenas para texto adesivo solto (stroke_width > 0)
-    if stroke_width > 0:
-        sh_a = int(105 * alpha)
-        pd.text(
-            (ox, oy + 5),
-            text,
-            font=font,
-            fill=(WARM_SHADOW[0], WARM_SHADOW[1], WARM_SHADOW[2], sh_a),
-            stroke_width=stroke_width,
-            stroke_fill=(WARM_SHADOW[0], WARM_SHADOW[1], WARM_SHADOW[2], sh_a),
-        )
-    # Texto com contorno branco grosso
-    pd.text(
-        (ox, oy),
-        text,
-        font=font,
-        fill=_rgba(fill, alpha),
-        stroke_width=stroke_width,
-        stroke_fill=_rgba(stroke_fill, alpha),
-    )
-
-    if abs(scale - 1.0) > 0.01:
-        nw = max(2, int(round(pw * scale)))
-        nh = max(2, int(round(ph * scale)))
-        patch = patch.resize((nw, nh), Image.Resampling.BICUBIC)
+    patch_2x = _get_sticker_patch_2x(text, font, fill, stroke_fill, stroke_width)
+    nw = max(2, int(round((patch_2x.width / SS) * scale)))
+    nh = max(2, int(round((patch_2x.height / SS) * scale)))
+    patch = patch_2x.resize((nw, nh), Image.Resampling.LANCZOS)
     if abs(angle) > 0.15:
         patch = patch.rotate(angle, resample=Image.Resampling.BICUBIC, expand=True)
+    if alpha < 0.999:
+        patch = _apply_alpha_scale(patch, alpha)
 
     px = int(round(pos[0] - patch.width * 0.5))
     py = int(round(pos[1] - patch.height * 0.5))
     canvas.alpha_composite(patch, dest=(px, py))
+
+
+def _get_glossy_pill_2x(
+    w: int,
+    h: int,
+    outline: tuple[int, int, int],
+    fill: tuple[int, int, int],
+    outline_width: int,
+    radius: int,
+    lip_px: int,
+    top_fill: tuple[int, int, int] | None,
+    bot_fill: tuple[int, int, int] | None,
+    fill_alpha: int,
+) -> Image.Image:
+    key = (w, h, outline, fill, outline_width, radius, lip_px, top_fill, bot_fill, fill_alpha)
+    cached = _PILL_CACHE.get(key)
+    if cached is not None:
+        return cached
+
+    w2 = max(10, w) * SS
+    h2 = max(10, h) * SS
+    r2 = min(radius * SS, min(w2, h2) // 2)
+    ow2 = max(2, outline_width * SS)
+    lip2 = max(0, lip_px) * SS
+    pad = 24 + lip2
+    pw = w2 + 2 * pad
+    ph = h2 + 2 * pad
+
+    # 1) Sombra quente difusa
+    sh = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    sh_d = ImageDraw.Draw(sh, "RGBA")
+    sh_d.rounded_rectangle(
+        [pad, pad + 6 * SS, pad + w2, pad + h2 + lip2 + 6 * SS],
+        radius=r2,
+        fill=(75, 40, 15, 72),
+    )
+    patch = sh.filter(ImageFilter.GaussianBlur(radius=6))
+    pd = ImageDraw.Draw(patch, "RGBA")
+
+    # 2) Borda inferior 3D mais escura
+    if lip2 > 0:
+        lip_col = _darken_rgb(outline, 0.68)
+        pd.rounded_rectangle(
+            [pad, pad + lip2, pad + w2, pad + h2 + lip2],
+            radius=r2,
+            fill=(lip_col[0], lip_col[1], lip_col[2], 255),
+        )
+
+    # 3) Preenchimento em degradê vertical pastel suave
+    tf = np.array(top_fill or _mix_rgb(fill, WHITE, 0.45), dtype=np.float32)
+    bf = np.array(bot_fill or _mix_rgb(fill, outline, 0.12), dtype=np.float32)
+    pill_mask = Image.new("L", (pw, ph), 0)
+    ImageDraw.Draw(pill_mask).rounded_rectangle([pad, pad, pad + w2, pad + h2], radius=r2, fill=fill_alpha)
+    t_row = np.clip((np.arange(ph, dtype=np.float32) - pad) / max(1, h2), 0.0, 1.0)[:, None]
+    rgb_1d = np.clip(tf * (1.0 - t_row) + bf * t_row, 0, 255).astype(np.uint8)
+    fill_arr = np.empty((ph, pw, 4), dtype=np.uint8)
+    fill_arr[:, :, :3] = np.broadcast_to(rgb_1d[:, None, :], (ph, pw, 3))
+    fill_arr[:, :, 3] = np.array(pill_mask, dtype=np.uint8)
+    patch.alpha_composite(Image.fromarray(fill_arr, "RGBA"))
+
+    # 4) Faixa de brilho branco translúcido nos 30% superiores
+    inset = max(2, ow2 // 2)
+    gloss_mask = Image.new("L", (pw, ph), 0)
+    ImageDraw.Draw(gloss_mask).rounded_rectangle(
+        [pad + inset, pad + inset, pad + w2 - inset, pad + h2 - inset],
+        radius=max(4, r2 - inset),
+        fill=255,
+    )
+    band_top = pad + inset
+    band_h = max(4, int(round(h2 * 0.30)))
+    band_bot = min(ph, band_top + band_h)
+    gm_arr = np.array(gloss_mask, dtype=np.float32)
+    gloss_alpha = np.zeros((ph, pw), dtype=np.uint8)
+    if band_bot > band_top:
+        gt = np.linspace(0.54, 0.05, band_bot - band_top, dtype=np.float32)[:, None]
+        gloss_alpha[band_top:band_bot, :] = np.clip(gm_arr[band_top:band_bot, :] * gt, 0, 255).astype(np.uint8)
+    gloss_arr = np.empty((ph, pw, 4), dtype=np.uint8)
+    gloss_arr[:, :, :3] = 255
+    gloss_arr[:, :, 3] = gloss_alpha
+    patch.alpha_composite(Image.fromarray(gloss_arr, "RGBA"))
+
+    # 5) Borda arredondada nítida
+    pd = ImageDraw.Draw(patch, "RGBA")
+    pd.rounded_rectangle(
+        [pad, pad, pad + w2, pad + h2],
+        radius=r2,
+        outline=_rgba(outline),
+        width=ow2,
+    )
+
+    _PILL_CACHE[key] = patch
+    return patch
+
+
+def draw_glossy_pill(
+    canvas: Image.Image,
+    box: tuple[int, int, int, int],
+    outline: tuple[int, int, int] = GOLD,
+    fill: tuple[int, int, int] = CREAM_BG,
+    outline_width: int = 4,
+    radius: int = 30,
+    scale: float = 1.0,
+    alpha: float = 1.0,
+    lip_px: int = 6,
+    top_fill: tuple[int, int, int] | None = None,
+    bot_fill: tuple[int, int, int] | None = None,
+    fill_alpha: int = 248,
+) -> None:
+    """Pílula estilo brinquedo 3D glossy em 2x supersampling com LANCZOS."""
+    if scale <= 0.02 or alpha <= 0.02:
+        return
+    x0, y0, x1, y1 = box
+    w = max(10, int(round(x1 - x0)))
+    h = max(10, int(round(y1 - y0)))
+    patch_2x = _get_glossy_pill_2x(
+        w, h, outline, fill, outline_width, radius, lip_px, top_fill, bot_fill, fill_alpha
+    )
+    nw = max(4, int(round((patch_2x.width / SS) * scale)))
+    nh = max(4, int(round((patch_2x.height / SS) * scale)))
+    patch = patch_2x.resize((nw, nh), Image.Resampling.LANCZOS)
+    if alpha < 0.999:
+        patch = _apply_alpha_scale(patch, alpha)
+
+    cx = (x0 + x1) * 0.5
+    cy = (y0 + y1) * 0.5
+    canvas.alpha_composite(
+        patch, dest=(int(round(cx - patch.width * 0.5)), int(round(cy - patch.height * 0.5)))
+    )
 
 
 def draw_pastel_card(
@@ -463,77 +700,111 @@ def draw_pastel_card(
     box: tuple[int, int, int, int],
     outline: tuple[int, int, int] = GOLD,
     fill: tuple[int, int, int] = CREAM_BG,
-    outline_width: int = 5,
+    outline_width: int = 4,
     radius: int = 30,
     scale: float = 1.0,
     alpha: float = 1.0,
 ) -> None:
-    """Adesivo creme #FFFDF5 arredondado com borda quente e sombra suave."""
-    if scale <= 0.02 or alpha <= 0.02:
-        return
-    x0, y0, x1, y1 = box
-    w = max(10, x1 - x0)
-    h = max(10, y1 - y0)
-    pad = 14
-    patch = Image.new("RGBA", (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
-    pd = ImageDraw.Draw(patch, "RGBA")
-
-    pd.rounded_rectangle(
-        [pad, pad + 6, pad + w, pad + h + 6],
+    """Cartão 3D glossy pastel em 2x supersampling."""
+    draw_glossy_pill(
+        canvas,
+        box,
+        outline=outline,
+        fill=fill,
+        outline_width=outline_width,
         radius=radius,
-        fill=(WARM_SHADOW[0], WARM_SHADOW[1], WARM_SHADOW[2], int(85 * alpha)),
+        scale=scale,
+        alpha=alpha,
+        lip_px=6,
     )
-    pd.rounded_rectangle(
-        [pad, pad, pad + w, pad + h],
-        radius=radius,
-        fill=(fill[0], fill[1], fill[2], int(246 * alpha)),
-        outline=(outline[0], outline[1], outline[2], int(255 * alpha)),
-        width=outline_width,
-    )
-
-    if abs(scale - 1.0) > 0.01:
-        nw = max(4, int(round(patch.width * scale)))
-        nh = max(4, int(round(patch.height * scale)))
-        patch = patch.resize((nw, nh), Image.Resampling.BICUBIC)
-
-    cx = (x0 + x1) * 0.5
-    cy = (y0 + y1) * 0.5
-    canvas.alpha_composite(patch, dest=(int(round(cx - patch.width * 0.5)), int(round(cy - patch.height * 0.5))))
 
 
 def draw_kids_subtitle(
     canvas: Image.Image, text: str, alpha_scale: float = 1.0, bottom_margin: int = 16
 ) -> None:
-    """Pílula creme #FFFDF5 na borda inferior com borda dourada 3px e Nunito ExtraBold 25pt."""
+    """Pílula creme 3D glossy em 2x supersampling sem borda dupla escura, borda única dourada e Nunito ExtraBold."""
     if not text or alpha_scale <= 0.02:
         return
-    draw = ImageDraw.Draw(canvas, "RGBA")
-    font = load_font("nunito", 25, weight=800)
-    bb = draw.textbbox((0, 0), text, font=font)
-    tw = bb[2] - bb[0]
-    th = bb[3] - bb[1]
-    pad_x = 28
-    pad_y = 11
-    box_w = min(1160, max(320, tw + 2 * pad_x))
-    box_h = th + 2 * pad_y
-    x0 = (WIDTH - box_w) // 2
-    y0 = HEIGHT - bottom_margin - box_h
+    cached = _SUBTITLE_CACHE.get(text)
+    if cached is None:
+        font = load_font("nunito", 25, weight=800)
+        font2 = _scale_font(font, SS)
+        probe = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+        bb = probe.textbbox((0, 0), text, font=font2)
+        tw2 = bb[2] - bb[0]
+        th2 = bb[3] - bb[1]
+        pad_x2 = 28 * SS
+        pad_y2 = 11 * SS
+        box_w2 = min(1160 * SS, max(320 * SS, tw2 + 2 * pad_x2))
+        box_h2 = th2 + 2 * pad_y2
+        pad = 24
+        pw = box_w2 + 2 * pad
+        ph = box_h2 + 2 * pad
 
-    draw.rounded_rectangle(
-        [x0, y0 + 4, x0 + box_w, y0 + box_h + 4],
-        radius=box_h // 2,
-        fill=(WARM_SHADOW[0], WARM_SHADOW[1], WARM_SHADOW[2], int(65 * alpha_scale)),
-    )
-    draw.rounded_rectangle(
-        [x0, y0, x0 + box_w, y0 + box_h],
-        radius=box_h // 2,
-        fill=(CREAM_BG[0], CREAM_BG[1], CREAM_BG[2], int(238 * alpha_scale)),
-        outline=(GOLD[0], GOLD[1], GOLD[2], int(255 * alpha_scale)),
-        width=3,
-    )
-    tx = (WIDTH - tw) // 2 - bb[0]
-    ty = y0 + (box_h - th) // 2 - bb[1]
-    draw.text((tx, ty), text, font=font, fill=(BROWN_INK[0], BROWN_INK[1], BROWN_INK[2], int(255 * alpha_scale)))
+        # Sombra quente difusa suave (sem borda dupla escura)
+        sh = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+        ImageDraw.Draw(sh, "RGBA").rounded_rectangle(
+            [pad, pad + 5 * SS, pad + box_w2, pad + box_h2 + 5 * SS],
+            radius=box_h2 // 2,
+            fill=(75, 40, 15, 62),
+        )
+        patch = sh.filter(ImageFilter.GaussianBlur(radius=6))
+
+        # Preenchimento creme 3D glossy
+        tf = np.array(_mix_rgb(CREAM_BG, WHITE, 0.55), dtype=np.float32)
+        bf = np.array((255, 246, 224), dtype=np.float32)
+        pm = Image.new("L", (pw, ph), 0)
+        ImageDraw.Draw(pm).rounded_rectangle(
+            [pad, pad, pad + box_w2, pad + box_h2], radius=box_h2 // 2, fill=244
+        )
+        t_row = np.clip((np.arange(ph, dtype=np.float32) - pad) / max(1, box_h2), 0.0, 1.0)[:, None]
+        rgb_1d = np.clip(tf * (1.0 - t_row) + bf * t_row, 0, 255).astype(np.uint8)
+        fill_arr = np.empty((ph, pw, 4), dtype=np.uint8)
+        fill_arr[:, :, :3] = np.broadcast_to(rgb_1d[:, None, :], (ph, pw, 3))
+        fill_arr[:, :, 3] = np.array(pm, dtype=np.uint8)
+        patch.alpha_composite(Image.fromarray(fill_arr, "RGBA"))
+
+        # Faixa de brilho branco translúcido nos 30% superiores
+        ow2 = 3 * SS
+        inset = max(2, ow2 // 2)
+        gm = Image.new("L", (pw, ph), 0)
+        ImageDraw.Draw(gm).rounded_rectangle(
+            [pad + inset, pad + inset, pad + box_w2 - inset, pad + box_h2 - inset],
+            radius=max(4, box_h2 // 2 - inset),
+            fill=255,
+        )
+        bt = pad + inset
+        bb_top = min(ph, bt + max(4, int(round(box_h2 * 0.30))))
+        gm_arr = np.array(gm, dtype=np.float32)
+        ga = np.zeros((ph, pw), dtype=np.uint8)
+        if bb_top > bt:
+            gt = np.linspace(0.52, 0.04, bb_top - bt, dtype=np.float32)[:, None]
+            ga[bt:bb_top, :] = np.clip(gm_arr[bt:bb_top, :] * gt, 0, 255).astype(np.uint8)
+        g_arr = np.empty((ph, pw, 4), dtype=np.uint8)
+        g_arr[:, :, :3] = 255
+        g_arr[:, :, 3] = ga
+        patch.alpha_composite(Image.fromarray(g_arr, "RGBA"))
+
+        # Borda única dourada (GOLD) e texto BROWN_INK Nunito ExtraBold
+        pd = ImageDraw.Draw(patch, "RGBA")
+        pd.rounded_rectangle(
+            [pad, pad, pad + box_w2, pad + box_h2],
+            radius=box_h2 // 2,
+            outline=_rgba(GOLD),
+            width=ow2,
+        )
+        tx = pad + (box_w2 - tw2) * 0.5 - bb[0]
+        ty = pad + (box_h2 - th2) * 0.5 - bb[1]
+        pd.text((tx, ty), text, font=font2, fill=_rgba(BROWN_INK))
+
+        cached = patch.resize((max(4, pw // SS), max(4, ph // SS)), Image.Resampling.LANCZOS)
+        _SUBTITLE_CACHE[text] = cached
+
+    out = _apply_alpha_scale(cached, alpha_scale) if alpha_scale < 0.999 else cached
+    pad_1x = 24 // SS
+    px = (WIDTH - out.width) // 2
+    py = HEIGHT - bottom_margin - (out.height - pad_1x)
+    canvas.alpha_composite(out, dest=(px, py))
 
 
 def _draw_star(
@@ -556,6 +827,101 @@ def _draw_star(
     draw.polygon(pts, fill=_rgba(fill, alpha), outline=_rgba(WHITE, alpha))
 
 
+def _get_medallion_2x(
+    r: int,
+    label: str,
+    text_color: tuple[int, int, int],
+    border_color: tuple[int, int, int],
+    font_size: int,
+) -> Image.Image:
+    key = (r, label, text_color, border_color, font_size)
+    cached = _MEDALLION_CACHE.get(key)
+    if cached is not None:
+        return cached
+
+    r2 = r * SS
+    lip2 = 5 * SS
+    pad = 24 + lip2
+    size = (r2 + pad) * 2
+    c = size // 2
+
+    # 1) Sombra difusa quente
+    sh = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    ImageDraw.Draw(sh, "RGBA").ellipse(
+        [c - r2, c - r2 + 6 * SS, c + r2, c + r2 + lip2 + 6 * SS],
+        fill=(75, 40, 15, 74),
+    )
+    patch = sh.filter(ImageFilter.GaussianBlur(radius=6))
+    pd = ImageDraw.Draw(patch, "RGBA")
+
+    # 2) Borda 3D inferior mais escura
+    lip_col = _darken_rgb(border_color, 0.68)
+    pd.ellipse(
+        [c - r2, c - r2 + lip2, c + r2, c + r2 + lip2],
+        fill=(lip_col[0], lip_col[1], lip_col[2], 255),
+    )
+
+    # 3) Preenchimento pastel suave em degradê vertical
+    tf = np.array(_mix_rgb(CREAM_BG, WHITE, 0.50), dtype=np.float32)
+    bf = np.array(_mix_rgb(CREAM_BG, border_color, 0.18), dtype=np.float32)
+    cmask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(cmask).ellipse([c - r2, c - r2, c + r2, c + r2], fill=252)
+    t_row = np.clip((np.arange(size, dtype=np.float32) - (c - r2)) / max(1, 2 * r2), 0.0, 1.0)[:, None]
+    rgb_1d = np.clip(tf * (1.0 - t_row) + bf * t_row, 0, 255).astype(np.uint8)
+    fill_arr = np.empty((size, size, 4), dtype=np.uint8)
+    fill_arr[:, :, :3] = np.broadcast_to(rgb_1d[:, None, :], (size, size, 3))
+    fill_arr[:, :, 3] = np.array(cmask, dtype=np.uint8)
+    patch.alpha_composite(Image.fromarray(fill_arr, "RGBA"))
+
+    # 4) Arco de brilho no topo
+    ow2 = 5 * SS
+    ir = max(4, r2 - ow2 // 2)
+    gm = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(gm).ellipse([c - ir, c - ir, c + ir, c + ir], fill=255)
+    bt = c - ir
+    bb_top = min(size, bt + max(4, int(round(2 * ir * 0.36))))
+    gm_arr = np.array(gm, dtype=np.float32)
+    ga = np.zeros((size, size), dtype=np.uint8)
+    if bb_top > bt:
+        gt = np.linspace(0.62, 0.04, bb_top - bt, dtype=np.float32)[:, None]
+        ga[bt:bb_top, :] = np.clip(gm_arr[bt:bb_top, :] * gt, 0, 255).astype(np.uint8)
+    g_arr = np.empty((size, size, 4), dtype=np.uint8)
+    g_arr[:, :, :3] = 255
+    g_arr[:, :, 3] = ga
+    patch.alpha_composite(Image.fromarray(g_arr, "RGBA"))
+
+    pd = ImageDraw.Draw(patch, "RGBA")
+    pd.arc(
+        [c - ir + 6, c - ir + 6, c + ir - 6, c + ir - 6],
+        start=215,
+        end=325,
+        fill=(255, 255, 255, 165),
+        width=max(2, 3 * SS),
+    )
+
+    # 5) Borda externa nítida
+    pd.ellipse(
+        [c - r2, c - r2, c + r2, c + r2],
+        outline=_rgba(border_color),
+        width=ow2,
+    )
+
+    # 6) Número grande em degradê de alto contraste
+    f2 = load_font("baloo", font_size * SS, weight=800)
+    bb = pd.textbbox((0, 0), label, font=f2)
+    tx = c - (bb[2] - bb[0]) * 0.5 - bb[0]
+    ty = c - (bb[3] - bb[1]) * 0.5 - bb[1]
+    tmask = Image.new("L", (size, size), 0)
+    md = ImageDraw.Draw(tmask)
+    md.text((tx, ty), label, font=f2, fill=255)
+    tbb = md.textbbox((tx, ty), label, font=f2)
+    tgrad = _build_text_gradient_rgba(tmask, max(0, tbb[1]), min(size, tbb[3]), text_color)
+    patch.alpha_composite(tgrad)
+
+    _MEDALLION_CACHE[key] = patch
+    return patch
+
+
 def _draw_medallion(
     canvas: Image.Image,
     cx: float,
@@ -568,34 +934,188 @@ def _draw_medallion(
     alpha: float = 1.0,
     font_size: int = 38,
 ) -> None:
+    """Moeda/medalhão 3D glossy em 2x supersampling com LANCZOS."""
     if scale <= 0.02 or alpha <= 0.02:
         return
-    pad = 12
-    size = (r + pad) * 2
-    patch = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    pd = ImageDraw.Draw(patch, "RGBA")
-    c = size // 2
-    pd.ellipse(
-        [c - r, c - r + 5, c + r, c + r + 5],
-        fill=(WARM_SHADOW[0], WARM_SHADOW[1], WARM_SHADOW[2], int(95 * alpha)),
+    patch_2x = _get_medallion_2x(r, label, text_color, border_color, font_size)
+    ns = max(4, int(round((patch_2x.width / SS) * scale)))
+    patch = patch_2x.resize((ns, ns), Image.Resampling.LANCZOS)
+    if alpha < 0.999:
+        patch = _apply_alpha_scale(patch, alpha)
+    canvas.alpha_composite(
+        patch, dest=(int(round(cx - patch.width * 0.5)), int(round(cy - patch.height * 0.5)))
     )
-    pd.ellipse(
-        [c - r, c - r, c + r, c + r],
-        fill=(CREAM_BG[0], CREAM_BG[1], CREAM_BG[2], int(250 * alpha)),
-        outline=(border_color[0], border_color[1], border_color[2], int(255 * alpha)),
-        width=5,
+
+
+def _draw_soft_glow_cloud(
+    canvas: Image.Image,
+    center: tuple[float, float],
+    w: int = 410,
+    h: int = 112,
+    scale: float = 1.0,
+    alpha: float = 1.0,
+) -> None:
+    """Nuvem/brilho translúcido suave atrás de equações soltas."""
+    if scale <= 0.02 or alpha <= 0.02:
+        return
+    pad = 24
+    pw, ph = w + 2 * pad, h + 2 * pad
+    cloud = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    cd = ImageDraw.Draw(cloud, "RGBA")
+    cd.rounded_rectangle([pad, pad + 8, pad + w, pad + h - 8], radius=h // 2, fill=(255, 253, 245, 195))
+    cd.ellipse([pad + 25, pad - 4, pad + 175, pad + h + 4], fill=(255, 253, 245, 165))
+    cd.ellipse([pad + 125, pad - 10, pad + 295, pad + h + 6], fill=(255, 250, 224, 175))
+    cd.ellipse([pad + 235, pad - 4, pad + w - 25, pad + h + 4], fill=(255, 253, 245, 165))
+    cloud = cloud.filter(ImageFilter.GaussianBlur(radius=14))
+    nw = max(4, int(round(pw * scale)))
+    nh = max(4, int(round(ph * scale)))
+    if nw != pw or nh != ph:
+        cloud = cloud.resize((nw, nh), Image.Resampling.LANCZOS)
+    if alpha < 0.999:
+        cloud = _apply_alpha_scale(cloud, alpha)
+    canvas.alpha_composite(
+        cloud, dest=(int(round(center[0] - cloud.width * 0.5)), int(round(center[1] - cloud.height * 0.5)))
     )
-    f = load_font("baloo", font_size, weight=800)
-    bb = pd.textbbox((0, 0), label, font=f)
-    tx = c - (bb[2] - bb[0]) * 0.5 - bb[0]
-    ty = c - (bb[3] - bb[1]) * 0.5 - bb[1]
-    pd.text((tx, ty), label, font=f, fill=_rgba(text_color, alpha))
 
-    if abs(scale - 1.0) > 0.01:
-        ns = max(4, int(round(size * scale)))
-        patch = patch.resize((ns, ns), Image.Resampling.BICUBIC)
 
-    canvas.alpha_composite(patch, dest=(int(round(cx - patch.width * 0.5)), int(round(cy - patch.height * 0.5))))
+def _draw_colored_tokens(
+    canvas: Image.Image,
+    center: tuple[float, float],
+    tokens: list[tuple[str, tuple[int, int, int]]],
+    font: ImageFont.FreeTypeFont,
+    gap: int = 10,
+    stroke_width: int = 0,
+    scale: float = 1.0,
+    alpha: float = 1.0,
+) -> None:
+    if scale <= 0.02 or alpha <= 0.02:
+        return
+    probe = ImageDraw.Draw(canvas)
+    widths = [probe.textbbox((0, 0), txt, font=font)[2] - probe.textbbox((0, 0), txt, font=font)[0] for txt, _ in tokens]
+    total_w = sum(widths) + gap * (len(tokens) - 1)
+    x_cur = -total_w * 0.5
+    for (txt, col), w in zip(tokens, widths):
+        cx = center[0] + (x_cur + w * 0.5) * scale
+        draw_sticker_text(
+            canvas,
+            (cx, center[1]),
+            txt,
+            font=font,
+            fill=col,
+            stroke_width=stroke_width,
+            scale=scale,
+            alpha=alpha,
+        )
+        x_cur += w + gap
+
+
+def _draw_smooth_jump_arc(
+    canvas: Image.Image,
+    x0: float,
+    x1: float,
+    y_base: float,
+    peak_h: float,
+    color: tuple[int, int, int],
+    scale: float = 1.0,
+    alpha: float = 1.0,
+) -> None:
+    """Arco suave em 2x supersampling conectando pontos de salto na reta."""
+    if scale <= 0.02 or alpha <= 0.02:
+        return
+    w = max(12, int(round(abs(x1 - x0))))
+    h = max(12, int(round(peak_h)))
+    key = (w, h, color)
+    patch_2x = _ARC_CACHE.get(key)
+    if patch_2x is None:
+        w2 = w * SS
+        h2 = h * SS
+        pad = 16
+        pw = w2 + 2 * pad
+        ph = h2 + 2 * pad
+        p = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+        pd = ImageDraw.Draw(p, "RGBA")
+        # Sombra suave
+        pd.arc([pad, pad + 3 * SS, pad + w2, pad + 2 * h2 + 3 * SS], start=180, end=360, fill=(75, 40, 15, 65), width=6 * SS)
+        p = p.filter(ImageFilter.GaussianBlur(radius=3))
+        pd = ImageDraw.Draw(p, "RGBA")
+        pd.arc([pad, pad, pad + w2, pad + 2 * h2], start=180, end=360, fill=_rgba(color), width=5 * SS)
+        _ARC_CACHE[key] = p
+        patch_2x = p
+
+    nw = max(4, int(round((patch_2x.width / SS) * scale)))
+    nh = max(4, int(round((patch_2x.height / SS) * scale)))
+    out = patch_2x.resize((nw, nh), Image.Resampling.LANCZOS)
+    if alpha < 0.999:
+        out = _apply_alpha_scale(out, alpha)
+    cx = (x0 + x1) * 0.5
+    cy = y_base - peak_h * 0.5 * scale
+    canvas.alpha_composite(
+        out, dest=(int(round(cx - out.width * 0.5)), int(round(cy - out.height * 0.5)))
+    )
+
+
+def _draw_outro_badge(
+    canvas: Image.Image,
+    center: tuple[float, float],
+    num: str,
+    label: str,
+    color: tuple[int, int, int],
+    scale: float = 1.0,
+    alpha: float = 1.0,
+) -> None:
+    """Badge 3D glossy compacto com círculo colorido numerado à esquerda + texto escuro nítido."""
+    if scale <= 0.02 or alpha <= 0.02:
+        return
+    key = (num, label, color)
+    patch_2x = _BADGE6_CACHE.get(key)
+    if patch_2x is None:
+        w, h = 232, 60
+        w2, h2 = w * SS, h * SS
+        lip2 = 5 * SS
+        pad = 24 + lip2
+        pw, ph = w2 + 2 * pad, h2 + 2 * pad
+
+        # Base pill 3D glossy
+        base = _get_glossy_pill_2x(
+            w, h, color, CREAM_BG, outline_width=4, radius=30, lip_px=5, top_fill=None, bot_fill=None, fill_alpha=248
+        ).copy()
+
+        # Círculo colorido 3D numerado à esquerda
+        cr = 20 * SS
+        ccx = pad + 34 * SS
+        ccy = pad + h2 // 2
+        bd = ImageDraw.Draw(base, "RGBA")
+        bd.ellipse([ccx - cr, ccy - cr + 3 * SS, ccx + cr, ccy + cr + 3 * SS], fill=_rgba(_darken_rgb(color, 0.65)))
+        bd.ellipse([ccx - cr, ccy - cr, ccx + cr, ccy + cr], fill=_rgba(color), outline=_rgba(WHITE), width=2 * SS)
+        # Brilho no topo do círculo
+        bd.arc([ccx - cr + 6, ccy - cr + 6, ccx + cr - 6, ccy + cr - 6], start=210, end=330, fill=(255, 255, 255, 165), width=2 * SS)
+
+        f_num = load_font("baloo", 23 * SS, weight=800)
+        bbn = bd.textbbox((0, 0), num, font=f_num)
+        bd.text(
+            (ccx - (bbn[2] - bbn[0]) * 0.5 - bbn[0], ccy - (bbn[3] - bbn[1]) * 0.5 - bbn[1]),
+            num,
+            font=f_num,
+            fill=_rgba(WHITE),
+        )
+
+        f_lbl = load_font("nunito", 21 * SS, weight=800)
+        bbl = bd.textbbox((0, 0), label, font=f_lbl)
+        lx = pad + 140 * SS - (bbl[2] - bbl[0]) * 0.5 - bbl[0]
+        ly = ccy - (bbl[3] - bbl[1]) * 0.5 - bbl[1]
+        bd.text((lx, ly), label, font=f_lbl, fill=_rgba(BROWN_INK))
+
+        _BADGE6_CACHE[key] = base
+        patch_2x = base
+
+    nw = max(4, int(round((patch_2x.width / SS) * scale)))
+    nh = max(4, int(round((patch_2x.height / SS) * scale)))
+    out = patch_2x.resize((nw, nh), Image.Resampling.LANCZOS)
+    if alpha < 0.999:
+        out = _apply_alpha_scale(out, alpha)
+    canvas.alpha_composite(
+        out, dest=(int(round(center[0] - out.width * 0.5)), int(round(center[1] - out.height * 0.5)))
+    )
 
 
 def _draw_numberblocks_eq(canvas: Image.Image, center: tuple[float, float], scale: float, alpha: float) -> None:
@@ -612,11 +1132,11 @@ def _draw_numberblocks_eq(canvas: Image.Image, center: tuple[float, float], scal
     widths = [dummy.textbbox((0, 0), txt, font=font)[2] - dummy.textbbox((0, 0), txt, font=font)[0] for txt, _, _ in tokens]
     gap = 14
     total_w = sum(widths) + gap * (len(tokens) - 1)
-    x_cur = center[0] - total_w * 0.5
+    x_cur = -total_w * 0.5
     for (txt, col, ang), w in zip(tokens, widths):
         draw_sticker_text(
             canvas,
-            (x_cur + w * 0.5, center[1]),
+            (center[0] + (x_cur + w * 0.5) * scale, center[1]),
             txt,
             font=font,
             fill=col,
@@ -672,16 +1192,16 @@ def draw_scene_graphics(
         f_card = load_font("baloo", 38, weight=800)
 
         baskets = [
-            ("basket1", 318, None),
-            ("basket2", 635, 476),
-            ("basket3", 938, 786),
+            ("basket1", 318, 446, None, None),
+            ("basket2", 635, 446, 476, 446),
+            ("basket3", 906, 456, 770, 451),
         ]
-        for cue_k, bx, plus_x in baskets:
+        for cue_k, bx, by, plus_x, plus_y in baskets:
             vis, sc, al = pop_anim(t, cue_times.get(cue_k))
             if vis:
-                if plus_x is not None:
-                    draw_sticker_text(canvas, (plus_x, 428), "+", font=f_plus, fill=SUNNY, stroke_width=8, scale=sc, alpha=al)
-                _draw_medallion(canvas, bx, 428, 34, "4", BLUE, border_color=GOLD, scale=sc, alpha=al, font_size=38)
+                if plus_x is not None and plus_y is not None:
+                    draw_sticker_text(canvas, (plus_x, plus_y), "+", font=f_plus, fill=SUNNY, stroke_width=8, scale=sc, alpha=al)
+                _draw_medallion(canvas, bx, by, 34, "4", BLUE, border_color=GOLD, scale=sc, alpha=al, font_size=38)
 
         t_ask = cue_times.get("ask_sum")
         t_r12 = cue_times.get("reveal_12")
@@ -700,6 +1220,7 @@ def draw_scene_graphics(
         if t_mul is not None and t >= t_mul:
             _, sc, al = pop_anim(t, t_mul)
             bob = math.sin((t - t_mul) * 3.5) * 3.0
+            _draw_soft_glow_cloud(canvas, (960, 105 + bob), w=400, h=106, scale=sc, alpha=al)
             _draw_numberblocks_eq(canvas, (960, 105 + bob), scale=sc, alpha=al)
 
     elif vtype == "tarta":
@@ -707,21 +1228,57 @@ def draw_scene_graphics(
         t_tar = cue_times.get("tarta_reveal")
         t_p12 = cue_times.get("prod_12")
 
-        f_lbl = load_font("nunito", 23, weight=800)
-        f_val = load_font("baloo", 44, weight=800)
+        f_tag = load_font("nunito", 18, weight=800)
+        bx_c, by_c = 1030.0, 109.0
 
         if t_fac is not None and t >= t_fac and (t_tar is None or t < t_tar):
             _, sc, al = pop_anim(t, t_fac)
-            draw_pastel_card(canvas, (845, 54, 1175, 176), outline=SKY, radius=30, scale=sc, alpha=al)
-            draw_sticker_text(canvas, (1010, 88), "FACTORES:", font=f_lbl, fill=BLUE, stroke_width=0, scale=sc, alpha=al)
-            draw_sticker_text(canvas, (1010, 136), "3 y 4", font=f_val, fill=BROWN_INK, stroke_width=0, scale=sc, alpha=al)
+            draw_glossy_pill(canvas, (865, 52, 1195, 166), outline=SKY, fill=CREAM_BG, outline_width=4, radius=28, scale=sc, alpha=al)
+            tag_y = by_c + (53.0 - by_c) * sc
+            draw_glossy_pill(
+                canvas,
+                (940, 36, 1120, 70),
+                outline=BLUE,
+                fill=SKY,
+                top_fill=(110, 210, 255),
+                bot_fill=BLUE,
+                outline_width=3,
+                radius=17,
+                lip_px=4,
+                scale=sc,
+                alpha=al,
+            )
+            # Tag center scaled relative to badge center
+            tag_box_cx = bx_c
+            draw_sticker_text(canvas, (tag_box_cx, tag_y), "FACTORES", font=f_tag, fill=WHITE, stroke_width=0, scale=sc, alpha=al)
+            val_y = by_c + (116.0 - by_c) * sc
+            draw_sticker_text(canvas, (bx_c, val_y), "3 y 4", font=load_font("baloo", 48, weight=800), fill=BLUE, stroke_width=3, scale=sc, alpha=al)
+            for sx_off in (-126.0, 126.0):
+                _draw_star(draw, bx_c + sx_off * sc, val_y, 14.0 * sc, SUNNY, alpha=al, rot=t * 0.9)
 
         if t_tar is not None and t >= t_tar:
             ref_t = t_p12 if (t_p12 is not None and t >= t_p12) else t_tar
             _, sc, al = pop_anim(t, ref_t)
-            draw_pastel_card(canvas, (845, 54, 1175, 176), outline=GOLD, radius=30, scale=sc, alpha=al)
-            draw_sticker_text(canvas, (1010, 88), "PRODUCTO:", font=f_lbl, fill=GOLD, stroke_width=0, scale=sc, alpha=al)
-            draw_sticker_text(canvas, (1010, 136), "12", font=load_font("baloo", 54, weight=800), fill=CORAL, stroke_width=0, scale=sc, alpha=al)
+            draw_glossy_pill(canvas, (865, 52, 1195, 166), outline=GOLD, fill=CREAM_BG, outline_width=4, radius=28, scale=sc, alpha=al)
+            tag_y = by_c + (53.0 - by_c) * sc
+            draw_glossy_pill(
+                canvas,
+                (940, 36, 1120, 70),
+                outline=CORAL,
+                fill=GOLD,
+                top_fill=SUNNY,
+                bot_fill=GOLD,
+                outline_width=3,
+                radius=17,
+                lip_px=4,
+                scale=sc,
+                alpha=al,
+            )
+            draw_sticker_text(canvas, (bx_c, tag_y), "PRODUCTO", font=f_tag, fill=WHITE, stroke_width=0, scale=sc, alpha=al)
+            val_y = by_c + (116.0 - by_c) * sc
+            draw_sticker_text(canvas, (bx_c, val_y), "12", font=load_font("baloo", 56, weight=800), fill=CORAL, stroke_width=3, scale=sc, alpha=al)
+            for sx_off in (-118.0, 118.0):
+                _draw_star(draw, bx_c + sx_off * sc, val_y, 15.0 * sc, SUNNY, alpha=al, rot=t * 1.1)
 
     elif vtype == "sixseven":
         beat_hz = 116.0 / 60.0
@@ -729,7 +1286,7 @@ def draw_scene_graphics(
         f_cube = load_font("baloo", 52, weight=800)
         f_q = load_font("baloo", 74, weight=800)
         f_eq = load_font("baloo", 62, weight=800)
-        f_top = load_font("baloo", 40, weight=800)
+        f_top = load_font("baloo", 35, weight=800)
 
         cubes = [
             ("cube_20_1", (248, 245), "20", BLUE, -4.0),
@@ -759,45 +1316,88 @@ def draw_scene_graphics(
         if t_grp is not None and t >= t_grp:
             if t_fin is not None and t >= t_fin:
                 _, sc, al = pop_anim(t, t_fin)
-                draw_pastel_card(canvas, (430, 32, 850, 116), outline=PINK, radius=30, scale=sc, alpha=al)
-                draw_sticker_text(canvas, (640, 74), "3 × 20 + 7 = 67!", font=f_top, fill=PINK, stroke_width=0, scale=sc, alpha=al)
+                draw_glossy_pill(canvas, (440, 26, 840, 94), outline=PINK, fill=CREAM_BG, outline_width=4, radius=34, scale=sc, alpha=al)
+                _draw_colored_tokens(
+                    canvas,
+                    (640, 60),
+                    [("3 × 20", BLUE), ("+ 7", GOLD), ("= 67!", PINK)],
+                    font=f_top,
+                    gap=12,
+                    stroke_width=0,
+                    scale=sc,
+                    alpha=al,
+                )
             else:
                 _, sc, al = pop_anim(t, t_grp)
-                draw_pastel_card(canvas, (455, 32, 825, 116), outline=BLUE, radius=30, scale=sc, alpha=al)
-                draw_sticker_text(canvas, (640, 74), "3 × 20 = 60", font=f_top, fill=BLUE, stroke_width=0, scale=sc, alpha=al)
+                draw_glossy_pill(canvas, (485, 26, 795, 94), outline=BLUE, fill=CREAM_BG, outline_width=4, radius=34, scale=sc, alpha=al)
+                _draw_colored_tokens(
+                    canvas,
+                    (640, 60),
+                    [("3 × 20", BLUE), ("= 60", SKY)],
+                    font=f_top,
+                    gap=12,
+                    stroke_width=0,
+                    scale=sc,
+                    alpha=al,
+                )
 
     elif vtype == "rana":
         t_dob = cue_times.get("doble")
         t_hand = cue_times.get("hand_show")
         t_j5 = cue_times.get("jump_5")
-        t_j10 = cue_times.get("jump_10")
         t_j15 = cue_times.get("jump_15")
 
         if t_dob is not None and t >= t_dob and (t_hand is None or t < t_hand):
             _, sc, al = pop_anim(t, t_dob)
-            draw_pastel_card(canvas, (65, 42, 465, 168), outline=GREEN, radius=30, scale=sc, alpha=al)
-            draw_sticker_text(canvas, (265, 82), "× 2 = DOBLE", font=load_font("baloo", 34, weight=800), fill=GREEN, stroke_width=0, scale=sc, alpha=al)
-            draw_sticker_text(canvas, (265, 130), "2 + 2 = 4", font=load_font("baloo", 36, weight=800), fill=BROWN_INK, stroke_width=0, scale=sc, alpha=al)
+            draw_glossy_pill(canvas, (65, 42, 435, 158), outline=GREEN, fill=CREAM_BG, outline_width=4, radius=28, scale=sc, alpha=al)
+            draw_sticker_text(canvas, (250, 100 + (78 - 100) * sc), "× 2 = DOBLE", font=load_font("baloo", 32, weight=800), fill=GREEN, stroke_width=0, scale=sc, alpha=al)
+            draw_sticker_text(canvas, (250, 100 + (126 - 100) * sc), "2 + 2 = 4", font=load_font("baloo", 34, weight=800), fill=BROWN_INK, stroke_width=0, scale=sc, alpha=al)
 
         if t_j5 is not None and t >= t_j5:
             _, card_sc, card_al = pop_anim(t, t_j5)
-            draw_pastel_card(canvas, (760, 38, 1240, 215), outline=GREEN, radius=30, scale=card_sc, alpha=card_al)
-            f_hdr = load_font("baloo", 25, weight=800)
-            hdr_txt = "3 × 5 = 15!" if (t_j15 is not None and t >= t_j15) else "× 5 · Dedos de la mano"
-            hdr_col = CORAL if (t_j15 is not None and t >= t_j15) else GREEN
-            draw_sticker_text(canvas, (1000, 64), hdr_txt, font=f_hdr, fill=hdr_col, stroke_width=0, scale=card_sc, alpha=card_al)
+            bx_c, by_c = 990.0, 123.0
+            draw_glossy_pill(canvas, (735, 42, 1245, 204), outline=GREEN, fill=CREAM_BG, outline_width=4, radius=28, scale=card_sc, alpha=card_al)
 
-            # Arcos em y=95..140 e medalhões em y=152 (x = 845, 1000, 1155)
+            is_15 = t_j15 is not None and t >= t_j15
+            hdr_txt = "3 × 5 = 15!" if is_15 else "× 5 · Dedos de la mano"
+            hdr_col = CORAL if is_15 else GREEN
+            hdr_top = (255, 128, 128) if is_15 else (95, 225, 140)
+            draw_glossy_pill(
+                canvas,
+                (820, 25, 1160, 59),
+                outline=hdr_col,
+                fill=hdr_col,
+                top_fill=hdr_top,
+                bot_fill=hdr_col,
+                outline_width=3,
+                radius=17,
+                lip_px=4,
+                scale=card_sc,
+                alpha=card_al,
+            )
+            tag_y = by_c + (42.0 - by_c) * card_sc
+            draw_sticker_text(canvas, (bx_c, tag_y), hdr_txt, font=load_font("nunito", 19, weight=800), fill=WHITE, stroke_width=0, scale=card_sc, alpha=card_al)
+
+            # Ponto inicial 0 em (778, 156) e arcos suaves em 2x (arcos primeiro, medalhões por cima)
+            p0_x = bx_c + (778.0 - bx_c) * card_sc
+            p_y = by_c + (156.0 - by_c) * card_sc
+
             steps = [
-                ("jump_5", 790, 845, "5", BLUE, GOLD),
-                ("jump_10", 845, 1000, "10", BLUE, GOLD),
-                ("jump_15", 1000, 1155, "15", CORAL, PINK),
+                ("jump_5", 778.0, 885.0, "5", BLUE, GOLD, 23, 27),
+                ("jump_10", 885.0, 1015.0, "10", BLUE, GOLD, 23, 27),
+                ("jump_15", 1015.0, 1155.0, "15", CORAL, PINK, 30, 34),
             ]
-            for ck, ax0, ax1, lbl, tcol, bcol in steps:
-                vis, sc, al = pop_anim(t, cue_times.get(ck))
+            step_states = [(ck, ax0, ax1, lbl, tcol, bcol, mr, mfs, *pop_anim(t, cue_times.get(ck))) for ck, ax0, ax1, lbl, tcol, bcol, mr, mfs in steps]
+            for ck, ax0, ax1, lbl, tcol, bcol, mr, mfs, vis, sc, al in step_states:
                 if vis:
-                    draw.arc([ax0, 95, ax1, 165], start=180, end=360, fill=_rgba(GREEN, al), width=5)
-                    _draw_medallion(canvas, ax1, 152, 24, lbl, tcol, border_color=bcol, scale=sc, alpha=al, font_size=28)
+                    sx0 = bx_c + (ax0 - bx_c) * card_sc
+                    sx1 = bx_c + (ax1 - bx_c) * card_sc
+                    _draw_smooth_jump_arc(canvas, sx0, sx1, p_y, 50.0, GREEN, scale=sc * card_sc, alpha=al)
+            _draw_medallion(canvas, p0_x, p_y, 17, "0", BROWN_INK, border_color=GREEN, scale=card_sc, alpha=card_al, font_size=21)
+            for ck, ax0, ax1, lbl, tcol, bcol, mr, mfs, vis, sc, al in step_states:
+                if vis:
+                    sx1 = bx_c + (ax1 - bx_c) * card_sc
+                    _draw_medallion(canvas, sx1, p_y, mr, lbl, tcol, border_color=bcol, scale=sc * card_sc, alpha=al, font_size=mfs)
 
     elif vtype == "outro":
         t_cel = cue_times.get("celebrate", 0.0)
@@ -824,19 +1424,17 @@ def draw_scene_graphics(
             col = confetti_cols[i % len(confetti_cols)]
             draw.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=_rgba(col, 0.85))
 
-        # 4 mini-adesivos nas laterais (140, 230/340) e (1140, 230/340)
+        # 4 badges 3D glossy compactos com círculo colorido numerado à esquerda
         stickers = [
-            (140, 230, "1. Cestas 3×4", CORAL, 0.35),
-            (140, 340, "2. Tarta = 12", GOLD, 0.65),
-            (1140, 230, "3. Canción 67", PINK, 0.95),
-            (1140, 340, "4. Rana × 5", GREEN, 1.25),
+            (136, 232, "1", "Cestas 3×4", CORAL, 0.35),
+            (136, 336, "2", "Tarta = 12", GOLD, 0.65),
+            (1144, 232, "3", "Canción 67", PINK, 0.95),
+            (1144, 336, "4", "Rana × 5", GREEN, 1.25),
         ]
-        f_mini = load_font("baloo", 23, weight=800)
-        for sx, sy, lbl, col, delay in stickers:
+        for sx, sy, num, lbl, col, delay in stickers:
             v, msc, mal = pop_anim(t, t_cel + delay)
             if v:
-                draw_pastel_card(canvas, (sx - 108, sy - 34, sx + 108, sy + 34), outline=col, radius=24, scale=msc, alpha=mal)
-                draw_sticker_text(canvas, (sx, sy), lbl, font=f_mini, fill=col, stroke_width=0, scale=msc, alpha=mal)
+                _draw_outro_badge(canvas, (sx, sy), num, lbl, col, scale=msc, alpha=mal)
 
 
 def _prep_ken_burns_source(img_path: Path) -> Image.Image:

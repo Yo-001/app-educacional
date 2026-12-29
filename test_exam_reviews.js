@@ -41,7 +41,7 @@ assert(examRevPos > revStart && examRevPos < tiendaStart, "examReviews deve esta
 for (const oldId of ["btnRev1", "btnRev2", "revHint", "rev2Hint"]) {
   assert(!html.includes(oldId), `${oldId} não deve existir mais em index.html`);
 }
-const script = html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/i)[1];
+const script = html.match(/<script(?![^>]*\bsrc\s*=)(?:\s[^>]*)?>([\s\S]*?)<\/script>/i)[1];
 const start = script.indexOf("function paintPapel(");
 const end = script.indexOf("function startDeck(");
 assert(start !== -1 && end !== -1, "Funções não encontradas em index.html");

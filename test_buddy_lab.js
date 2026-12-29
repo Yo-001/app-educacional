@@ -26,7 +26,7 @@ const testeHtml = fs.readFileSync(TESTE_PATH, "utf8");
 const labJsCode = fs.readFileSync(LAB_JS_PATH, "utf8");
 
 function extractScripts(html) {
-  return [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+  return [...html.matchAll(/<script(?![^>]*\bsrc\s*=)(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
 }
 
 // 1. Validar sintaxe de lab/buddy-lab.js, sw.js, <script> de index.html e teste-buddy.html
@@ -53,8 +53,8 @@ try {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }
 
-// Validar sw.js v13 e bypass para /lab/ e /teste-buddy.html
-assert(/CACHE_NAME\s*=\s*["']estudo-pwa-v13["']/.test(swCode), "sw.js deve usar CACHE_NAME = 'estudo-pwa-v13'");
+// Validar sw.js v14 e bypass para /lab/ e /teste-buddy.html
+assert(/CACHE_NAME\s*=\s*["']estudo-pwa-v14["']/.test(swCode), "sw.js deve usar CACHE_NAME = 'estudo-pwa-v14'");
 assert(swCode.includes('url.pathname.includes("/lab/")'), "sw.js deve ignorar /lab/");
 assert(swCode.includes('url.pathname.endsWith("/teste-buddy.html")'), "sw.js deve ignorar /teste-buddy.html");
 

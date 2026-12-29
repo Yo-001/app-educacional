@@ -8,17 +8,17 @@ Toda tarefa `feito` registra o commit. Prioridade: `P0` (destrava o produto) →
 | ID | Tarefa | Pri | Dono | Estado | Evidência |
 |---|---|---|---|---|---|
 | PRC-01 | Mía promovida a tutora falante; Gatuno vira mascote (sem fala) | P0 | Peter → hermes | feito | `a5c48a9` — `index.html` (LINES, `Mia.tutor/cheer`, `catCheer`, `addMsg`, textos) + screenshots `História do app/2026-11-18-mia-tutora-*.png`; prova: exercício aberto → `#mia.tutor` + `body.mia-tutor`, resposta certa +10, «Siguiente» manual, console limpo |
-| PRC-02 | Máquina de estados da Mía (idle/talking/cheer/wait), entrada em cena, reduced-motion, tap→chat contextual | P1 | — | planejado | — |
-| PRC-03 | Voz única de princesa no backend (`/tts` com voz fixa), prefetch das falas da lição, barge-in | P1 | — | planejado | — |
+| PRC-02 | Máquina de estados da Mía (idle/talking/cheer/wait), entrada em cena, reduced-motion, tap→chat contextual | P1 | — | feito | `index.html` (`Mia.setState/getState`, `.mia-recede`, `prefers-reduced-motion`, `#miaTap`) + `test_mia_states.js` |
+| PRC-03 | Voz única de princesa no backend (`/tts` com voz fixa), prefetch das falas da lição, barge-in | P1 | — | feito | atualização de voz OmniVoice em `EM-CURSO.md` |
 
 ## Frente Níveis (PLANO-NIVEIS.md)
 
 | ID | Tarefa | Pri | Dono | Estado | Evidência |
 |---|---|---|---|---|---|
-| NIV-00 | Mapa do conteúdo atual (matérias, origem dos exercícios, pools, o que vira lição) | P0 | Homem-Formiga | em processo | — |
-| NIV-01 | `content/curriculum.json` piloto + loader + validador | P0 | — | planejado | depende de NIV-00 |
-| NIV-02 | Trilha de unidades + desbloqueio ≥80% + `levelLine` lendo progresso real | P0 | — | planejado | depende de NIV-01 |
-| NIV-03 | Log append-only + SRS (1/3/7/21) + fila "repaso" | P1 | — | planejado | depende de NIV-02 |
+| NIV-00 | Mapa do conteúdo atual (matérias, origem dos exercícios, pools, o que vira lição) | P0 | Homem-Formiga | feito | `docs/CONTEUDO-MAPA.md` |
+| NIV-01 | `content/curriculum.json` piloto + loader + validador | P0 | — | feito | `content/curriculum.json`, `js/curriculum.js`, `scripts/validar-curriculum.js`, `test_curriculum.js` |
+| NIV-02 | Trilha de unidades + desbloqueio ≥80% + `levelLine` lendo progresso real | P0 | — | feito | `index.html` (`renderCurriculumTrail`, `startCurriculumLesson`, `renderWallet`), `sw.js` (`estudo-pwa-v14`), `test_curriculum.js` |
+| NIV-03 | Log append-only + SRS (1/3/7/21) + fila "repaso" | P1 | — | feito | `index.html` (`state.curLog`, `renderSrsDueBanner`, `registerResult`, `nextInDeck`), `js/curriculum.js`, `test_curriculum.js` |
 
 ## Herdado do registro mestre (P0 antigo, ainda aberto)
 
@@ -26,10 +26,10 @@ Toda tarefa `feito` registra o commit. Prioridade: `P0` (destrava o produto) →
 |---|---|---|---|---|
 | OSA-01 | Barra de progresso por OCR do caderno | P1 | — | bloqueado (token Google revogado) |
 | OSA-02 | Consolidador do guidebook por lição | P1 | — | planejado |
-| OSA-03 | Relatório do pai (semanal) | P2 | — | planejado |
+| OSA-03 | Relatório do pai (semanal) | P2 | — | feito (coberto pelo boletim semanal de `PAI-01`) |
 | OSA-04 | Cota de IA no servidor (anti-abuso do `/exam`) | P1 | hermes | feito (bc43200) — ver `docs/OSA-04-EXAM-RATE-LIMIT.md` |
-| OSA-05 | Testes automatizados de estado (save/restore, double-click, interleave) | P1 | — | planejado |
-| OSA-06 | Lint/bundle de `android/app/src/main/assets/public/` fora do build web | P2 | — | planejado |
+| OSA-05 | Testes automatizados de estado (save/restore, double-click, interleave) | P1 | — | feito (`test_state_safety.js`) |
+| OSA-06 | Lint/bundle de `android/app/src/main/assets/public/` fora do build web | P2 | — | descartado (Capacitor `android/` removido em favor de Godot 4 `godot-app/`, `DEC-019`) |
 
 ## Frente Vídeo Explicativo
 

@@ -15,7 +15,7 @@ const SW_PATH = path.join(ROOT, "sw.js");
 const html = fs.readFileSync(INDEX_PATH, "utf8");
 
 // 1. Validar sintaxe de sw.js (se existir) e blocos <script> de index.html com `node --check`
-const scriptBlocks = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+const scriptBlocks = [...html.matchAll(/<script(?![^>]*\bsrc\s*=)(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
 assert(scriptBlocks.length >= 1, "Nenhum bloco <script> encontrado em index.html");
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "app-edu-pwa-check-"));
