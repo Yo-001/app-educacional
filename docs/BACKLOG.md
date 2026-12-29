@@ -37,6 +37,7 @@ Toda tarefa `feito` registra o commit. Prioridade: `P0` (destrava o produto) →
 |---|---|---|---|---|---|
 | VID-01 | Vídeo explicativo da Mía sobre erros da última sessão + pop-up/banner + mini-quiz de fixação + teste comparativo Opções 1/2/3 | P1 | — | feito | `POST /explain` + estúdio animado em `index.html` + mini-quiz + scripts de teste em `teste-videos/` |
 | VID-02 | Upgrade adicional de poses/clipes da Mía apresentadora: gerar 2-3 clipes curtos extras transparentes VP9 alpha (apontando para a lousa, pensando, comemorando) com custo único ~$0,50 e zero custo recorrente; aplicar somente após validação/decisão do teste dos vídeos Opções 1/2/3 | P2 | — | planejado | depende da validação do teste Opções 1/2/3 (`VID-01`) |
+| VID-04 | Piloto `mat-mult` v4 + 5 vídeos restantes publicados no GCS e ativos em Web/Android | P1 | — | feito | `content/proximos-temas.json`, `godot-app/assets/content/proximos-temas.json`, `test_intro_tab.js`, `test_video_proxy.py` (4/4), `SMOKE GOD-04: PASS` |
 
 ## Frente Tutora & Pais (PLANO-TUTORA-PAIS.md)
 
@@ -56,6 +57,7 @@ Toda tarefa `feito` registra o commit. Prioridade: `P0` (destrava o produto) →
 | GOD-02 | Chat ao vivo estilo Buddy.ai: microfone/STT Android + 5 padrões (anti-trava, 2 cartões, bateria 6 blocos, trio com Gatuno, High Five + falas-ponte) | P1 | — | feito | `godot-app/` (`AudioManager.gd`, `SttBridge.gd`, `ChatSessionController.gd`, `GatunoCharacter.gd`, `Main.tscn`, `Main.gd`, `SmokeTest.gd`), `Godot_v4.8-stable_win64_console.exe --headless --audio-driver Dummy res://tests/SmokeTest.tscn` → `SMOKE GOD-02: PASS` (teste real de microfone/STT no hardware Android ocorre no APK Xiaomi em `GOD-04`) |
 | GOD-03 | Exercícios (`ejercicios-libro.json`, `revisoes-provas.json`), SRS `1/3/7/21`, câmera/galeria `/ocr` e `/exam`, moedas/estrelas | P1 | — | feito | `godot-app/` (`ApiClient.gd`, `ProgressStore.gd`, `ExerciseBank.gd`, `PracticeController.gd`, `Main.tscn`, `Main.gd`, `SmokeTest.gd`), `Godot_v4.8-stable_win64_console.exe --headless --audio-driver Dummy res://tests/SmokeTest.tscn` → `SMOKE GOD-03: PASS` |
 | GOD-04 | Sync `FAM-XXXX-XXXX` (área dos pais na Web `?familia=...`), exportação de APK assinado e teste real no Xiaomi com a Maitê | P1 | — | feito (APK gerado; teste no Xiaomi pendente) | `godot-app/` (`FamilySyncManager.gd`, `mia_3d.glb`, `gatuno_3d.glb`, `build/mia-y-gatuno.apk`), `SMOKE GOD-04: PASS` |
+| GOD-10 | Caminho B — roupas/acessórios 3D reais em `MiaCharacter.gd` e `GatunoCharacter.gd` + `MiaDressMat` | P1 | — | feito | `godot-app/scripts/MiaCharacter.gd`, `godot-app/scripts/GatunoCharacter.gd`, `godot-app/build/mia-y-gatuno.apk`, `SMOKE GOD-04: PASS` |
 
 ## Regras de dono
 

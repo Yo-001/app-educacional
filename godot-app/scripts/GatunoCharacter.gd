@@ -52,6 +52,15 @@ var _food_hovering: bool = false
 var _is_eating: bool = false
 var _had_procedural_bones: bool = false
 
+var _chest_anchor: Node3D
+var _head_anchor: Node3D
+var _paw_l_anchor: Node3D
+var _paw_r_anchor: Node3D
+var _slot_nodes: Dictionary = {}
+var _active_accessories: Dictionary = {}
+var _pending_worn: Dictionary = {}
+var _has_pending_worn: bool = false
+
 
 class _GroundShadow extends Control:
 	func _draw() -> void:
@@ -154,6 +163,10 @@ func _ensure_3d_stage() -> void:
 			_anim_player = _find_animation_player(_model_root)
 			_cache_bones()
 			_configure_animations()
+			_setup_wear_anchors()
+			if _has_pending_worn:
+				_has_pending_worn = false
+				apply_worn(_pending_worn)
 
 
 func _find_skeleton(node: Node) -> Skeleton3D:
@@ -245,6 +258,321 @@ func get_bone_count() -> int:
 
 func get_animation_player() -> AnimationPlayer:
 	return _anim_player
+
+
+func get_active_3d_accessories() -> Dictionary:
+	return _active_accessories.duplicate()
+
+
+func apply_worn(worn: Dictionary) -> void:
+	if _model_root == null:
+		_pending_worn = worn.duplicate(true)
+		_has_pending_worn = true
+		return
+	_setup_wear_anchors()
+	_apply_outfit_slot(str(worn.get("gatuno_outfit", "")).strip_edges())
+	_apply_acc_slot(str(worn.get("gatuno_acc", "")).strip_edges())
+	_apply_shoes_slot(str(worn.get("gatuno_shoes", "")).strip_edges())
+
+
+func _make_bone_or_fallback(bone_name: String, fallback_pos: Vector3, node_prefix: String) -> Node3D:
+	if _skeleton != null and _skeleton.find_bone(bone_name) >= 0:
+		var ba := BoneAttachment3D.new()
+		ba.name = node_prefix + "_Bone"
+		ba.bone_name = bone_name
+		_skeleton.add_child(ba)
+		return ba
+	var fb := Node3D.new()
+	fb.name = node_prefix + "_Fallback"
+	fb.position = fallback_pos
+	_model_root.add_child(fb)
+	return fb
+
+
+func _setup_wear_anchors() -> void:
+	if _model_root == null or not _slot_nodes.is_empty():
+		return
+	_chest_anchor = _make_bone_or_fallback("chest", Vector3(0.0, 0.52, 0.02), "WearChest")
+	_head_anchor = _make_bone_or_fallback("head", Vector3(0.0, 0.82, 0.06), "WearHead")
+	_paw_l_anchor = _make_bone_or_fallback("paw_L", Vector3(0.12, 0.12, 0.16), "WearPawL")
+	_paw_r_anchor = _make_bone_or_fallback("paw_R", Vector3(-0.12, 0.12, 0.16), "WearPawR")
+
+	var outfit_chest := Node3D.new()
+	outfit_chest.name = "Slot_gatuno_outfit_chest"
+	_chest_anchor.add_child(outfit_chest)
+	_slot_nodes["gatuno_outfit_chest"] = outfit_chest
+
+	var outfit_head := Node3D.new()
+	outfit_head.name = "Slot_gatuno_outfit_head"
+	_head_anchor.add_child(outfit_head)
+	_slot_nodes["gatuno_outfit_head"] = outfit_head
+
+	var acc_node := Node3D.new()
+	acc_node.name = "Slot_gatuno_acc"
+	_chest_anchor.add_child(acc_node)
+	_slot_nodes["gatuno_acc"] = acc_node
+
+	var shoe_l := Node3D.new()
+	shoe_l.name = "Slot_gatuno_shoe_L"
+	shoe_l.position = Vector3(0.0, -0.072, 0.015)
+	_paw_l_anchor.add_child(shoe_l)
+	_slot_nodes["gatuno_shoe_L"] = shoe_l
+
+	var shoe_r := Node3D.new()
+	shoe_r.name = "Slot_gatuno_shoe_R"
+	shoe_r.position = Vector3(0.0, -0.072, 0.015)
+	_paw_r_anchor.add_child(shoe_r)
+	_slot_nodes["gatuno_shoe_R"] = shoe_r
+
+
+func _clear_slot_node(key: String) -> Node3D:
+	var n := _slot_nodes.get(key) as Node3D
+	if n == null:
+		return null
+	for ch in n.get_children():
+		ch.queue_free()
+	return n
+
+
+func _make_glossy_mat(col: Color, metallic: float = 0.08, roughness: float = 0.22, alpha: float = 1.0) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(col.r, col.g, col.b, alpha)
+	mat.metallic = metallic
+	mat.roughness = roughness
+	if alpha < 0.99:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	return mat
+
+
+func _add_part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3 = Vector3.ZERO, rot_deg: Vector3 = Vector3.ZERO, scl: Vector3 = Vector3.ONE) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation_degrees = rot_deg
+	mi.scale = scl
+	parent.add_child(mi)
+	return mi
+
+
+func _build_cape(chest_root: Node3D, cape_col: Color, trim_col: Color) -> void:
+	var cape_m := _make_glossy_mat(cape_col, 0.05, 0.32)
+	var trim_m := _make_glossy_mat(trim_col, 0.25, 0.24)
+	var gold_m := _make_glossy_mat(Color("#fbbf24"), 0.72, 0.18)
+
+	var back := CylinderMesh.new()
+	back.top_radius = 0.155
+	back.bottom_radius = 0.255
+	back.height = 0.38
+	_add_part(chest_root, back, cape_m, Vector3(0.0, -0.14, -0.135), Vector3(16.0, 0.0, 0.0), Vector3(1.12, 1.0, 0.55))
+
+	var collar := TorusMesh.new()
+	collar.inner_radius = 0.115
+	collar.outer_radius = 0.155
+	_add_part(chest_root, collar, trim_m, Vector3(0.0, 0.075, 0.005), Vector3(12.0, 0.0, 0.0))
+
+	var clasp := SphereMesh.new()
+	clasp.radius = 0.026
+	clasp.height = 0.036
+	_add_part(chest_root, clasp, gold_m, Vector3(0.0, 0.065, 0.155))
+
+
+func _apply_outfit_slot(item_id: String) -> void:
+	var chest_root := _clear_slot_node("gatuno_outfit_chest")
+	var head_root := _clear_slot_node("gatuno_outfit_head")
+	if chest_root == null or item_id.is_empty():
+		_active_accessories.erase("gatuno_outfit")
+		return
+
+	var built := true
+	match item_id:
+		"pet_lazo": # Pajarita Gatuno
+			var bow_m := _make_glossy_mat(Color("#e11d48"), 0.08, 0.20)
+			var strap_m := _make_glossy_mat(Color("#be123c"), 0.05, 0.28)
+			var collar := TorusMesh.new()
+			collar.inner_radius = 0.115
+			collar.outer_radius = 0.138
+			_add_part(chest_root, collar, strap_m, Vector3(0.0, 0.08, 0.01), Vector3(10.0, 0.0, 0.0))
+			for sx: float in [-1.0, 1.0]:
+				var wing := CylinderMesh.new()
+				wing.top_radius = 0.014
+				wing.bottom_radius = 0.042
+				wing.height = 0.068
+				_add_part(chest_root, wing, bow_m, Vector3(sx * 0.044, 0.072, 0.152), Vector3(0.0, 0.0, sx * 90.0), Vector3(1.0, 1.0, 0.45))
+			var knot := SphereMesh.new()
+			knot.radius = 0.022
+			knot.height = 0.036
+			_add_part(chest_root, knot, bow_m, Vector3(0.0, 0.072, 0.158))
+		"pet_casaco_azul": # Chaquetita azul Gatuno
+			var coat_m := _make_glossy_mat(Color("#2563eb"), 0.05, 0.30)
+			var trim_m := _make_glossy_mat(Color("#93c5fd"), 0.08, 0.25)
+			var btn_m := _make_glossy_mat(Color("#fbbf24"), 0.65, 0.20)
+			var body := CylinderMesh.new()
+			body.top_radius = 0.152
+			body.bottom_radius = 0.195
+			body.height = 0.28
+			_add_part(chest_root, body, coat_m, Vector3(0.0, -0.07, -0.025), Vector3.ZERO, Vector3(1.05, 1.0, 0.96))
+			for sx: float in [-1.0, 1.0]:
+				var lapel := BoxMesh.new()
+				lapel.size = Vector3(0.075, 0.24, 0.065)
+				_add_part(chest_root, lapel, coat_m, Vector3(sx * 0.095, -0.06, 0.115), Vector3(6.0, sx * -18.0, 0.0))
+				var btn := SphereMesh.new()
+				btn.radius = 0.014
+				btn.height = 0.020
+				_add_part(chest_root, btn, btn_m, Vector3(sx * 0.075, 0.01, 0.152))
+				_add_part(chest_root, btn, btn_m, Vector3(sx * 0.082, -0.08, 0.165))
+			var collar := TorusMesh.new()
+			collar.inner_radius = 0.120
+			collar.outer_radius = 0.152
+			_add_part(chest_root, collar, trim_m, Vector3(0.0, 0.075, 0.005), Vector3(10.0, 0.0, 0.0))
+		"pet_capa_real": # Capa real Gatuno RARO
+			_build_cape(chest_root, Color("#dc2626"), Color("#f8fafc"))
+		"pet_principe": # Traje príncipe Gatuno RARO (capa + mini coroa)
+			_build_cape(chest_root, Color("#4f46e5"), Color("#fde047"))
+			if head_root != null:
+				var gold_m := _make_glossy_mat(Color("#fbbf24"), 0.75, 0.16)
+				var ruby_m := _make_glossy_mat(Color("#ef4444"), 0.15, 0.08)
+				var ring := CylinderMesh.new()
+				ring.top_radius = 0.078
+				ring.bottom_radius = 0.070
+				ring.height = 0.042
+				_add_part(head_root, ring, gold_m, Vector3(0.0, 0.235, 0.015))
+				for i in range(5):
+					var ang := float(i) * TAU / 5.0
+					var px := sin(ang) * 0.072
+					var pz := 0.015 + cos(ang) * 0.072
+					var peak := CylinderMesh.new()
+					peak.top_radius = 0.004
+					peak.bottom_radius = 0.020
+					peak.height = 0.055
+					_add_part(head_root, peak, gold_m, Vector3(px, 0.278, pz))
+				var gem := SphereMesh.new()
+				gem.radius = 0.015
+				gem.height = 0.024
+				_add_part(head_root, gem, ruby_m, Vector3(0.0, 0.242, 0.088))
+		_:
+			built = false
+
+	if built:
+		_active_accessories["gatuno_outfit"] = item_id
+	else:
+		_active_accessories.erase("gatuno_outfit")
+
+
+func _apply_acc_slot(item_id: String) -> void:
+	var root := _clear_slot_node("gatuno_acc")
+	if root == null or item_id.is_empty():
+		_active_accessories.erase("gatuno_acc")
+		return
+
+	if item_id == "acc11": # Pececito Gatuno
+		var fish_m := _make_glossy_mat(Color("#38bdf8"), 0.18, 0.14)
+		var fin_m := _make_glossy_mat(Color("#f59e0b"), 0.12, 0.20)
+		var eye_m := _make_glossy_mat(Color("#0f172a"), 0.10, 0.06)
+		var fish_holder := Node3D.new()
+		fish_holder.position = Vector3(0.195, 0.055, 0.145)
+		fish_holder.rotation_degrees = Vector3(-10.0, -28.0, 18.0)
+		root.add_child(fish_holder)
+		var body := SphereMesh.new()
+		body.radius = 0.044
+		body.height = 0.088
+		_add_part(fish_holder, body, fish_m, Vector3.ZERO, Vector3.ZERO, Vector3(1.25, 0.85, 0.55))
+		var tail := CylinderMesh.new()
+		tail.top_radius = 0.004
+		tail.bottom_radius = 0.036
+		tail.height = 0.048
+		_add_part(fish_holder, tail, fin_m, Vector3(0.065, 0.0, 0.0), Vector3(0.0, 0.0, 90.0), Vector3(1.0, 1.0, 0.35))
+		var dorsal := CylinderMesh.new()
+		dorsal.top_radius = 0.004
+		dorsal.bottom_radius = 0.022
+		dorsal.height = 0.028
+		_add_part(fish_holder, dorsal, fin_m, Vector3(0.005, 0.040, 0.0), Vector3(0.0, 0.0, -15.0), Vector3(1.0, 1.0, 0.35))
+		var eye := SphereMesh.new()
+		eye.radius = 0.009
+		eye.height = 0.018
+		_add_part(fish_holder, eye, eye_m, Vector3(-0.030, 0.010, 0.020))
+		_active_accessories["gatuno_acc"] = item_id
+	else:
+		_active_accessories.erase("gatuno_acc")
+
+
+func _apply_shoes_slot(item_id: String) -> void:
+	var root_l := _clear_slot_node("gatuno_shoe_L")
+	var root_r := _clear_slot_node("gatuno_shoe_R")
+	if root_l == null or root_r == null or item_id.is_empty():
+		_active_accessories.erase("gatuno_shoes")
+		return
+
+	var main_col := Color("#ef4444")
+	var trim_col := Color("#f8fafc")
+	var sole_col := Color("#f8fafc")
+	var is_boot := false
+	var is_ballet := false
+	var built := true
+
+	match item_id:
+		"pet_shoe_tenis":
+			main_col = Color("#ef4444")
+			trim_col = Color("#f8fafc")
+			sole_col = Color("#f8fafc")
+		"pet_shoe_bailarina":
+			main_col = Color("#f472b6")
+			trim_col = Color("#db2777")
+			sole_col = Color("#fbcfe8")
+			is_ballet = true
+		"pet_shoe_botas":
+			main_col = Color("#b45309")
+			trim_col = Color("#fef3c7")
+			sole_col = Color("#292524")
+			is_boot = true
+		_:
+			built = false
+
+	if not built:
+		_active_accessories.erase("gatuno_shoes")
+		return
+
+	var shoe_m := _make_glossy_mat(main_col, 0.08, 0.22)
+	var trim_m := _make_glossy_mat(trim_col, 0.05, 0.28)
+	var sole_m := _make_glossy_mat(sole_col, 0.04, 0.35)
+
+	for root: Node3D in [root_l, root_r]:
+		var upper := SphereMesh.new()
+		upper.radius = 0.072
+		upper.height = 0.095
+		_add_part(root, upper, shoe_m, Vector3(0.0, 0.004, 0.006), Vector3.ZERO, Vector3(1.04, 0.62, 1.24))
+
+		var sole := CylinderMesh.new()
+		sole.top_radius = 0.074
+		sole.bottom_radius = 0.076
+		sole.height = 0.018
+		_add_part(root, sole, sole_m, Vector3(0.0, -0.038, 0.006), Vector3.ZERO, Vector3(1.04, 1.0, 1.22))
+
+		if is_boot:
+			var shaft := CylinderMesh.new()
+			shaft.top_radius = 0.064
+			shaft.bottom_radius = 0.062
+			shaft.height = 0.115
+			_add_part(root, shaft, shoe_m, Vector3(0.0, 0.058, -0.014))
+			var cuff := TorusMesh.new()
+			cuff.inner_radius = 0.048
+			cuff.outer_radius = 0.068
+			_add_part(root, cuff, trim_m, Vector3(0.0, 0.114, -0.014))
+		elif is_ballet:
+			var ribbon := TorusMesh.new()
+			ribbon.inner_radius = 0.046
+			ribbon.outer_radius = 0.060
+			_add_part(root, ribbon, trim_m, Vector3(0.0, 0.048, -0.012))
+		else:
+			var toe := SphereMesh.new()
+			toe.radius = 0.048
+			toe.height = 0.064
+			_add_part(root, toe, trim_m, Vector3(0.0, -0.004, 0.062), Vector3.ZERO, Vector3(1.12, 0.72, 0.75))
+			var lace := BoxMesh.new()
+			lace.size = Vector3(0.046, 0.014, 0.045)
+			_add_part(root, lace, trim_m, Vector3(0.0, 0.044, 0.018), Vector3(18.0, 0.0, 0.0))
+
+	_active_accessories["gatuno_shoes"] = item_id
 
 
 func set_state(new_state: State) -> void:

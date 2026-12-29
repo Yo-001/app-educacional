@@ -1,6 +1,7 @@
 [
   {
     "id": "soc-s3",
+    "video_id": "soc-s3",
     "subject": "soc",
     "materia": "Ciencias Sociais",
     "em": "🗺️",
@@ -153,6 +154,7 @@
   },
   {
     "id": "gal-u34",
+    "video_id": "gal-u34",
     "subject": "gal",
     "materia": "Lingua Galega",
     "em": "🟨",
@@ -303,6 +305,7 @@
   },
   {
     "id": "cast-u34",
+    "video_id": "cast-u34",
     "subject": "cast",
     "materia": "Lingua Castelá",
     "em": "🟥",
@@ -452,6 +455,7 @@
   },
   {
     "id": "eng-u3",
+    "video_id": "eng-u3",
     "subject": "ingles",
     "materia": "Inglés",
     "em": "🇬🇧",
@@ -731,6 +735,7 @@
   },
   {
     "id": "nat-vert",
+    "video_id": "nat-vert",
     "subject": "nat",
     "materia": "Ciencias da Natureza",
     "em": "🌿",

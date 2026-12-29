@@ -2234,5 +2234,80 @@ func _run_smoke() -> void:
 	if FileAccess.file_exists(vid_cache_path):
 		DirAccess.remove_absolute(vid_cache_abs)
 
+	# GOD-10: Real 3D clothes/accessories attached to Mia & Gatuno bones + 2D labels hidden + 12 screens 16:9 & 20:9
+	var g10_main := packed.instantiate() as Control
+	if g10_main == null:
+		_fail("GOD-10: Main.tscn instantiate failed")
+		return
+	add_child(g10_main)
+	await get_tree().process_frame
+
+	var prev_g10_worn: Dictionary = g10_main.progress_store.get_worn_items()
+	var combo_worn := {
+		"mia_hat": "acc5",
+		"mia_eyes": "acc2",
+		"mia_dress": "dress_azul",
+		"mia_shoes": "shoe_princesa_rosa",
+		"mia_mouth": "acc12",
+		"gatuno_outfit": "pet_principe",
+		"gatuno_acc": "acc11",
+		"gatuno_shoes": "pet_shoe_tenis",
+	}
+	for slot in combo_worn.keys():
+		g10_main.progress_store.set_worn_item(str(slot), str(combo_worn[slot]))
+	g10_main._refresh_wear_overlays()
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var mia_acc: Dictionary = g10_main.mia.get_active_3d_accessories()
+	var gatuno_acc: Dictionary = g10_main.gatuno.get_active_3d_accessories()
+	if mia_acc.size() != 5 or str(mia_acc.get("mia_hat", "")) != "acc5" or str(mia_acc.get("mia_eyes", "")) != "acc2" or str(mia_acc.get("mia_dress", "")) != "dress_azul" or str(mia_acc.get("mia_shoes", "")) != "shoe_princesa_rosa" or str(mia_acc.get("mia_mouth", "")) != "acc12":
+		g10_main.queue_free()
+		_fail("GOD-10: Mia get_active_3d_accessories mismatch: " + str(mia_acc))
+		return
+	if gatuno_acc.size() != 3 or str(gatuno_acc.get("gatuno_outfit", "")) != "pet_principe" or str(gatuno_acc.get("gatuno_acc", "")) != "acc11" or str(gatuno_acc.get("gatuno_shoes", "")) != "pet_shoe_tenis":
+		g10_main.queue_free()
+		_fail("GOD-10: Gatuno get_active_3d_accessories mismatch: " + str(gatuno_acc))
+		return
+
+	for lbl_name in ["WearMiaHat", "WearMiaEyes", "WearMiaMouth", "WearMiaDress", "WearMiaShoes"]:
+		var lbl := g10_main.mia.get_node_or_null(lbl_name) as Label
+		if lbl != null and lbl.visible:
+			g10_main.queue_free()
+			_fail("GOD-10: 2D fallback label still visible on Mia: " + lbl_name)
+			return
+	for lbl_name in ["WearGatunoOutfit", "WearGatunoAcc", "WearGatunoShoes"]:
+		var lbl := g10_main.gatuno.get_node_or_null(lbl_name) as Label
+		if lbl != null and lbl.visible:
+			g10_main.queue_free()
+			_fail("GOD-10: 2D fallback label still visible on Gatuno: " + lbl_name)
+			return
+
+	for vp_size in [Vector2i(1280, 720), Vector2i(1600, 720)]:
+		for scr in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]:
+			var g10_err := await _check_screen_layout(g10_main, scr, vp_size)
+			if not g10_err.is_empty():
+				g10_main.queue_free()
+				_fail("GOD-10 layout: " + g10_err)
+				return
+
+	for slot in combo_worn.keys():
+		g10_main.progress_store.set_worn_item(str(slot), "")
+	g10_main._refresh_wear_overlays()
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	if not g10_main.mia.get_active_3d_accessories().is_empty() or not g10_main.gatuno.get_active_3d_accessories().is_empty():
+		g10_main.queue_free()
+		_fail("GOD-10: accessories not cleared on unequip (mia=%s gatuno=%s)" % [
+			str(g10_main.mia.get_active_3d_accessories()), str(g10_main.gatuno.get_active_3d_accessories())
+		])
+		return
+
+	for slot in combo_worn.keys():
+		g10_main.progress_store.set_worn_item(str(slot), str(prev_g10_worn.get(slot, "")))
+	g10_main.queue_free()
+	await get_tree().process_frame
+
 	print("SMOKE GOD-04: PASS")
 	get_tree().quit(0)

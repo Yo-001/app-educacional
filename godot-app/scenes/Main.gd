@@ -1681,14 +1681,40 @@ func _apply_wear_slot(lbl: Label, slot: String) -> void:
 
 
 func _refresh_wear_overlays() -> void:
-	_apply_wear_slot(_wear_mia_hat, "mia_hat")
-	_apply_wear_slot(_wear_mia_eyes, "mia_eyes")
-	_apply_wear_slot(_wear_mia_mouth, "mia_mouth")
-	_apply_wear_slot(_wear_mia_dress, "mia_dress")
-	_apply_wear_slot(_wear_mia_shoes, "mia_shoes")
-	_apply_wear_slot(_wear_gatuno_outfit, "gatuno_outfit")
-	_apply_wear_slot(_wear_gatuno_acc, "gatuno_acc")
-	_apply_wear_slot(_wear_gatuno_shoes, "gatuno_shoes")
+	var worn := {}
+	for slot in [
+		"mia_hat", "mia_eyes", "mia_mouth", "mia_dress", "mia_shoes",
+		"gatuno_outfit", "gatuno_acc", "gatuno_shoes",
+	]:
+		worn[slot] = progress_store.get_worn_item(slot) if progress_store != null else ""
+
+	var mia_3d := mia != null and mia.has_3d_skeleton()
+	if mia != null and mia.has_method("apply_worn"):
+		mia.apply_worn(worn)
+	if mia_3d:
+		for lbl in [_wear_mia_hat, _wear_mia_eyes, _wear_mia_mouth, _wear_mia_dress, _wear_mia_shoes]:
+			if lbl != null:
+				lbl.text = ""
+				lbl.visible = false
+	else:
+		_apply_wear_slot(_wear_mia_hat, "mia_hat")
+		_apply_wear_slot(_wear_mia_eyes, "mia_eyes")
+		_apply_wear_slot(_wear_mia_mouth, "mia_mouth")
+		_apply_wear_slot(_wear_mia_dress, "mia_dress")
+		_apply_wear_slot(_wear_mia_shoes, "mia_shoes")
+
+	var gatuno_3d := gatuno != null and gatuno.has_3d_skeleton()
+	if gatuno != null and gatuno.has_method("apply_worn"):
+		gatuno.apply_worn(worn)
+	if gatuno_3d:
+		for lbl in [_wear_gatuno_outfit, _wear_gatuno_acc, _wear_gatuno_shoes]:
+			if lbl != null:
+				lbl.text = ""
+				lbl.visible = false
+	else:
+		_apply_wear_slot(_wear_gatuno_outfit, "gatuno_outfit")
+		_apply_wear_slot(_wear_gatuno_acc, "gatuno_acc")
+		_apply_wear_slot(_wear_gatuno_shoes, "gatuno_shoes")
 
 
 func _setup_free_chat_ui() -> void:

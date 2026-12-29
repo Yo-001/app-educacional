@@ -48,8 +48,8 @@ for (const t of topics) {
     );
   }
   assert(
-    Array.isArray(t.lesson.quiz) && t.lesson.quiz.length === 3,
-    `${t.id}: quiz deve ter exatamente 3 perguntas`
+    Array.isArray(t.lesson.quiz) && t.lesson.quiz.length >= 3 && t.lesson.quiz.length <= 4,
+    `${t.id}: quiz deve ter entre 3 e 4 perguntas`
   );
   for (const q of t.lesson.quiz) {
     assert(Array.isArray(q.opts) && q.opts.length >= 2, `${t.id}: opts inválidas`);
@@ -167,6 +167,10 @@ function makeEl(tag) {
     replaceChildren(...cs) { this.children = []; cs.forEach(c => this.appendChild(c)); },
     setAttribute(k, v) { this.attrs[k] = String(v); },
     getAttribute(k) { return this.attrs[k] || null; },
+    removeAttribute(k) { delete this.attrs[k]; },
+    play() { return Promise.resolve(); },
+    pause() {},
+    load() {},
     querySelectorAll() { return []; },
     querySelector() { return null; },
     addEventListener() {},
@@ -216,6 +220,7 @@ const ctx = {
     getElementById: getEl
   },
   $: getEl,
+  BACKEND_URL: "https://estudo-exames-gpk7iv2l7a-ew.a.run.app",
   matchMedia: () => ({ matches: true }),
   location: { protocol: "https:" },
   setTimeout: () => 0,

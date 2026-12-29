@@ -548,9 +548,9 @@ def paint_gatuno_texture() -> Image.Image:
     y_idx, x_idx = np.mgrid[0:512, 0:512]
     ul = x_idx / 511.0
     vl = y_idx / 511.0
-    base_orange = np.array([232.0, 146.0, 68.0])
-    dark_stripe = np.array([178.0, 88.0, 28.0])
-    cream_white = np.array([250.0, 244.0, 236.0])
+    base_orange = np.array([236.0, 150.0, 72.0])
+    dark_stripe = np.array([180.0, 88.0, 28.0])
+    cream_white = np.array([252.0, 245.0, 236.0])
 
     head = np.broadcast_to(base_orange, (512, 512, 3)).copy()
     # Soft fur micro-variation
@@ -647,8 +647,8 @@ def paint_mia_texture() -> Image.Image:
     arr = np.zeros((H, W, 3), dtype=np.float32)
     rng = np.random.default_rng(99)
 
-    skin = np.array([251.0, 214.0, 195.0])
-    blush = np.array([244.0, 152.0, 156.0])
+    skin = np.array([253.0, 218.0, 198.0])
+    blush = np.array([246.0, 154.0, 158.0])
     lip_col = np.array([224.0, 114.0, 128.0])
 
     # 1. Head/Skin tile (0..512, 0..512)
@@ -698,15 +698,15 @@ def paint_mia_texture() -> Image.Image:
     arr[512:1024, 0:256] = np.clip(eye, 0, 255)
 
     # 4. Dress & Tiara tile (256..1024, 512..1024):
-    # (256..512, 512..768): Pastel pink satin + gold trim border
-    pink_satin = np.array([246.0, 168.0, 198.0])
-    pink_deep = np.array([228.0, 132.0, 170.0])
-    gold_trim = np.array([238.0, 210.0, 152.0])
+    # (256..512, 512..768): Neutral satin base (tinted via MiaDressMat baseColorFactor) + trim border
+    satin_base = np.array([252.0, 248.0, 250.0])
+    satin_deep = np.array([220.0, 216.0, 220.0])
+    gold_trim = np.array([248.0, 236.0, 200.0])
     dy, dx = np.mgrid[0:256, 0:256]
     du, dv = dx / 255.0, dy / 255.0
     fold = 0.5 + 0.5 * np.sin(du * 12.0 * math.pi)
-    dress_p = pink_satin * (1.0 - 0.22 * fold[..., None]) + pink_deep * (0.22 * fold[..., None])
-    # Gold hem stripe near v > 0.91
+    dress_p = satin_base * (1.0 - 0.22 * fold[..., None]) + satin_deep * (0.22 * fold[..., None])
+    # Hem stripe near v > 0.91
     hem = dv > 0.91
     dress_p[hem] = gold_trim
     arr[512:768, 256:512] = dress_p
@@ -719,13 +719,13 @@ def paint_mia_texture() -> Image.Image:
     arr[512:768, 512:768] = np.array([222.0, 226.0, 234.0])  # silver
     arr[512:768, 768:1024] = np.array([235.0, 135.0, 210.0]) # pink-lilac gem
 
-    # (768..1024, 512..1024): Bodice front ornament (pastel pink + cream V-panel + gold)
+    # (768..1024, 512..1024): Bodice front ornament (neutral satin + cream V-panel + trim)
     by, bx = np.mgrid[0:256, 0:512]
     bu, bv = bx / 511.0, by / 255.0
-    bod = np.broadcast_to(pink_satin, (256, 512, 3)).copy()
+    bod = np.broadcast_to(satin_base, (256, 512, 3)).copy()
     cream_panel = (np.abs(bu - 0.5) < (0.14 * (1.0 - 0.5 * bv)))
-    bod[cream_panel] = np.array([250.0, 232.0, 236.0])
-    # Gold lace edge
+    bod[cream_panel] = np.array([255.0, 252.0, 253.0])
+    # Lace edge
     edge = np.abs(np.abs(bu - 0.5) - (0.14 * (1.0 - 0.5 * bv))) < 0.015
     bod[edge] = gold_trim
     arr[768:1024, 512:1024] = bod
@@ -764,7 +764,7 @@ def build_gatuno() -> None:
             "pbrMetallicRoughness": {
                 "baseColorTexture": {"index": 0},
                 "metallicFactor": 0.0,
-                "roughnessFactor": 0.72,
+                "roughnessFactor": 0.66,
             },
         },
         {
@@ -772,7 +772,7 @@ def build_gatuno() -> None:
             "pbrMetallicRoughness": {
                 "baseColorTexture": {"index": 0},
                 "metallicFactor": 0.0,
-                "roughnessFactor": 0.12,
+                "roughnessFactor": 0.06,
             },
         },
     ]
@@ -1380,7 +1380,7 @@ def build_mia() -> None:
             "pbrMetallicRoughness": {
                 "baseColorTexture": {"index": 0},
                 "metallicFactor": 0.0,
-                "roughnessFactor": 0.62,
+                "roughnessFactor": 0.56,
             },
         },
         {
@@ -1388,7 +1388,7 @@ def build_mia() -> None:
             "pbrMetallicRoughness": {
                 "baseColorTexture": {"index": 0},
                 "metallicFactor": 0.0,
-                "roughnessFactor": 0.12,
+                "roughnessFactor": 0.06,
             },
         },
         {
@@ -1399,11 +1399,21 @@ def build_mia() -> None:
                 "roughnessFactor": 0.22,
             },
         },
+        {
+            "name": "MiaDressMat",
+            "pbrMetallicRoughness": {
+                "baseColorTexture": {"index": 0},
+                "baseColorFactor": [0.965, 0.66, 0.776, 1.0],
+                "metallicFactor": 0.04,
+                "roughnessFactor": 0.46,
+            },
+        },
     ]
 
     main_grp = PrimitiveGroup(0)
     gloss_grp = PrimitiveGroup(1)
     metal_grp = PrimitiveGroup(2)
+    dress_grp = PrimitiveGroup(3)
 
     def bodice_w(p: np.ndarray) -> Tuple[List[int], List[float]]:
         y = float(p[1])
@@ -1470,7 +1480,7 @@ def build_mia() -> None:
         uv_rect=(0.26, 0.51, 0.49, 0.74),
         radius_mod=lambda u, v: 1.03 + 0.045 * math.sin(u * 12.0 * math.pi) * v - 0.07 * math.exp(-((u - 0.5) / 0.12) ** 2) * v,
     )
-    main_grp.add_mesh(pts, uv, tris, weight_fn=skirt_w)
+    dress_grp.add_mesh(pts, uv, tris, weight_fn=skirt_w)
 
     # 2. Bodice & Neck
     bodice_prof = [
@@ -1483,7 +1493,7 @@ def build_mia() -> None:
         (0.02, 0.75),
     ]
     pts, uv, tris = build_lathe(bodice_prof, nu=28, uv_rect=(0.51, 0.76, 0.99, 0.99))
-    main_grp.add_mesh(pts, uv, tris, weight_fn=bodice_w)
+    dress_grp.add_mesh(pts, uv, tris, weight_fn=bodice_w)
 
     # Neck (skin)
     neck_prof = [(0.055, 1.27), (0.052, 1.18), (0.07, 1.13)]
@@ -1510,7 +1520,7 @@ def build_mia() -> None:
             nv=14,
             uv_rect=(0.27, 0.52, 0.48, 0.73),
         )
-        main_grp.add_mesh(pts, uv, tris, const_joint=B[f"shoulder_{side}"])
+        dress_grp.add_mesh(pts, uv, tris, const_joint=B[f"shoulder_{side}"])
 
         # White ruffle cuff
         pts, uv, tris = build_ellipsoid(
@@ -1887,7 +1897,7 @@ def build_mia() -> None:
     export_glb(
         os.path.join(MODELS_DIR, "mia_3d.glb"),
         "Mia",
-        [main_grp.finalize(True), gloss_grp.finalize(True), metal_grp.finalize(True)],
+        [main_grp.finalize(True), gloss_grp.finalize(True), metal_grp.finalize(True), dress_grp.finalize(True)],
         materials,
         [tex],
         bones=bones,
