@@ -15,6 +15,14 @@
               "title": "Partes de la suma y la resta",
               "unitId": "mat-u1",
               "courseId": "mat",
+              "guidebook": {
+                "bullets": [
+                  "En la suma, los números que juntas son los sumandos y el resultado es el total.",
+                  "En la resta, el número mayor es el minuendo y el que quitas es el sustraendo.",
+                  "El resultado de una resta se llama diferencia."
+                ],
+                "tip": "Si un problema pregunta cuántos hay en total al juntar dos grupos, toca sumar."
+              },
               "exercises": [
                 {
                   "id": "mat-001",
@@ -91,6 +99,14 @@
               "title": "Propiedades de la suma",
               "unitId": "mat-u1",
               "courseId": "mat",
+              "guidebook": {
+                "bullets": [
+                  "El orden de los sumandos no cambia el resultado: 28 + 16 es igual que 16 + 28.",
+                  "Puedes agrupar los números de otra forma y la suma dará el mismo total.",
+                  "Si sumas 0 a cualquier número, el número se queda igual."
+                ],
+                "tip": "Busca primero dos números que sumen 10 o 20; así calcularás mucho más rápido."
+              },
               "exercises": [
                 {
                   "id": "mat-008",
@@ -155,6 +171,14 @@
               "title": "Sumas y restas con llevadas",
               "unitId": "mat-u1",
               "courseId": "mat",
+              "guidebook": {
+                "bullets": [
+                  "Si al sumar una columna llegas a 10 o más, te llevas una a la columna siguiente.",
+                  "En la resta con llevadas, pide una decena prestada al vecino si no te alcanza.",
+                  "Para comprobar una resta, suma la diferencia más el sustraendo."
+                ],
+                "tip": "Alinea bien unidades, decenas y centenas antes de empezar a sumar o restar."
+              },
               "exercises": [
                 {
                   "id": "mat-015",
@@ -285,6 +309,14 @@
               "title": "Problemas de sumas y restas",
               "unitId": "mat-u1",
               "courseId": "mat",
+              "guidebook": {
+                "bullets": [
+                  "Lee el problema con calma para saber si llegan cosas nuevas o se quitan.",
+                  "Si recibes o juntas cantidades, suma; si se venden o prestan, resta.",
+                  "En problemas de dos pasos, haz primero una operación y luego la otra."
+                ],
+                "tip": "Fíjate en la pregunta final y comprueba que tu respuesta tiene sentido."
+              },
               "exercises": [
                 {
                   "id": "mat-023",
@@ -354,6 +386,14 @@
               "title": "Anterior y posterior",
               "unitId": "mat-u2",
               "courseId": "mat",
+              "guidebook": {
+                "bullets": [
+                  "El número anterior se saca restando 1 y el posterior sumando 1.",
+                  "Después de un número acabado en 9 cambia la decena, la centena o el millar.",
+                  "Antes de un número acabado en ceros, como 400 o 1000, aparecen muchos nueves."
+                ],
+                "tip": "Piensa: ¿qué número va justo antes y cuál justo después al contar de 1 en 1?"
+              },
               "exercises": [
                 {
                   "id": "mat-029",
@@ -426,6 +466,14 @@
               "title": "Posición y valor de las cifras",
               "unitId": "mat-u2",
               "courseId": "mat",
+              "guidebook": {
+                "bullets": [
+                  "Cada cifra ocupa una posición: UM (millar), C (centena), D (decena) y U (unidad).",
+                  "El valor de una cifra depende de su lugar: el 8 en 3862 vale 800.",
+                  "Si una posición tiene un 0, se escribe 0 C o + 0 según el lugar."
+                ],
+                "tip": "Empieza a leer las posiciones desde la derecha: U, D, C y UM."
+              },
               "exercises": [
                 {
                   "id": "mat-037",
@@ -482,6 +530,14 @@
               "title": "Descomposición hasta 9.999",
               "unitId": "mat-u2",
               "courseId": "mat",
+              "guidebook": {
+                "bullets": [
+                  "Un número de 4 cifras se separa en millares, centenas, decenas y unidades.",
+                  "Si una cifra es 0, inclúyela en la suma para no saltarte su lugar.",
+                  "Por ejemplo, 4.306 se descompone en 4.000 + 300 + 0 + 6."
+                ],
+                "tip": "Cuenta cuántas cifras hay detrás de cada número para saber cuántos ceros poner."
+              },
               "exercises": [
                 {
                   "id": "mat-043",
@@ -554,6 +610,14 @@
               "title": "Ordinales y valor posicional",
               "unitId": "mat-u2",
               "courseId": "mat",
+              "guidebook": {
+                "bullets": [
+                  "Los ordinales indican orden: 5.º se lee quinto y 8.º se lee octavo.",
+                  "Para formar el número, junta los millares, centenas, decenas y unidades.",
+                  "¡Ojo! A veces las piezas vienen desordenadas, como 7 + 0 + 60 + 4 = 71."
+                ],
+                "tip": "Ordena primero de mayor a menor valor antes de juntar todas las piezas."
+              },
               "exercises": [
                 {
                   "id": "mat-051",
@@ -636,6 +700,14 @@
               "title": "Ordenación y aproximación",
               "unitId": "mat-u2",
               "courseId": "mat",
+              "guidebook": {
+                "bullets": [
+                  "El signo < significa menor que y apunta siempre al número más pequeño.",
+                  "Para ordenar números, compara primero los millares, luego centenas y decenas.",
+                  "Para aproximar al millar, mira las centenas: si son 500 o más, sube al siguiente."
+                ],
+                "tip": "En una carrera, si adelantas al 3.º, pasas a ocupar tú la posición 3.ª."
+              },
               "exercises": [
                 {
                   "id": "mat-058",
@@ -743,6 +815,14 @@
               "title": "Escribir números de 4 cifras",
               "unitId": "mat-u3",
               "courseId": "mat",
+              "guidebook": {
+                "bullets": [
+                  "En los números de 4 cifras, el punto separa los miles de las centenas.",
+                  "Lee primero cuántos miles hay y después el resto del número.",
+                  "Si falta una centena o decena, escribe un 0 en su lugar, como en 9.008."
+                ],
+                "tip": "Cuenta siempre 4 cifras en total cuando oigas la palabra «mil»."
+              },
               "exercises": [
                 {
                   "id": "mat-066",
@@ -815,6 +895,14 @@
               "title": "Series numéricas",
               "unitId": "mat-u3",
               "courseId": "mat",
+              "guidebook": {
+                "bullets": [
+                  "Para seguir una serie, descubre cuánto suma o resta de un número al siguiente.",
+                  "Algunas series saltan de 100 en 100 o de 1.000 en 1.000.",
+                  "Si los números bajan, como 5.900 a 5.800, tienes que ir restando."
+                ],
+                "tip": "Mira dos números seguidos que ya estén escritos para hallar la regla."
+              },
               "exercises": [
                 {
                   "id": "mat-074",
@@ -879,6 +967,14 @@
               "title": "Lectura de números",
               "unitId": "mat-u3",
               "courseId": "mat",
+              "guidebook": {
+                "bullets": [
+                  "Los números con tres cifras empiezan por las centenas: 515 es quinientos quince.",
+                  "Con cuatro cifras, di primero los miles, como 9.909: nueve mil novecientos nueve.",
+                  "Si hay un 0 en medio, no se nombra esa posición: 705 es setecientos cinco."
+                ],
+                "tip": "Lee el número en voz alta por trozos y fíjate si suena natural."
+              },
               "exercises": [
                 {
                   "id": "mat-081",
@@ -943,6 +1039,14 @@
               "title": "Centenas, decenas y unidades",
               "unitId": "mat-u3",
               "courseId": "mat",
+              "guidebook": {
+                "bullets": [
+                  "Cada centena vale 100, cada decena vale 10 y cada unidad vale 1.",
+                  "Si falta alguna posición, pon un 0: 3 centenas y 5 unidades es 305.",
+                  "Luego escribe con letras el número completo que has formado."
+                ],
+                "tip": "Haz una tablita mental C - D - U para no olvidar ningún cero."
+              },
               "exercises": [
                 {
                   "id": "mat-088",
@@ -1015,6 +1119,14 @@
               "title": "Dobles, mitades y comparaciones",
               "unitId": "mat-u3",
               "courseId": "mat",
+              "guidebook": {
+                "bullets": [
+                  "El doble de un número se calcula sumándolo consigo mismo o multiplicando por 2.",
+                  "La mitad de un número se encuentra repartiéndolo en 2 partes iguales.",
+                  "Los números pares acaban en 0, 2, 4, 6 u 8; los demás son impares."
+                ],
+                "tip": "Para comparar dos números grandes, busca la primera cifra diferente."
+              },
               "exercises": [
                 {
                   "id": "mat-096",
@@ -1086,6 +1198,14 @@
               "title": "Multiplicaciones y problemas",
               "unitId": "mat-u4",
               "courseId": "mat",
+              "guidebook": {
+                "bullets": [
+                  "Multiplicar es sumar el mismo número varias veces más rápido.",
+                  "El orden de los factores no cambia el producto: 6 × 4 es igual que 4 × 6.",
+                  "En problemas de cajas o álbumes iguales, multiplica cantidad por grupos."
+                ],
+                "tip": "Repasa las tablas clave y recuerda que el doble es multiplicar por 2."
+              },
               "exercises": [
                 {
                   "id": "mat-101",
@@ -1174,6 +1294,14 @@
               "title": "Divisiones y fracciones",
               "unitId": "mat-u4",
               "courseId": "mat",
+              "guidebook": {
+                "bullets": [
+                  "Dividir es repartir una cantidad en partes iguales y ver cuánto toca a cada una.",
+                  "Lo que no se puede repartir de forma exacta es el resto que sobra.",
+                  "En una fracción como 1/4, el número de abajo dice en cuántas partes se divide."
+                ],
+                "tip": "Para dividir rápido, piensa qué número de la tabla se acerca sin pasarse."
+              },
               "exercises": [
                 {
                   "id": "mat-108",
@@ -1276,6 +1404,14 @@
               "title": "Tiempo, dinero y medidas",
               "unitId": "mat-u4",
               "courseId": "mat",
+              "guidebook": {
+                "bullets": [
+                  "1 hora tiene 60 minutos y media hora son 30 minutos.",
+                  "1 metro equivale a 100 centímetros y 1 kilogramo son 1.000 gramos.",
+                  "Dos monedas de 50 céntimos juntan 1 euro y 1 litro tiene 4 cuartos de litro."
+                ],
+                "tip": "Compara siempre usando la misma unidad antes de ordenar medidas."
+              },
               "exercises": [
                 {
                   "id": "mat-115",
@@ -1382,6 +1518,14 @@
               "title": "Geometría y pasos de resolución",
               "unitId": "mat-u4",
               "courseId": "mat",
+              "guidebook": {
+                "bullets": [
+                  "Los polígonos se nombran por sus lados: triángulo (3), cuadrado (4), hexágono (6).",
+                  "El perímetro es la suma de todos los lados y un ángulo recto mide 90 grados.",
+                  "Las rectas paralelas mantienen siempre la misma distancia y nunca se cortan."
+                ],
+                "tip": "Para resolver problemas: lee, anota los datos, elige la operación y comprueba."
+              },
               "exercises": [
                 {
                   "id": "mat-123",
@@ -1518,6 +1662,14 @@
               "title": "Células e seres inertes",
               "unitId": "nat-u1",
               "courseId": "nat",
+              "guidebook": {
+                "bullets": [
+                  "Todos os seres vivos están formados por células moi pequenas.",
+                  "Os seres unicelulares teñen unha soa célula, como as bacterias.",
+                  "Os seres pluricelulares teñen moitas células e os seres inertes non teñen ningunha."
+                ],
+                "tip": "Pensa se algo nace, medra e ten células: unha pedra é un ser inerte."
+              },
               "exercises": [
                 {
                   "id": "nat-001",
@@ -1608,6 +1760,14 @@
               "title": "Funcións vitais e ecosistemas",
               "unitId": "nat-u1",
               "courseId": "nat",
+              "guidebook": {
+                "bullets": [
+                  "As tres funcións vitais son nutrición, relación e reprodución.",
+                  "A nutrición dá enerxía, a relación percibe o contorno e a reprodución deixa crías.",
+                  "Un ecosistema une os seres vivos co medio físico: auga, solo e aire."
+                ],
+                "tip": "Lembra os dous lados do ecosistema: o compoñente vivo e o compoñente inerte."
+              },
               "exercises": [
                 {
                   "id": "nat-007",
@@ -1721,6 +1881,14 @@
               "title": "Clasificación e animais",
               "unitId": "nat-u2",
               "courseId": "nat",
+              "guidebook": {
+                "bullets": [
+                  "Os seres vivos clasifícanse en cinco grandes reinos, como o reino Moneras.",
+                  "Os animais vertebrados teñen esqueleto con columna, como a tartaruga e a gaivota.",
+                  "Os ovíparos nacen de ovos e os vivíparos nacen do ventre da súa nai."
+                ],
+                "tip": "Para lembrar ovíparo, pensa na palabra «ovo» ao comezo."
+              },
               "exercises": [
                 {
                   "id": "nat-014",
@@ -1813,6 +1981,14 @@
               "title": "Bacterias e protozoos",
               "unitId": "nat-u2",
               "courseId": "nat",
+              "guidebook": {
+                "bullets": [
+                  "As bacterias teñen distintas formas: redondas (cocos), alongadas (bacilos) e vibrios.",
+                  "O reino Protistas está formado polas algas e polos protozoos.",
+                  "Os protozoos non fabrican o seu alimento: aliméntanse doutros seres vivos."
+                ],
+                "tip": "Asocia cada forma co seu nome: cocos son boliñas e bacilos son bastóns."
+              },
               "exercises": [
                 {
                   "id": "nat-020",
@@ -1891,6 +2067,14 @@
               "title": "Algas, fungos e os cinco reinos",
               "unitId": "nat-u2",
               "courseId": "nat",
+              "guidebook": {
+                "bullets": [
+                  "As algas fabrican o seu propio alimento porque teñen clorofila.",
+                  "O reino Fungos inclúe fungos con sombreiro, lévedos para o pan e mofos.",
+                  "Os fungos con sombreiro reprodúcense mediante esporas."
+                ],
+                "tip": "Non confundas as algas coas plantas nin os fungos coas bacterias."
+              },
               "exercises": [
                 {
                   "id": "nat-025",
@@ -1988,6 +2172,14 @@
               "title": "Partes da planta",
               "unitId": "nat-u3",
               "courseId": "nat",
+              "guidebook": {
+                "bullets": [
+                  "As tres partes básicas dunha planta son a raíz, o talo e a folla.",
+                  "A raíz absorbe auga do solo e o talo sostén a planta e leva substancias.",
+                  "As follas fabrican o alimento e únense ao talo polo pecíolo."
+                ],
+                "tip": "Imaxina a planta de abaixo cara arriba: raíz, talo, folla e flor."
+              },
               "exercises": [
                 {
                   "id": "nat-030",
@@ -2092,6 +2284,14 @@
               "title": "Tipos de plantas e fotosíntese",
               "unitId": "nat-u3",
               "courseId": "nat",
+              "guidebook": {
+                "bullets": [
+                  "Os musgos e fieitos non teñen flores; as anxiospermas teñen sementes en froito.",
+                  "As ximnospermas teñen as sementes sen protección de froito.",
+                  "Na fotosíntese toma dióxido de carbono, fai zume elaborado e solta osíxeno."
+                ],
+                "tip": "Lembra: as plantas limpan o aire collendo dióxido de carbono e dando osíxeno."
+              },
               "exercises": [
                 {
                   "id": "nat-037",
@@ -2198,6 +2398,14 @@
               "title": "Flores e polinización",
               "unitId": "nat-u3",
               "courseId": "nat",
+              "guidebook": {
+                "bullets": [
+                  "As plantas con flores reprodúcense por sementes; outras fanlo por esporas.",
+                  "Os estames producen o pole e o pistilo garda os óvulos da flor.",
+                  "A polinización é o paso do pole dunha flor a outra flor."
+                ],
+                "tip": "Non os confundas: os estames son a parte masculina e o pistilo a feminina."
+              },
               "exercises": [
                 {
                   "id": "nat-044",
@@ -2300,6 +2508,14 @@
               "title": "Sementes, xerminación e repaso",
               "unitId": "nat-u3",
               "courseId": "nat",
+              "guidebook": {
+                "bullets": [
+                  "A fertilización ocorre cando se une o pole co óvulo para formar a semente.",
+                  "Para xerminar, a semente precisa auga, aire e temperatura axeitada.",
+                  "Ao xerminar medran primeiro a raíz, despois o talo e por último as follas."
+                ],
+                "tip": "Segue a orde da vida da planta: polinización, fertilización, froito e xerminación."
+              },
               "exercises": [
                 {
                   "id": "nat-051",
@@ -2417,6 +2633,14 @@
               "title": "Separar en sílabas",
               "unitId": "cast-u1",
               "courseId": "cast",
+              "guidebook": {
+                "bullets": [
+                  "Una sílaba es cada golpe de voz que damos al pronunciar una palabra.",
+                  "Palabras cortas como «tren» o «flor» tienen solo una sílaba.",
+                  "Palabras largas como «helicóptero» se dividen en cinco sílabas."
+                ],
+                "tip": "Da una palmada por cada trocito de palabra para contar bien las sílabas."
+              },
               "exercises": [
                 {
                   "id": "cast-001",
@@ -2489,6 +2713,14 @@
               "title": "Conteo de sílabas y sílaba tónica",
               "unitId": "cast-u1",
               "courseId": "cast",
+              "guidebook": {
+                "bullets": [
+                  "La sílaba tónica es la que suena más fuerte dentro de una palabra.",
+                  "Según dónde esté esa fuerza, la palabra es aguda, llana o esdrújula.",
+                  "«Sol» tiene una sola sílaba y «mariposa» tiene cuatro: ma-ri-po-sa."
+                ],
+                "tip": "Di la palabra en voz alta alargando la sílaba fuerte para oírla mejor."
+              },
               "exercises": [
                 {
                   "id": "cast-009",
@@ -2579,6 +2811,14 @@
               "title": "Agudas, llanas y esdrújulas I",
               "unitId": "cast-u1",
               "courseId": "cast",
+              "guidebook": {
+                "bullets": [
+                  "Las palabras agudas suenan fuerte en la última sílaba, como «sofá» o «reloj».",
+                  "Las palabras llanas suenan fuerte en la penúltima sílaba, como «lápiz» o «ventana».",
+                  "Si una sílaba ya lleva tilde, esa es siempre la sílaba tónica."
+                ],
+                "tip": "Cuenta las sílabas desde el final de la palabra: última (A), penúltima (L)."
+              },
               "exercises": [
                 {
                   "id": "cast-015",
@@ -2635,6 +2875,14 @@
               "title": "Agudas, llanas y esdrújulas II",
               "unitId": "cast-u1",
               "courseId": "cast",
+              "guidebook": {
+                "bullets": [
+                  "Las esdrújulas tienen la sílaba fuerte en la antepenúltima, como «música».",
+                  "Las palabras «pájaro», «teléfono» y «brújula» son todas esdrújulas.",
+                  "En «camino» o «árbol», la fuerza está en la penúltima sílaba y son llanas."
+                ],
+                "tip": "Si ves la tilde en la tercera sílaba empezando por el final, es esdrújula."
+              },
               "exercises": [
                 {
                   "id": "cast-021",
@@ -2691,6 +2939,14 @@
               "title": "Clasificación por acento",
               "unitId": "cast-u1",
               "courseId": "cast",
+              "guidebook": {
+                "bullets": [
+                  "Agudas: golpe de voz en la última sílaba, como «timón» y «cristal».",
+                  "Llanas: golpe de voz en la penúltima sílaba, como «mapa», «maleta» y «árbol».",
+                  "Esdrújulas: golpe en la antepenúltima sílaba, como «pájaro» y «teléfono»."
+                ],
+                "tip": "Coloca los dedos desde la última sílaba hacia atrás para no equivocarte."
+              },
               "exercises": [
                 {
                   "id": "cast-027",
@@ -2761,6 +3017,14 @@
               "title": "Uso de la tilde",
               "unitId": "cast-u1",
               "courseId": "cast",
+              "guidebook": {
+                "bullets": [
+                  "Las palabras agudas llevan tilde si acaban en n, s o vocal, como «avión» y «café».",
+                  "«Reloj» es aguda pero no lleva tilde porque termina en consonante j.",
+                  "Todas las palabras esdrújulas, como «sábado» o «pájaro», llevan tilde siempre."
+                ],
+                "tip": "Primero descubre si es aguda, llana o esdrújula; luego aplica la regla de la tilde."
+              },
               "exercises": [
                 {
                   "id": "cast-034",
@@ -2869,6 +3133,14 @@
               "title": "Ortografía y mayúsculas",
               "unitId": "cast-u2",
               "courseId": "cast",
+              "guidebook": {
+                "bullets": [
+                  "Antes de p y b se escribe siempre m y nunca n, como en «campana».",
+                  "Los nombres propios de personas y ciudades empiezan siempre por mayúscula.",
+                  "Las palabras que empiezan por «hie-» o «hue-» se escriben con h."
+                ],
+                "tip": "Después de l, n o s se escribe una sola r aunque suene fuerte, como «alrededor»."
+              },
               "exercises": [
                 {
                   "id": "cast-042",
@@ -2945,6 +3217,14 @@
               "title": "Sinónimos, antónimos y orden alfabético",
               "unitId": "cast-u2",
               "courseId": "cast",
+              "guidebook": {
+                "bullets": [
+                  "Los sinónimos significan lo mismo (contento y alegre); los antónimos, lo contrario.",
+                  "Las palabras polisémicas tienen varios significados, como «gato».",
+                  "Para ordenar alfabéticamente, mira la primera letra; si es igual, mira la siguiente."
+                ],
+                "tip": "Si dos palabras empiezan igual, como «casa» y «casco», desempata con la letra cuarta."
+              },
               "exercises": [
                 {
                   "id": "cast-048",
@@ -3066,6 +3346,14 @@
               "title": "Prefijos y contrarios",
               "unitId": "cast-u2",
               "courseId": "cast",
+              "guidebook": {
+                "bullets": [
+                  "Un prefijo se añade al principio de la palabra para cambiar su significado.",
+                  "Con «in-», «im-» o «des-» formamos contrarios: invisible, imposible, desordenar.",
+                  "El prefijo «re-» indica volver a hacer algo, como en «releer»."
+                ],
+                "tip": "Fíjate en el inicio: los prefijos van delante y los sufijos van detrás."
+              },
               "exercises": [
                 {
                   "id": "cast-056",
@@ -3144,6 +3432,14 @@
               "title": "Sufijos, derivados y compuestas",
               "unitId": "cast-u2",
               "courseId": "cast",
+              "guidebook": {
+                "bullets": [
+                  "Una familia de palabras nace de una primitiva, como «pan» o «mar».",
+                  "Los sufijos van al final para crear oficios (-ero), tiendas (-ería) o diminutivos.",
+                  "Las palabras compuestas juntan dos palabras enteras, como «para» + «aguas» = paraguas."
+                ],
+                "tip": "Busca la palabra corta original de la que vienen todas las demás de su familia."
+              },
               "exercises": [
                 {
                   "id": "cast-062",
@@ -3272,6 +3568,14 @@
               "title": "Comprensión lectora y cuentos",
               "unitId": "cast-u3",
               "courseId": "cast",
+              "guidebook": {
+                "bullets": [
+                  "Lee con atención los detalles de la historia para responder sin inventar nada.",
+                  "Todo cuento tiene tres partes en orden: inicio, nudo y desenlace.",
+                  "Una carta empieza con fecha y lugar, sigue saludo y cuerpo, y acaba con firma."
+                ],
+                "tip": "En el inicio conocemos a los personajes y el lugar donde empieza la historia."
+              },
               "exercises": [
                 {
                   "id": "cast-070",
@@ -3357,6 +3661,14 @@
               "title": "Sustantivos, adjetivos y artículos",
               "unitId": "cast-u3",
               "courseId": "cast",
+              "guidebook": {
+                "bullets": [
+                  "Los sustantivos nombran cosas o lugares; los propios como «Madrid» van con mayúscula.",
+                  "Los artículos (el, la, los, las) acompañan al sustantivo en género y número.",
+                  "Los adjetivos dicen cómo es algo, como «negro» o «blanca», y los verbos son acciones."
+                ],
+                "tip": "Recuerda que las palabras acabadas en z hacen el plural en -ces, como «peces»."
+              },
               "exercises": [
                 {
                   "id": "cast-077",
@@ -3467,6 +3779,14 @@
               "title": "Verbos, pronombres y oraciones",
               "unitId": "cast-u3",
               "courseId": "cast",
+              "guidebook": {
+                "bullets": [
+                  "El verbo indica la acción (juegan) y el tiempo dice si es pasado, presente o futuro.",
+                  "Los pronombres personales sustituyen al nombre, como «nosotros» o «vosotros».",
+                  "Una oración empieza con mayúscula, usa comas en listas y acaba con un punto."
+                ],
+                "tip": "Lee la oración ordenada entera para comprobar que suena clara y con sentido."
+              },
               "exercises": [
                 {
                   "id": "cast-083",

@@ -1,4 +1,4 @@
-const CACHE_NAME = "estudo-pwa-v14";
+const CACHE_NAME = "estudo-pwa-v15";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());

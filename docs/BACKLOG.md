@@ -25,7 +25,7 @@ Toda tarefa `feito` registra o commit. Prioridade: `P0` (destrava o produto) →
 | ID | Tarefa | Pri | Dono | Estado |
 |---|---|---|---|---|
 | OSA-01 | Barra de progresso por OCR do caderno | P1 | — | bloqueado (token Google revogado) |
-| OSA-02 | Consolidador do guidebook por lição | P1 | — | planejado |
+| OSA-02 | Consolidador do guidebook por lição | P1 | — | feito (`content/curriculum.json`, `js/curriculum.js`, `scripts/validar-curriculum.js`, `index.html`, `test_curriculum.js`) |
 | OSA-03 | Relatório do pai (semanal) | P2 | — | feito (coberto pelo boletim semanal de `PAI-01`) |
 | OSA-04 | Cota de IA no servidor (anti-abuso do `/exam`) | P1 | hermes | feito (bc43200) — ver `docs/OSA-04-EXAM-RATE-LIMIT.md` |
 | OSA-05 | Testes automatizados de estado (save/restore, double-click, interleave) | P1 | — | feito (`test_state_safety.js`) |
@@ -36,7 +36,7 @@ Toda tarefa `feito` registra o commit. Prioridade: `P0` (destrava o produto) →
 | ID | Tarefa | Pri | Dono | Estado | Evidência |
 |---|---|---|---|---|---|
 | VID-01 | Vídeo explicativo da Mía sobre erros da última sessão + pop-up/banner + mini-quiz de fixação + teste comparativo Opções 1/2/3 | P1 | — | feito | `POST /explain` + estúdio animado em `index.html` + mini-quiz + scripts de teste em `teste-videos/` |
-| VID-02 | Upgrade adicional de poses/clipes da Mía apresentadora: gerar 2-3 clipes curtos extras transparentes VP9 alpha (apontando para a lousa, pensando, comemorando) com custo único ~$0,50 e zero custo recorrente; aplicar somente após validação/decisão do teste dos vídeos Opções 1/2/3 | P2 | — | planejado | depende da validação do teste Opções 1/2/3 (`VID-01`) |
+| VID-02 | Upgrade adicional de poses/clipes da Mía apresentadora: gerar 2-3 clipes curtos extras transparentes VP9 alpha (apontando para a lousa, pensando, comemorando) com custo único ~$0,50 e zero custo recorrente; aplicar somente após validação/decisão do teste dos vídeos Opções 1/2/3 | P2 | — | feito | `assets/mia/mia-{point,think,cheer}.webm`, `index.html`, `test_mia_states.js` |
 | VID-04 | Piloto `mat-mult` v4 + 5 vídeos restantes publicados no GCS e ativos em Web/Android | P1 | — | feito | `content/proximos-temas.json`, `godot-app/assets/content/proximos-temas.json`, `test_intro_tab.js`, `test_video_proxy.py` (4/4), `SMOKE GOD-04: PASS` |
 
 ## Frente Tutora & Pais (PLANO-TUTORA-PAIS.md)

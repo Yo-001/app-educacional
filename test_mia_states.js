@@ -25,6 +25,15 @@ assert(
   "CSS prefers-reduced-motion deve desativar bounce/cheer e vídeo de #mia"
 );
 
+// Validar clips VP9 alpha da Mía (VID-02) e definições em index.html
+for (const clip of ["mia-point.webm", "mia-think.webm", "mia-cheer.webm"]) {
+  const clipPath = path.join(__dirname, "assets", "mia", clip);
+  assert(fs.existsSync(clipPath), `Clip ausente: assets/mia/${clip}`);
+  assert(fs.statSync(clipPath).size > 5000, `Clip muito pequeno: assets/mia/${clip}`);
+}
+assert(html.includes("VID_MIA_CLIPS"), "index.html deve definir VID_MIA_CLIPS");
+assert(html.includes("function setVidMiaPose("), "index.html deve definir setVidMiaPose");
+
 const miaCode = sliceBetween(
   mainScript,
   "const Mia=(()=>{",

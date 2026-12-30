@@ -55,6 +55,7 @@ function validateCurriculum(data) {
   let unitCount = 0;
   let lessonCount = 0;
   let exerciseCount = 0;
+  let guidebookCount = 0;
 
   for (const course of data.courses) {
     if (!course || typeof course !== "object" || !isNonEmptyStr(course.id)) {
@@ -92,6 +93,26 @@ function validateCurriculum(data) {
         lessonIds.add(lesson.id);
         lessonCount += 1;
 
+        const gb = lesson.guidebook;
+        if (!gb || typeof gb !== "object" || Array.isArray(gb)) {
+          errors.push(`Lição ${lesson.id}: guidebook inválido`);
+        } else {
+          const validBullets =
+            Array.isArray(gb.bullets) &&
+            gb.bullets.length >= 2 &&
+            gb.bullets.length <= 4 &&
+            gb.bullets.every((b) => isNonEmptyStr(b));
+          if (!validBullets) {
+            errors.push(`Lição ${lesson.id}: guidebook.bullets inválido (esperado 2-4 strings não vazias)`);
+          }
+          if (!isNonEmptyStr(gb.tip)) {
+            errors.push(`Lição ${lesson.id}: guidebook.tip inválido`);
+          }
+          if (validBullets && isNonEmptyStr(gb.tip)) {
+            guidebookCount += 1;
+          }
+        }
+
         if (!Array.isArray(lesson.exercises)) {
           errors.push(`Lição ${lesson.id} sem array exercises`);
           continue;
@@ -123,7 +144,8 @@ function validateCurriculum(data) {
       courses: data.courses.length,
       units: unitCount,
       lessons: lessonCount,
-      exercises: exerciseCount
+      exercises: exerciseCount,
+      guidebooks: guidebookCount
     }
   };
 }
@@ -149,7 +171,7 @@ if (require.main === module) {
   }
 
   console.log(
-    `OK: ${res.stats.courses} cursos, ${res.stats.units} unidades, ${res.stats.lessons} lições, ${res.stats.exercises} exercícios.`
+    `OK: ${res.stats.courses} cursos, ${res.stats.units} unidades, ${res.stats.lessons} lições, ${res.stats.exercises} exercícios, ${res.stats.guidebooks} guidebooks.`
   );
   process.exit(0);
 }

@@ -263,6 +263,48 @@
     };
   }
 
+  function getGuidebook(curriculum, lessonId) {
+    var curr = curriculum || _curriculum;
+    if (!curr || !Array.isArray(curr.courses) || typeof lessonId !== "string" || !lessonId) {
+      return null;
+    }
+
+    for (var c = 0; c < curr.courses.length; c++) {
+      var course = curr.courses[c];
+      var units = Array.isArray(course.units) ? course.units : [];
+      for (var u = 0; u < units.length; u++) {
+        var unit = units[u];
+        var lessons = Array.isArray(unit.lessons) ? unit.lessons : [];
+        for (var l = 0; l < lessons.length; l++) {
+          var lesson = lessons[l];
+          if (!lesson || lesson.id !== lessonId) continue;
+
+          var gb = lesson.guidebook;
+          if (!gb || typeof gb !== "object" || Array.isArray(gb) || !Array.isArray(gb.bullets) || gb.bullets.length === 0) {
+            return null;
+          }
+          var bullets = [];
+          for (var i = 0; i < gb.bullets.length; i++) {
+            if (typeof gb.bullets[i] !== "string" || gb.bullets[i].trim().length === 0) {
+              return null;
+            }
+            bullets.push(gb.bullets[i]);
+          }
+          return {
+            lessonId: lesson.id,
+            title: lesson.title || "",
+            courseId: course.id,
+            unitId: unit.id,
+            bullets: bullets,
+            tip: typeof gb.tip === "string" ? gb.tip : ""
+          };
+        }
+      }
+    }
+
+    return null;
+  }
+
   return {
     SRS_INTERVALS: SRS_INTERVALS,
     init: init,
@@ -272,6 +314,7 @@
     getLessonStats: getLessonStats,
     isLessonUnlocked: isLessonUnlocked,
     getDueLessons: getDueLessons,
-    getOverallLevel: getOverallLevel
+    getOverallLevel: getOverallLevel,
+    getGuidebook: getGuidebook
   };
 });

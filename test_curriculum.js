@@ -209,7 +209,13 @@ const curriculum = JSON.parse(fs.readFileSync(curriculumPath, "utf8"));
 {
   const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
   const swCode = fs.readFileSync(path.join(__dirname, "sw.js"), "utf8");
-  assert(/CACHE_NAME\s*=\s*["']estudo-pwa-v14["']/.test(swCode), "sw.js deve usar estudo-pwa-v14");
+  assert(/CACHE_NAME\s*=\s*["']estudo-pwa-v15["']/.test(swCode), "sw.js deve usar estudo-pwa-v15");
+  assert(
+    html.includes('id="guidebookModal"') &&
+      html.includes("function openGuidebook(") &&
+      html.includes(".cur-gb-btn"),
+    "index.html deve conter #guidebookModal, openGuidebook e .cur-gb-btn"
+  );
   assert(
     html.indexOf('<script src="js/curriculum.js"></script>') !== -1 &&
       html.indexOf('<script src="js/curriculum.js"></script>') < html.indexOf("/* ============== ESTADO ============== */"),
@@ -369,6 +375,64 @@ const curriculum = JSON.parse(fs.readFileSync(curriculumPath, "utf8"));
   assert.strictEqual($("srsDueBanner").style.display, "");
   assert.strictEqual($("srsDueBannerRev").style.display, "");
   assert.strictEqual($("srsDueBanner").children[0].textContent, "🔁 Repaso de hoy (SRS)");
+}
+
+// 8. Guidebook por lição (OSA-02)
+{
+  let lessonCount = 0;
+  for (const c of curriculum.courses) {
+    for (const u of c.units) {
+      for (const l of u.lessons) {
+        lessonCount += 1;
+        assert(l.guidebook && typeof l.guidebook === "object" && !Array.isArray(l.guidebook), `${l.id} sem guidebook`);
+        assert(Array.isArray(l.guidebook.bullets) && l.guidebook.bullets.length === 3, `${l.id} deve ter 3 bullets`);
+        assert(typeof l.guidebook.tip === "string" && l.guidebook.tip.trim().length > 0, `${l.id} sem tip`);
+      }
+    }
+  }
+  assert.strictEqual(lessonCount, 40);
+
+  const makeLessonWithGb = (gb) => ({
+    v: 1,
+    courses: [
+      {
+        id: "c1",
+        units: [
+          {
+            id: "u1",
+            lessons: [
+              Object.assign(
+                {
+                  id: "l1",
+                  exercises: [
+                    { id: "e1", q: "q1", a: "a1" },
+                    { id: "e2", q: "q2", a: "a2" },
+                    { id: "e3", q: "q3", a: "a3" },
+                    { id: "e4", q: "q4", a: "a4" }
+                  ]
+                },
+                gb === undefined ? {} : { guidebook: gb }
+              )
+            ]
+          }
+        ]
+      }
+    ]
+  });
+
+  const noGbRes = validateCurriculum(makeLessonWithGb(undefined));
+  assert.strictEqual(noGbRes.valid, false, "validateCurriculum deve rejeitar lição sem guidebook");
+
+  const emptyBulletsRes = validateCurriculum(makeLessonWithGb({ bullets: [], tip: "Dica" }));
+  assert.strictEqual(emptyBulletsRes.valid, false, "validateCurriculum deve rejeitar bullets vazio");
+
+  const gb = Curriculum.getGuidebook(curriculum, "mat-u1-l1");
+  assert(gb && gb.lessonId === "mat-u1-l1" && gb.courseId === "mat" && gb.unitId === "mat-u1");
+  assert(typeof gb.title === "string" && gb.title.length > 0);
+  assert(Array.isArray(gb.bullets) && gb.bullets.length === 3);
+  assert(typeof gb.tip === "string" && gb.tip.length > 0);
+
+  assert.strictEqual(Curriculum.getGuidebook(curriculum, "id-inexistente"), null);
 }
 
 console.log("ALL CURRICULUM TESTS PASSED");

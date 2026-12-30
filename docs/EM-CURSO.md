@@ -1,12 +1,12 @@
 # EM CURSO — o que está acontecendo agora
 
-Atualizado em 2026-11-18. Base: `029ca95` + `docs/`.
+Atualizado em 2026-12-30. Base: `029ca95` + `docs/`.
 
 ## Em processo
 
 | ID | Quem | Faz o quê | Começou | Onde ver |
 |---|---|---|---|---|
-| NIV-00 | Homem-Formiga | Mapa do conteúdo atual para o modelo de níveis | 18/11 | `docs/CONTEUDO-MAPA.md` |
+| — | — | Nenhum item em andamento | — | — |
 
 ## Fechado nesta rodada
 
@@ -45,22 +45,20 @@ Atualizado em 2026-11-18. Base: `029ca95` + `docs/`.
 | GOD-09 | — | 3 ajustes imediatos no app Android: (1) vídeo de revisão de erros visível na Home (`HomeExplainBanner`) e no fim da prática + loading imediato (`_start_explain_video`); (2) **Simón Gatuno** circular estilo Genius infantil (`_SimonWheelControl` com 4 quadrantes, hub central e 4 sons de animais); (3) **Bateria de energia (6 blocos)** ativa no Chat Livre (`FREE_CHAT`) com encerramento suave em `RESTING` e pausa automática do microfone | `SmokeTest.tscn` (12 telas em 16:9 e 20:9) → `SMOKE GOD-04: PASS` + APK `godot-app/build/mia-y-gatuno.apk` |
 | GOD-10 | — | Caminho B — roupas/acessórios 3D reais em `MiaCharacter.gd` e `GatunoCharacter.gd` + `MiaDressMat` | `SmokeTest.tscn` → `SMOKE GOD-04: PASS` + APK `godot-app/build/mia-y-gatuno.apk` |
 | VID-04 | — | Piloto `mat-mult` v4 + 5 vídeos restantes publicados no GCS e ativos em Web/Android | `test_intro_tab.js`, `test_video_proxy.py` (4/4), `SMOKE GOD-04: PASS` |
+| OSA-02 | — | Consolidador do guidebook por lição | `content/curriculum.json`, `js/curriculum.js`, `scripts/validar-curriculum.js`, `index.html`, `test_curriculum.js` |
+| VID-02 | — | Upgrade adicional de poses/clipes da Mía apresentadora (VP9 alpha: apontando, pensando, comemorando) | `assets/mia/mia-{point,think,cheer}.webm`, `index.html`, `test_mia_states.js` |
 
 ## Bloqueado
 
 | Item | Bloqueio | Evidência | Desbloqueia com |
 |---|---|---|---|
-| Pipeline OCR do caderno (OSA-01, escola-ocr) | Refresh token do Google revogado (`400 invalid_grant`) | `POST oauth2.googleapis.com/token` com `google_token.json` | Leonardo aprovar a tela de consentimento + publicar o app OAuth (em *Testing* o token morre em 7 dias) |
-| "Organização por níveis" completa (NIV-01+) | Falta o mapa do conteúdo (NIV-00) | Nenhum `curriculum.json`; conteúdo nasce no pool local + IA | NIV-00 entregue |
-| APK Android (AND-01) | Plano escrito, execução não autorizada | `docs/PLANO-ANDROID.md` (plano do Hulk, revisto) | Leonardo mandar começar; antes disso, fechar as 5 decisões do §3 do plano |
+| Pipeline OCR do caderno (`OSA-01`, `escola-ocr`) | Refresh token do Google revogado (`400 invalid_grant`) | `POST oauth2.googleapis.com/token` com `google_token.json` | Leonardo aprovar a tela de consentimento + publicar o app OAuth (em *Testing* o token morre em 7 dias) |
 
 ## Próximo na fila (ordem decidida)
 
-1. **GOD-04 (Plano A — Godot 4)** (depende de `GOD-03` concluído): Sync `FAM-XXXX-XXXX` (área dos pais na Web `?familia=...`), exportação de APK assinado e teste real no Xiaomi com a Maitê — ver `docs/PLANO-MOTOR-JOGO.md`.
-2. **NIV-00** fecha → revisão do mapa → **NIV-01** (JSON piloto + loader + validador).
-3. **PRC-02/03** em paralelo a NIV-01 (não tocam o mesmo trecho: estados da personagem vs. loader de conteúdo) — só depois de PRC-01 fechar, porque as duas mexem em `index.html`.
-4. **OSA-05** (testes de estado) antes de NIV-02, para o desbloqueio não virar regressão silenciosa.
-5. **VID-02** (poses/clipes VP9 alpha extras da Mía apresentadora) — aguardando validação do teste dos vídeos Opções 1/2/3 (`VID-01`).
+1. **`GOD-04/10`**: teste real do APK assinado no Xiaomi com a Maitê.
+2. **`VID-05`**: músicas educativas com Google Music/Lyria nos 6 vídeos do Explorar (aguardando escolha do Leonardo: navegador vs API paga).
+3. **`OSA-01`**: reautorizar/publicar app OAuth do Google para destravar o OCR do caderno.
 
 ## Não começar sem decisão do Leonardo
 
