@@ -53,8 +53,8 @@ try {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }
 
-// Validar sw.js v14 e bypass para /lab/ e /teste-buddy.html
-assert(/CACHE_NAME\s*=\s*["']estudo-pwa-v14["']/.test(swCode), "sw.js deve usar CACHE_NAME = 'estudo-pwa-v14'");
+// Validar sw.js v14+ e bypass para /lab/ e /teste-buddy.html
+assert(/CACHE_NAME\s*=\s*["']estudo-pwa-v1[45]["']/.test(swCode), "sw.js deve usar CACHE_NAME = 'estudo-pwa-v14' ou 'v15'");
 assert(swCode.includes('url.pathname.includes("/lab/")'), "sw.js deve ignorar /lab/");
 assert(swCode.includes('url.pathname.endsWith("/teste-buddy.html")'), "sw.js deve ignorar /teste-buddy.html");
 

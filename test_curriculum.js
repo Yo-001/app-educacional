@@ -348,13 +348,14 @@ const curriculum = JSON.parse(fs.readFileSync(curriculumPath, "utf8"));
   // Clique em lição bloqueada da unidade 2 mostra aviso amigável sem abrir
   const unitsEl = $("curUnits");
   assert(unitsEl.children.length >= 2);
-  const unit2FirstLessonBtn = unitsEl.children[1].children[1].children[0];
+  const getLessonBtn = (node) => (node && node.className === "cur-lesson-row" ? node.children[0] : node);
+  const unit2FirstLessonBtn = getLessonBtn(unitsEl.children[1].children[1].children[0]);
   unit2FirstLessonBtn.onclick();
   assert.strictEqual(toasts[0], "Completa la unidad anterior con 80% para abrir");
   assert.strictEqual(painted.length, 0, "Lição bloqueada não pode abrir");
 
   // Clique em lição 1 disponível abre via startDeck e registra answer + lesson_close em state.curLog
-  const unit1FirstLessonBtn = unitsEl.children[0].children[1].children[0];
+  const unit1FirstLessonBtn = getLessonBtn(unitsEl.children[0].children[1].children[0]);
   unit1FirstLessonBtn.onclick();
   assert.strictEqual(tabs[0], "ex");
   const totalEx = curriculum.courses[0].units[0].lessons[0].exercises.length;
