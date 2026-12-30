@@ -293,27 +293,30 @@ def encode_mobile(src_mp4: Path, topic_id: str, out_dir: Path) -> tuple[Path, Pa
     out_ogv = out_dir / f"{topic_id}.ogv"
     out_mp4 = out_dir / f"{topic_id}.mp4"
 
-    run_cmd(
-        [
-            "ffmpeg",
-            "-y",
-            "-i",
-            str(src_mp4),
-            "-vf",
-            "scale=854:480:force_original_aspect_ratio=decrease,pad=854:480:(ow-iw)/2:(oh-ih)/2,fps=24",
-            "-c:v",
-            "libtheora",
-            "-q:v",
-            "5",
-            "-c:a",
-            "libvorbis",
-            "-ac",
-            "1",
-            "-q:a",
-            "4",
-            str(out_ogv),
-        ]
-    )
+    for qv in (6, 5, 4, 3, 2):
+        run_cmd(
+            [
+                "ffmpeg",
+                "-y",
+                "-i",
+                str(src_mp4),
+                "-vf",
+                "scale=854:480:force_original_aspect_ratio=decrease,pad=854:480:(ow-iw)/2:(oh-ih)/2,fps=24",
+                "-c:v",
+                "libtheora",
+                "-q:v",
+                str(qv),
+                "-c:a",
+                "libvorbis",
+                "-ac",
+                "1",
+                "-q:a",
+                "4",
+                str(out_ogv),
+            ]
+        )
+        if out_ogv.stat().st_size < OGV_MAX_BYTES:
+            break
     run_cmd(
         [
             "ffmpeg",
@@ -731,12 +734,59 @@ def build_pack(tema: dict, out_dir: Path | None = None) -> tuple[Path, Path]:
     for d in (audio_dir, clips_dir, tmp_dir, musica_dir, final_out_dir):
         d.mkdir(parents=True, exist_ok=True)
 
+    scenes = list(roteiro.get("scenes", []))
+    cancao_file = next(
+        (p for p in (musica_dir / "cancao_cena.mp3", musica_dir / "cancao_cena.wav") if p.exists()),
+        None,
+    )
+    if cancao_file is not None:
+        raw_lyrics = roteiro.get("song_lyrics")
+        if isinstance(raw_lyrics, list):
+            lyric_lines = [str(line).strip() for line in raw_lyrics if str(line).strip()]
+        elif isinstance(raw_lyrics, str):
+            lyric_lines = [line.strip() for line in raw_lyrics.splitlines() if line.strip()]
+        else:
+            lyric_lines = []
+        song_scene = {
+            "id": "cancao",
+            "kind": "song",
+            "theme": (scenes[0].get("theme") if scenes else None) or "math",
+            "badge": "🎤 Karaoké",
+            "title": "🎵 ¡Hora de cantar!",
+            "formula": roteiro.get("titulo") or "¡Canta con Mía y Gatuno!",
+            "bullets": lyric_lines[:4] if lyric_lines else ["🎵 ¡Sube el volumen y canta!"],
+            "_is_song": True,
+        }
+        insert_idx = next(
+            (i for i, s in enumerate(scenes) if s.get("kind") == "outro"),
+            max(0, len(scenes) - 1),
+        )
+        scenes.insert(insert_idx, song_scene)
+
     segments: list[Path] = []
-    for sc in roteiro.get("scenes", []):
+    song_interval: tuple[float, float] | None = None
+    t_cursor = 0.0
+
+    for sc in scenes:
         sc_id = sc["id"]
-        audio_mp3 = audio_dir / f"{sc_id}.mp3"
-        hash_file = audio_dir / f"{sc_id}.sha256"
-        dur = _fetch_tts(sc.get("narration", ""), audio_mp3, hash_file)
+        is_song = bool(sc.get("_is_song")) and cancao_file is not None
+        if is_song:
+            assert cancao_file is not None
+            audio_src = cancao_file
+            dur = ffprobe_duration(audio_src)
+            fade_out_st = max(0.0, dur - 1.0)
+            audio_filter = (
+                f"loudnorm=I=-15:TP=-1.5:LRA=11,"
+                f"afade=t=in:st=0:d=0.35,afade=t=out:st={fade_out_st:.3f}:d=1.0,"
+                f"aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo"
+            )
+            seg_dur_arg = f"{dur:.3f}"
+        else:
+            audio_src = audio_dir / f"{sc_id}.mp3"
+            hash_file = audio_dir / f"{sc_id}.sha256"
+            dur = _fetch_tts(sc.get("narration", ""), audio_src, hash_file)
+            audio_filter = "aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo"
+            seg_dur_arg = f"{dur + 0.35:.3f}"
 
         seg_mp4 = tmp_dir / f"{sc_id}_seg.mp4"
         clip_src = clips_dir / f"{sc_id}.mp4"
@@ -750,15 +800,15 @@ def build_pack(tema: dict, out_dir: Path | None = None) -> tuple[Path, Path]:
                     "-i",
                     str(clip_src),
                     "-i",
-                    str(audio_mp3),
+                    str(audio_src),
                     "-t",
-                    f"{dur + 0.35:.3f}",
-                    "-vf",
-                    "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=24",
+                    seg_dur_arg,
+                    "-filter_complex",
+                    f"[0:v]scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=24[vout];[1:a]{audio_filter}[aout]",
                     "-map",
-                    "0:v:0",
+                    "[vout]",
                     "-map",
-                    "1:a:0",
+                    "[aout]",
                     "-c:v",
                     "libx264",
                     "-crf",
@@ -787,9 +837,15 @@ def build_pack(tema: dict, out_dir: Path | None = None) -> tuple[Path, Path]:
                     "-i",
                     str(slide_png),
                     "-i",
-                    str(audio_mp3),
+                    str(audio_src),
                     "-t",
-                    f"{dur + 0.35:.3f}",
+                    seg_dur_arg,
+                    "-filter_complex",
+                    f"[1:a]{audio_filter}[aout]",
+                    "-map",
+                    "0:v:0",
+                    "-map",
+                    "[aout]",
                     "-c:v",
                     "libx264",
                     "-crf",
@@ -804,6 +860,10 @@ def build_pack(tema: dict, out_dir: Path | None = None) -> tuple[Path, Path]:
                     str(seg_mp4),
                 ]
             )
+        real_seg_dur = ffprobe_duration(seg_mp4)
+        if is_song:
+            song_interval = (t_cursor, t_cursor + real_seg_dur)
+        t_cursor += real_seg_dur
         segments.append(seg_mp4)
 
     concat_txt = tmp_dir / "concat.txt"
@@ -831,6 +891,11 @@ def build_pack(tema: dict, out_dir: Path | None = None) -> tuple[Path, Path]:
     user_music = next((p for p in (musica_dir / "trilha_usuario.mp3", musica_dir / "trilha_usuario.wav") if p.exists()), None)
     if user_music:
         mixed_mp4 = tmp_dir / f"{tid}_mixed.mp4"
+        if song_interval is not None:
+            s_st, s_en = song_interval
+            bg_filter = f"[1:a]volume='if(between(t,{s_st:.3f},{s_en:.3f}),0,0.14)':eval=frame[bg]"
+        else:
+            bg_filter = "[1:a]volume=0.14[bg]"
         run_cmd(
             [
                 "ffmpeg",
@@ -842,7 +907,7 @@ def build_pack(tema: dict, out_dir: Path | None = None) -> tuple[Path, Path]:
                 "-i",
                 str(user_music),
                 "-filter_complex",
-                "[1:a]volume=0.14[bg];[0:a][bg]amix=inputs=2:duration=first:dropout_transition=2[aout]",
+                f"{bg_filter};[0:a][bg]amix=inputs=2:duration=first:dropout_transition=2[aout]",
                 "-map",
                 "0:v:0",
                 "-map",

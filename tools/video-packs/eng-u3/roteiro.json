@@ -6,6 +6,12 @@
   "titulo": "How does technology help us?",
   "idioma": "es",
   "musica_prompt": "Upbeat, friendly children's educational background music, warm synth bells, soft acoustic guitar, light cheerful beat around 108 BPM, pure instrumental, no vocals, loop-friendly, 90 seconds",
+  "song_lyrics": [
+    "🎵 Tablet, screen, keyboard, headphones y mouse,",
+    "🎶 ¡Los amigos de la pantalla en toda la house!",
+    "🎶 Luz verde es CAN: yes, she can listen to music,",
+    "🎶 Luz roja es CAN'T: ¡un gato volando no puede ser!"
+  ],
   "scenes": [
     {
       "id": "cena1",

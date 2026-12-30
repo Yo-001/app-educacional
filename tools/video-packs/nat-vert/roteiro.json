@@ -6,6 +6,12 @@
   "titulo": "Animais vertebrados",
   "idioma": "gl",
   "musica_prompt": "Warm, soothing children's nature background music, acoustic guitar, soft flute, gentle marimba and light percussion, peaceful curious tempo around 100 BPM, pure instrumental, no vocals, loop-friendly, 90 seconds",
+  "song_lyrics": [
+    "🎵 Toca as túas costas: ¡columna vertebral!",
+    "🎶 Cinco equipos no parque, ¡cada un co seu traxe especial!",
+    "🎶 Mamíferos con pelo, aves con plumas ao voar,",
+    "🎶 Peixes e réptiles con escamas, anfibios de pel húmida ao saltar!"
+  ],
   "scenes": [
     {
       "id": "cena1",

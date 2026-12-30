@@ -6,6 +6,12 @@
   "titulo": "Sílabas, o nome e signos",
   "idioma": "gl",
   "musica_prompt": "Playful, warm children's educational background music, soft pizzicato strings, acoustic piano, light woodblock rhythm, cheerful tempo around 104 BPM, pure instrumental, no vocals, loop-friendly, 90 seconds",
+  "song_lyrics": [
+    "🎵 Ga-tu-no ten tres palmas, ¡que ritmo musical!",
+    "🎶 C con a, o, u en casa; QU con e, i no queixo xenial!",
+    "🎶 O nome é a etiqueta: mochila, parque e alegría,",
+    "🎶 Signo ? pregunta curioso e signo ! salta cada día!"
+  ],
   "scenes": [
     {
       "id": "cena1",

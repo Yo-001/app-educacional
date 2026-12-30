@@ -6,6 +6,12 @@
   "titulo": "Diminutivos, compuestas y el nombre",
   "idioma": "es",
   "musica_prompt": "Light, magical children's educational background music, bright acoustic piano, soft celesta, gentle strings, friendly curious tempo around 104 BPM, pure instrumental, no vocals, loop-friendly, 90 seconds",
+  "song_lyrics": [
+    "🎵 Varita mágica: ¡perrito pequeño y perrazo gigante!",
+    "🎶 Puzles de palabras: para + aguas = ¡paraguas brillante!",
+    "🎶 El nombre pone etiquetas: Mía, gato, colegio y lápiz,",
+    "🎶 ¡Y los signos ¿? y ¡! abrazan la frase súper feliz!"
+  ],
   "scenes": [
     {
       "id": "cena1",

@@ -6,6 +6,12 @@
   "titulo": "Coñecer o noso contorno",
   "idioma": "gl",
   "musica_prompt": "Cheerful, calm children's educational background music, warm acoustic guitar, soft marimba, gentle flute, relaxed curious tempo around 100 BPM, pure instrumental, no vocals, loop-friendly, 90 seconds",
+  "song_lyrics": [
+    "🎵 O tempo é a roupa de hoxe; o clima é todo o armario,",
+    "🎶 Zona cálida, fría e temperada no noso calendario!",
+    "🎶 Paisaxe natural con ríos, humanizada con casas de Lego,",
+    "🎶 E a poboación somos todos xuntos, ¡que bonito xogo!"
+  ],
   "scenes": [
     {
       "id": "cena1",

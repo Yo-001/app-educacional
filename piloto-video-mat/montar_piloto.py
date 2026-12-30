@@ -355,6 +355,62 @@ def build_scene_audio(
     sfx_events: list[tuple[Path, float, float]] = []
     t_cur = 0.0
 
+    cancao_mp3 = MUSICA_DIR / "cancao_67.mp3"
+    if scene.get("music_style") == "beat67" and cancao_mp3.exists():
+        seg0 = segments[0]
+        mp3_path, _ = _fetch_segment_audio(seg0, regen=regen, hashes=hashes)
+        pcm0 = _decode_mp3_stereo_i16(mp3_path)
+        seg0_dur = len(pcm0) / float(SAMPLE_RATE)
+        pause0_samples = int(round(0.35 * SAMPLE_RATE))
+
+        if seg0.get("cue"):
+            cue_times[seg0["cue"]] = 0.0
+        sfx_path, sfx_vol = _resolve_sfx_path(seg0.get("sfx"))
+        if sfx_path is not None:
+            sfx_events.append((sfx_path, 0.0, sfx_vol))
+
+        intro_total = seg0_dur + (pause0_samples / float(SAMPLE_RATE))
+        subtitle_timeline.append((0.0, intro_total, seg0.get("subtitle") or seg0.get("text", "")))
+        chunks.append(pcm0)
+        chunks.append(np.zeros((pause0_samples, 2), dtype=np.int16))
+
+        song_pcm = _decode_mp3_stereo_i16(cancao_mp3).astype(np.float64)
+        peak = float(np.max(np.abs(song_pcm))) or 1.0
+        song_pcm = (song_pcm / peak) * (0.88 * 32767.0)
+        n_song = len(song_pcm)
+        fi = min(n_song, int(round(0.35 * SAMPLE_RATE)))
+        fo = min(n_song, int(round(1.0 * SAMPLE_RATE)))
+        if fi > 0:
+            song_pcm[:fi] *= np.linspace(0.0, 1.0, fi)[:, None]
+        if fo > 0:
+            song_pcm[-fo:] *= np.linspace(1.0, 0.0, fo)[:, None]
+        song_i16 = np.clip(np.round(song_pcm), -32767, 32767).astype(np.int16)
+        chunks.append(song_i16)
+
+        song_start = intro_total
+        song_dur = n_song / float(SAMPLE_RATE)
+        rem_cues = [s["cue"] for s in segments[1:] if s.get("cue")]
+        for idx, cue in enumerate(rem_cues):
+            frac = 0.06 + (0.76 * idx / max(1, len(rem_cues) - 1))
+            cue_times[cue] = round(song_start + song_dur * frac, 3)
+
+        karaoke_lines = [
+            "🎵 ¡Canción del 67! · 3 × 20 + 7",
+            "🎶 Tres por veinte más siete, ¡multiplica y súmalo bien!",
+            "🎶 20 + 20 + 20 + 7 → ¡ay qué fácil profe, es 67 (Six Seven)!",
+            "🎶 3 × 20 = 60 · 60 + 7 = 67 (Six Seven)!",
+        ]
+        for idx, line in enumerate(karaoke_lines):
+            st = song_start + (song_dur * idx) / len(karaoke_lines)
+            en = song_start + (song_dur * (idx + 1)) / len(karaoke_lines)
+            subtitle_timeline.append((st, en, line))
+
+        full_pcm = np.vstack(chunks)
+        voice_wav = TMP_DIR / f"{scene_id}_voice.wav"
+        wavfile.write(str(voice_wav), SAMPLE_RATE, full_pcm)
+        total_dur = len(full_pcm) / float(SAMPLE_RATE)
+        return voice_wav, total_dur, cue_times, subtitle_timeline, sfx_events
+
     for seg in segments:
         mp3_path, _ = _fetch_segment_audio(seg, regen=regen, hashes=hashes)
         pcm = _decode_mp3_stereo_i16(mp3_path)
@@ -1774,18 +1830,21 @@ def build_soundtrack_wav(scene_intervals: list[dict], total_dur: float, out_wav:
     bed_beat67 = _synth_beat67(t, bpm=116.0)
 
     beat_weight = np.zeros(n_samples, dtype=np.float64)
-    gain_curve = np.full(n_samples, 0.14, dtype=np.float64)
+    sung_mask = np.zeros(n_samples, dtype=np.float64)
     xfade_s = 0.45
 
     for item in scene_intervals:
-        if item.get("music_style") == "beat67":
-            st = item["start"]
-            en = item["end"]
-            w = np.clip((t - (st - xfade_s * 0.5)) / xfade_s, 0.0, 1.0) * np.clip(
-                ((en + xfade_s * 0.5) - t) / xfade_s, 0.0, 1.0
-            )
+        st = item["start"]
+        en = item["end"]
+        w = np.clip((t - (st - xfade_s * 0.5)) / xfade_s, 0.0, 1.0) * np.clip(
+            ((en + xfade_s * 0.5) - t) / xfade_s, 0.0, 1.0
+        )
+        if item.get("has_sung_track"):
+            sung_mask = np.maximum(sung_mask, w)
+        elif item.get("music_style") == "beat67":
             beat_weight = np.maximum(beat_weight, w)
-            gain_curve = 0.14 * (1.0 - beat_weight) + 0.18 * beat_weight
+
+    gain_curve = (0.14 * (1.0 - beat_weight) + 0.18 * beat_weight) * (1.0 - sung_mask)
 
     mono = bed_normal * (1.0 - beat_weight) + bed_beat67 * beat_weight
     b_lp, a_lp = signal.butter(2, 6800.0 / (SAMPLE_RATE * 0.5), btype="lowpass")
@@ -2022,12 +2081,16 @@ def build_pilot(roteiro: dict, regen_audio: bool) -> None:
         modes_used.add(mode)
         concat_lines.append(f"file '{scene_mp4.name}'")
         real_dur = ffprobe_duration(scene_mp4)
+        has_sung_track = (
+            scene.get("music_style") == "beat67" and (MUSICA_DIR / "cancao_67.mp3").exists()
+        )
         scene_intervals.append(
             {
                 "id": sid,
                 "start": t_cursor,
                 "end": t_cursor + real_dur,
                 "music_style": scene.get("music_style", "normal"),
+                "has_sung_track": has_sung_track,
             }
         )
         scenes_meta.append(
