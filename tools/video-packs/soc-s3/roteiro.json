@@ -6,11 +6,15 @@
   "titulo": "Coñecer o noso contorno",
   "idioma": "gl",
   "musica_prompt": "Cheerful, calm children's educational background music, warm acoustic guitar, soft marimba, gentle flute, relaxed curious tempo around 100 BPM, pure instrumental, no vocals, loop-friendly, 90 seconds",
+  "song_bpm": 104,
+  "song_tempo": 0.86,
+  "song_intro_call": "¡Agora imos cantar xuntos!",
+  "song_url": "https://www.flowmusic.app/song/283687b4-7d13-49bc-9e3c-d91c0f1169a0",
   "song_lyrics": [
-    "🎵 O tempo é a roupa de hoxe; o clima é todo o armario,",
-    "🎶 Zona cálida, fría e temperada no noso calendario!",
-    "🎶 Paisaxe natural con ríos, humanizada con casas de Lego,",
-    "🎶 E a poboación somos todos xuntos, ¡que bonito xogo!"
+    "A escola, as rúas, o barrio e a paisaxe: o noso contorno é un gran lugar!",
+    "Coñecer servizos, montes, ríos e xente para xuntos respectar e coidar!",
+    "Na vila ou na cidade, todos formamos equipo,",
+    "¡coñecer o noso contorno é un plan magnífico!"
   ],
   "scenes": [
     {

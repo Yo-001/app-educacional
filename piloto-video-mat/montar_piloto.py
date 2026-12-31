@@ -252,22 +252,52 @@ def warm_tts() -> None:
         pass
 
 
-def _decode_mp3_stereo_i16(audio_path: Path) -> np.ndarray:
+_HAS_RUBBERBAND: bool | None = None
+
+
+def _ffmpeg_has_rubberband() -> bool:
+    global _HAS_RUBBERBAND
+    if _HAS_RUBBERBAND is None:
+        out = run_cmd(["ffmpeg", "-hide_banner", "-filters"])
+        _HAS_RUBBERBAND = "rubberband" in out
+    return _HAS_RUBBERBAND
+
+
+def _tempo_filter(tempo: float) -> str:
+    if _ffmpeg_has_rubberband():
+        return f"rubberband=tempo={tempo:.3f}:pitch=1.0"
+    return f"atempo={tempo:.3f}"
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1_048_576), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _decode_mp3_stereo_i16(audio_path: Path, tempo: float | None = None) -> np.ndarray:
+    cmd = [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-i",
+        str(audio_path),
+    ]
+    if tempo is not None and tempo < 0.999:
+        cmd.extend(["-af", _tempo_filter(tempo)])
+    cmd.extend([
+        "-f",
+        "s16le",
+        "-ac",
+        "2",
+        "-ar",
+        str(SAMPLE_RATE),
+        "pipe:1",
+    ])
     proc = subprocess.run(
-        [
-            "ffmpeg",
-            "-v",
-            "error",
-            "-i",
-            str(audio_path),
-            "-f",
-            "s16le",
-            "-ac",
-            "2",
-            "-ar",
-            str(SAMPLE_RATE),
-            "pipe:1",
-        ],
+        cmd,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
@@ -341,7 +371,7 @@ def _resolve_sfx_path(sfx_name: str | None) -> tuple[Path | None, float]:
 
 
 def build_scene_audio(
-    scene: dict, regen: bool, hashes: dict[str, str]
+    scene: dict, regen: bool, hashes: dict[str, str], song_tempo: float = 0.86
 ) -> tuple[Path, float, dict[str, float], list[tuple[float, float, str]], list[tuple[Path, float, float]]]:
     """Baixa seg_{id}.mp3, concatena pausas em tmp/{scene_id}_voice.wav e retorna timelines."""
     scene_id = scene["id"]
@@ -374,7 +404,8 @@ def build_scene_audio(
         chunks.append(pcm0)
         chunks.append(np.zeros((pause0_samples, 2), dtype=np.int16))
 
-        song_pcm = _decode_mp3_stereo_i16(cancao_mp3).astype(np.float64)
+        tempo = max(0.75, min(1.0, float(song_tempo)))
+        song_pcm = _decode_mp3_stereo_i16(cancao_mp3, tempo=tempo).astype(np.float64)
         peak = float(np.max(np.abs(song_pcm))) or 1.0
         song_pcm = (song_pcm / peak) * (0.88 * 32767.0)
         n_song = len(song_pcm)
@@ -1941,7 +1972,7 @@ def mix_audio_tracks(
         mix_labels.append(lbl)
 
     filters.append(
-        f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:dropout_transition=2:normalize=0[aout]"
+        f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:dropout_transition=2:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=11,aresample={SAMPLE_RATE},alimiter=limit=0.70:attack=2:release=50:level=disabled[aout]"
     )
 
     cmd.extend(
@@ -2057,10 +2088,15 @@ def build_pilot(roteiro: dict, regen_audio: bool) -> None:
     concat_lines: list[str] = []
     t_cursor = 0.0
 
+    song_tempo = max(0.75, min(1.0, float(roteiro.get("song_tempo", 0.86))))
+    effective_bpm = round(108.0 * song_tempo, 2)
+    song_interval: list[float] | None = None
+    explain_intervals: list[dict[str, object]] = []
+
     for idx, scene in enumerate(roteiro["scenes"]):
         sid = scene["id"]
         voice_wav, audio_dur, cue_times, sub_timeline, scene_sfx = build_scene_audio(
-            scene, regen=regen_audio, hashes=hashes
+            scene, regen=regen_audio, hashes=hashes, song_tempo=song_tempo
         )
         scene_dur = audio_dur
         scene_mp4 = TMP_DIR / f"{sid}.mp4"
@@ -2084,6 +2120,19 @@ def build_pilot(roteiro: dict, regen_audio: bool) -> None:
         has_sung_track = (
             scene.get("music_style") == "beat67" and (MUSICA_DIR / "cancao_67.mp3").exists()
         )
+        if has_sung_track:
+            song_offset = sub_timeline[1][0] if len(sub_timeline) > 1 else 0.0
+            song_interval = [round(t_cursor + song_offset, 3), round(t_cursor + real_dur, 3)]
+        else:
+            kind = "intro" if sid == "cena1" else ("outro" if sid == "cena6" else "explain")
+            explain_intervals.append(
+                {
+                    "id": sid,
+                    "kind": kind,
+                    "start": round(t_cursor, 3),
+                    "end": round(t_cursor + real_dur, 3),
+                }
+            )
         scene_intervals.append(
             {
                 "id": sid,
@@ -2169,10 +2218,16 @@ def build_pilot(roteiro: dict, regen_audio: bool) -> None:
 
     overall_mode = next(iter(modes_used)) if len(modes_used) == 1 else "misto"
     total_dur = ffprobe_duration(out_mp4)
+    song_source = "real_mp3" if (MUSICA_DIR / "cancao_67.mp3").exists() else "synth"
     manifest = {
         "mode": overall_mode,
         "has_music": True,
         "music_source": music_file.name,
+        "song_source": song_source,
+        "song_tempo": song_tempo,
+        "effective_bpm": effective_bpm,
+        "song_interval": song_interval,
+        "explain_intervals": explain_intervals,
         "sfx_count": len(all_sfx_events),
         "total_duration_s": round(total_dur, 3),
         "mp4_bytes": out_mp4.stat().st_size,
@@ -2181,6 +2236,28 @@ def build_pilot(roteiro: dict, regen_audio: bool) -> None:
     }
     manifest_path = OUT_DIR / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    pack_out_dir = REPO_ROOT / "tools" / "video-packs" / "mat-mult" / "out"
+    pack_out_dir.mkdir(parents=True, exist_ok=True)
+    pack_mp4 = pack_out_dir / "mat-mult.mp4"
+    pack_ogv = pack_out_dir / "mat-mult.ogv"
+    meta_mp4 = pack_mp4 if pack_mp4.exists() else out_mp4
+    meta_ogv = pack_ogv if pack_ogv.exists() else out_ogv
+    build_meta = {
+        "topic_id": "mat-mult",
+        "song_source": song_source,
+        "song_tempo": song_tempo,
+        "effective_bpm": effective_bpm,
+        "song_interval": song_interval,
+        "explain_intervals": explain_intervals,
+        "total_duration_s": round(ffprobe_duration(meta_mp4), 3),
+        "sha256_mp4": _sha256_file(meta_mp4),
+        "sha256_ogv": _sha256_file(meta_ogv),
+    }
+    (pack_out_dir / "build_meta.json").write_text(
+        json.dumps(build_meta, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
 
     print(
         f"[OK] Piloto gerado ({overall_mode}, has_music=True, sfx={len(all_sfx_events)}): "

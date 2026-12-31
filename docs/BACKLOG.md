@@ -38,6 +38,8 @@ Toda tarefa `feito` registra o commit. Prioridade: `P0` (destrava o produto) →
 | VID-01 | Vídeo explicativo da Mía sobre erros da última sessão + pop-up/banner + mini-quiz de fixação + teste comparativo Opções 1/2/3 | P1 | — | feito | `POST /explain` + estúdio animado em `index.html` + mini-quiz + scripts de teste em `teste-videos/` |
 | VID-02 | Upgrade adicional de poses/clipes da Mía apresentadora: gerar 2-3 clipes curtos extras transparentes VP9 alpha (apontando para a lousa, pensando, comemorando) com custo único ~$0,50 e zero custo recorrente; aplicar somente após validação/decisão do teste dos vídeos Opções 1/2/3 | P2 | — | feito | `assets/mia/mia-{point,think,cheer}.webm`, `index.html`, `test_mia_states.js` |
 | VID-04 | Piloto `mat-mult` v4 + 5 vídeos restantes publicados no GCS e ativos em Web/Android | P1 | — | feito | `content/proximos-temas.json`, `godot-app/assets/content/proximos-temas.json`, `test_intro_tab.js`, `test_video_proxy.py` (4/4), `SMOKE GOD-04: PASS` |
+| VID-QA | Processo de revisão de qualidade multi-passagem (áudio LUFS/TP, movimento, karaokê e inspeção visual) | P1 | — | feito | `tools/review_explore_video.py`, `test_video_qa.py` (5/5) |
+| VID-05 | Cenas musicais animadas 24 fps (~90 BPM) com músicas Google Flow Music / Lyria | P1 | — | em processo | 3/6 publicados no GCS (`mat-mult`, `cast-u34`, `eng-u3`); faltam downloads de `gal-u34`, `nat-vert`, `soc-s3` |
 
 ## Frente Tutora & Pais (PLANO-TUTORA-PAIS.md)
 

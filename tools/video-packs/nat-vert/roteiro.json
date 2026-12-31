@@ -6,11 +6,15 @@
   "titulo": "Animais vertebrados",
   "idioma": "gl",
   "musica_prompt": "Warm, soothing children's nature background music, acoustic guitar, soft flute, gentle marimba and light percussion, peaceful curious tempo around 100 BPM, pure instrumental, no vocals, loop-friendly, 90 seconds",
+  "song_bpm": 106,
+  "song_tempo": 0.86,
+  "song_intro_call": "¡Agora imos cantar xuntos!",
+  "song_url": "https://www.flowmusic.app/song/023ab68e-f852-4416-a359-3106f9d2ef2e",
   "song_lyrics": [
-    "🎵 Toca as túas costas: ¡columna vertebral!",
-    "🎶 Cinco equipos no parque, ¡cada un co seu traxe especial!",
-    "🎶 Mamíferos con pelo, aves con plumas ao voar,",
-    "🎶 Peixes e réptiles con escamas, anfibios de pel húmida ao saltar!"
+    "Teñen ósos por dentro e columna vertebral, os vertebrados non teñen igual!",
+    "Mamíferos, aves, peixes, réptiles e anfibios, cinco grupos no mundo animal!",
+    "Con columna por dentro, corren, nadan ou voan no ceo,",
+    "¡cinco grandes familias de animais que eu xa coñezo!"
   ],
   "scenes": [
     {

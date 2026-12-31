@@ -1,12 +1,12 @@
 # EM CURSO — o que está acontecendo agora
 
-Atualizado em 2026-12-30. Base: `029ca95` + `docs/`.
+Atualizado em 2026-12-31. Base: `029ca95` + `docs/`.
 
 ## Em processo
 
 | ID | Quem | Faz o quê | Começou | Onde ver |
 |---|---|---|---|---|
-| — | — | Nenhum item em andamento | — | — |
+| VID-05 | — | Cenas musicais animadas (~90 BPM) — 3/6 publicados (`mat-mult`, `cast-u34`, `eng-u3`); faltam downloads de `gal-u34`, `nat-vert`, `soc-s3` | 30/12 | `tools/video-packs/` |
 
 ## Fechado nesta rodada
 

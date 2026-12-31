@@ -6,11 +6,15 @@
   "titulo": "How does technology help us?",
   "idioma": "es",
   "musica_prompt": "Upbeat, friendly children's educational background music, warm synth bells, soft acoustic guitar, light cheerful beat around 108 BPM, pure instrumental, no vocals, loop-friendly, 90 seconds",
+  "song_bpm": 108,
+  "song_tempo": 0.86,
+  "song_intro_call": "¡Now let's sing together! ¡Vamos a cantar!",
+  "song_url": "https://www.flowmusic.app/song/300bf920-1856-4f15-9c2a-0d77b097596e",
   "song_lyrics": [
-    "🎵 Tablet, screen, keyboard, headphones y mouse,",
-    "🎶 ¡Los amigos de la pantalla en toda la house!",
-    "🎶 Luz verde es CAN: yes, she can listen to music,",
-    "🎶 Luz roja es CAN'T: ¡un gato volando no puede ser!"
+    "How does technology help us? To learn, to talk, to create!",
+    "Con tablet y ordenador nos ayuda cada día, technology is great!",
+    "We learn, we play, we share, con cuidado cada día,",
+    "¡la tecnología nos ayuda con alegría!"
   ],
   "scenes": [
     {

@@ -4,6 +4,12 @@
   "titulo": "Introducción a la multiplicación",
   "idioma": "es",
   "musica_prompt": "Cheerful, gentle, magical children's educational background music, soft acoustic piano, warm marimba, light pizzicato strings, calm playful tempo around 104 BPM, transitioning to an upbeat playful school beat at 116 BPM for the 67 song, pure instrumental, no vocals, loop-friendly, 90 seconds",
+  "song_lyrics": [
+    "🎵 ¡Canción del 67! · 3 × 20 + 7",
+    "🎶 Tres por veinte más siete, ¡multiplica y súmalo bien!",
+    "🎶 20 + 20 + 20 + 7 → ¡ay qué fácil profe, es 67 (Six Seven)!",
+    "🎶 3 × 20 = 60 · 60 + 7 = 67 (Six Seven)!"
+  ],
   "scenes": [
     {
       "id": "cena1",

@@ -6,11 +6,15 @@
   "titulo": "Sílabas, o nome e signos",
   "idioma": "gl",
   "musica_prompt": "Playful, warm children's educational background music, soft pizzicato strings, acoustic piano, light woodblock rhythm, cheerful tempo around 104 BPM, pure instrumental, no vocals, loop-friendly, 90 seconds",
+  "song_bpm": 104,
+  "song_tempo": 0.86,
+  "song_intro_call": "¡Agora imos cantar xuntos!",
+  "song_url": "https://www.flowmusic.app/song/5b133304-e40b-447c-b4d2-b0d0f2c0635e",
   "song_lyrics": [
-    "🎵 Ga-tu-no ten tres palmas, ¡que ritmo musical!",
-    "🎶 C con a, o, u en casa; QU con e, i no queixo xenial!",
-    "🎶 O nome é a etiqueta: mochila, parque e alegría,",
-    "🎶 Signo ? pregunta curioso e signo ! salta cada día!"
+    "Coas palmas parto sílabas, o nome di quen é ou que hai,",
+    "cos signos leo con ritmo: punto, pregunta e exclamación, que ben me vai!",
+    "Palma a palma as sílabas, cada cousa ten o seu nome,",
+    "¡que divertido é ler en galego sen que nada nos asome!"
   ],
   "scenes": [
     {
